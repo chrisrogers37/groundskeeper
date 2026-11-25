@@ -1,0 +1,34 @@
+{
+  "name": "mini-ops",
+  "description": "On-demand native account, session, connection and host assistance",
+  "version": "0.1.0",
+  "author": {
+    "name": "Mini Ops contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "accounts",
+    "sessions",
+    "connections",
+    "host-inspection"
+  ],
+  "skills": "./skills/",
+  "hooks": {},
+  "interface": {
+    "displayName": "Mini Ops",
+    "shortDescription": "Native account, session, connection and host assistance",
+    "longDescription": "Inspect selected application accounts, recover exact native sessions, restore requested connections and inspect the intended host through its available native controls.",
+    "developerName": "Mini Ops contributors",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Which account is the selected app using?",
+      "Find the exact session from this screenshot."
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "mini-ops",
+  "description": "On-demand native account, session, connection and host assistance",
+  "version": "0.1.0",
+  "author": {
+    "name": "Mini Ops contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "accounts",
+    "sessions",
+    "connections",
+    "host-inspection"
+  ]
+}
