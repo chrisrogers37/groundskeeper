@@ -1,6 +1,6 @@
 # Native session procedures
 
-Use current native help/status/UI controls first. These routes were observed on Claude Code 2.1.332 and Codex CLI 0.171.0-alpha.13 in November 2026; verify capability on the selected installation. Help establishes syntax, not successful recovery on another host/version.
+Use current native help/status/UI controls first. Help/version observations inspected Claude Code 2.1.332 and Codex CLI 0.171.0-alpha.13 in November 2026. The separate dated live recoveries did not record their CLI/Desktop versions. Verify capability on the selected installation; help establishes syntax, not successful recovery.
 
 ## Procedure reference
 
@@ -25,7 +25,7 @@ A dated test successfully restored one stopped terminal conversation using:
 claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh
 ```
 
-Run from its verified original workspace with the intended CLI identity. This is a tested form on the recorded version, not permission to start a session during diagnosis. It establishes requested settings; verify configured settings and retain unknown served-model evidence. If output says it created a copy, report the changed identity.
+Run from its verified original workspace with the intended CLI identity. The test version is unrecorded; check the installed capabilities before using this recipe. It does not authorize starting a session during diagnosis. It establishes requested settings; verify configured settings and retain unknown served-model evidence. If output says it created a copy, report the changed identity.
 
 Native background mode owns the surviving process. `claude attach <background-id>` is an advertised attachment route; it was not exercised in that recovery. Terminal attachment remains unverified: do not claim it exists or is absent without observing it. Never replace an existing Desktop-owned session with this terminal recipe.
 

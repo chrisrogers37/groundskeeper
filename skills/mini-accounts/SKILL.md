@@ -22,13 +22,13 @@ For disruptive relogging, use `mini-sessions` **Recovery checkpoint**, then **Re
 
 Refresh action-critical identity/activity and inspect known sessions sharing the credential within the requested scope. State observed or unknown impact; preserve unrelated work. Ask only if the impact exceeds existing authorization. Never kill all provider processes or copy credentials.
 
-If the executor or access path may disappear, first write and read back the external recovery checkpoint and exact supported recovery steps; tell the user where they are. Preserve pending actions and unknown receipts. Do not replay them after login.
+If the executor or access path may disappear, first load `mini-sessions` **Recovery checkpoint**. Establish the exact supported recovery command/control for this session, write it with that checkpoint, and read both back from the external artifact; tell the user where they are. A generic “resume after login” is insufficient. If the exact route cannot be established, hold sign-out and report that missing prerequisite. Preserve pending actions and unknown receipts. Do not replay them after login.
 
 Use an already authorized existing account without another approval. Hand off only a step that requires the user's own interaction; afterward resume same-surface verification. An automatic browser login must still be checked against the requested identity.
 
 ## Reporting limits
 
-Historical account/quota observations remain historical. A passed reset does not establish current capacity. At a quota dialog report its text, choices and reset; select nothing. Never submit a prompt to measure quota, buy capacity or switch to API billing as an implicit recovery step.
+For every quota report include `usage; window; reset; observation source; observation time`, writing unknown for each missing field, including an unavailable timestamp. Historical observations remain historical. A passed reset does not establish current capacity. At a quota dialog report its text, choices and reset; select nothing. Never submit a prompt to measure quota, buy capacity or switch to API billing as an implicit recovery step.
 
 A permission or safety denial stops that action. An unclear refusal remains unresolved; do not bypass it through another tool or lower-level files. A documented capability gap permits an independently authorized native route; report that route's result, without claiming the unavailable integration worked.
 

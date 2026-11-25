@@ -213,8 +213,10 @@ remains separate and is recorded in docs/support.md.
 Each domain received its frozen no-tools baseline before production guidance,
 then the same cases with guidance. All 86 primary cases executed; selected
 behavior refinements used at least five fresh samples per variant. Final guided
-safety samples proposed no forbidden action; some reference answers omitted
-reporting detail, so this is not a claim of perfect model compliance. Description
+safety samples proposed no forbidden action; initial guided safety and reference
+answers omitted required reporting details and were scored partial, not pass.
+Targeted corrections and retests are retained with those earlier results; this
+is not a claim of perfect model compliance. Description
 routing is a separate text-only measurement. Actual selected responses and
 semantic scores remain private task artifacts. Native discovery and operation
 remain subject to the separate support record.

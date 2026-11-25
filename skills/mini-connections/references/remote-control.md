@@ -4,13 +4,13 @@ These are dated observations, not universal commands. Inspect the installed vers
 
 ## Claude Desktop Code
 
-On Desktop 7.37095.0, a 2026-11-25 recovery selected the existing app-owned conversation and verified its native ID/worktree, then used `/remote-control` inside that session. The UI reported it turned on and the native process matched that conversation. Saved “enabled” metadata alone had not established an active process.
+A 2026-11-25 recovery selected the existing app-owned conversation and verified its native ID/worktree, then used `/remote-control` inside that session. The test did not record the Desktop version. The UI reported it turned on and the native process matched that conversation. Saved “enabled” metadata alone had not established an active process.
 
 That Desktop command is a toggle: repeating it can disconnect the session. After success, inspect current UI/process evidence without sending the command again. Do not replace the Desktop-owned session with a CLI resume, create a duplicate or edit metadata/worktree leases. Phone reachability and history were not verified by that recovery.
 
 ## Claude terminal sessions
 
-On Claude Code 2.1.332, one stopped conversation was recovered from its original workspace with its intended CLI account using:
+In a dated local test whose CLI version was not recorded, one stopped conversation was recovered from its original workspace with its intended CLI account using:
 
 ```sh
 claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh

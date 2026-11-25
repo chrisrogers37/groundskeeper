@@ -40,10 +40,10 @@ Those names/PID are examples, not targets to copy. Establish the real control an
 
 ## Links, deletion and outcomes
 
-A selected top-level symlink is identified before directory probes: only the link may be removed. No `find`, `lsof +D` or walk may target its referent. Link-only process checks still matter. Descendant symlinks are not followed; outside bytes and modes remain outside the operation.
+A selected top-level symlink is identified before directory probes and preserved: v1 has no identity-bound unlink primitive, so apply is unavailable for that entry. Preview still reports no-follow metadata and link-only process checks. No `find`, `lsof +D` or walk may target its referent. Do not substitute a manual unlink. Descendant symlinks inside an eligible directory are not followed; outside bytes and modes remain outside the operation.
 
 Deletion uses retained directory descriptors and the standard library's symlink-resistant primitive, with final identity and eligibility checks. It is not literal `rm -rf`, a transaction or a guarantee against arbitrary concurrent writers. Observable changes stop remaining work. Report partial original-tree deletion honestly if a replacement or permission failure occurs after some children were removed. Never repair permissions or retry blindly.
 
 The final removal of an emptied top-level name is not atomic with its identity check. An empty replacement arriving at that exact call may be removed; retained-descriptor checks then detect a still-linked original, report partial and stop later entries. Recursive deletion stays bound to the inspected directory. Do not describe this as safe against arbitrary hostile concurrent renames.
 
-Results are `deleted`, `link_removed`, `skipped`, `partial` or `failed`, with each original size and reason. Confirm actual selected removal and report remaining entries and free-space observations. A successful test on disposable roots does not qualify the helper inside another app: that runtime separately needs a non-deleting real probe test with an independently visible control. H3 apply stays unavailable until that evidence exists.
+Results are `deleted`, `skipped`, `partial` or `failed`, with each original size and reason. Confirm actual selected removal and report remaining entries and free-space observations. A successful test on disposable roots does not qualify the helper inside another app: that runtime separately needs a non-deleting real probe test with an independently visible control. H3 apply stays unavailable until that evidence exists.

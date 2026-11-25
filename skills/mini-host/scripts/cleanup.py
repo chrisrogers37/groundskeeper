@@ -4,6 +4,7 @@
 Git-containing trees are never eligible. The retained descriptor and Python's
 symlink-resistant rmtree bound path substitution; deletion is not a transaction
 or a guarantee against arbitrary concurrent writers. No permission repair.
+Top-level symlinks are preview-only: name-based unlink cannot bind their identity.
 """
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ GIT_MARKERS = {
     'sequencer',
 }
 GIT_LAYOUT_PARTS = {'config', 'index', 'description', 'hooks', 'info', 'logs', 'branches'}
+SYMLINK_UNAVAILABLE = 'top-level symlink apply unavailable: final unlink cannot bind the inspected object identity'
 
 
 class CleanupError(Exception):
@@ -187,7 +189,7 @@ class OSProbes:
 
     def activity(self, path: Path, link_only: bool = False) -> Observation:
         # A selected link gets process-text checks only, never a target lsof
-        # traversal. Metadata and unlink remain no-follow operations.
+        # traversal. Top-level links receive metadata/activity preview only.
         opened = Observation(True, []) if link_only else self.lsof(['+D', str(path)])
         if not opened.complete:
             return opened
@@ -479,6 +481,8 @@ def inspect_entry(inspection: Inspection, name: str, probes: ProbeSet, now_ns: i
         activity = probes.activity(path, entry.kind == 'symlink')
         if not activity.complete or activity.value:
             entry.reasons.append(activity.reason or 'open file, cwd or command-line activity')
+        if entry.kind == 'symlink':
+            entry.reasons.append(SYMLINK_UNAVAILABLE)
         if fingerprint(os.stat(name, dir_fd=inspection.root_fd, follow_symlinks=False)) != entry.tree[name]:
             entry.reasons.append('entry identity or metadata changed during inspection')
     except (OSError, CleanupError, RecursionError) as exc:
@@ -578,6 +582,8 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
             abort = '; '.join(reasons)
     for original in inspection.entries:
         reason = abort or '; '.join(original.reasons)
+        if original.kind == 'symlink':
+            reason = reason or SYMLINK_UNAVAILABLE
         if not reason:
             deletion_started = False
             try:
@@ -605,13 +611,8 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
                 if fingerprint(os.stat(original.name, dir_fd=inspection.root_fd, follow_symlinks=False)) != original.tree[original.name]:
                     raise CleanupError('entry identity changed before deletion')
                 deletion_started = True
-                if original.kind == 'symlink':
-                    os.unlink(original.name, dir_fd=inspection.root_fd)
-                    status = 'link_removed'
-                else:
-                    remove_directory(inspection.root_fd, original.name, original.tree[original.name])
-                    status = 'deleted'
-                results.append(EntryResult(original.name, status, original.original_size))
+                remove_directory(inspection.root_fd, original.name, original.tree[original.name])
+                results.append(EntryResult(original.name, 'deleted', original.original_size))
                 if not root_matches(inspection):
                     abort = 'home identity changed during deletion; remaining entries preserved'
                 continue
@@ -659,7 +660,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.apply:
                 result = apply_inspection(inspection, probes)
                 print(json.dumps(asdict(result), indent=2))
-                return 0 if all(e.status in ('deleted', 'link_removed') for e in result.entries) and result.after.complete else 1
+                return 0 if all(e.status == 'deleted' for e in result.entries) and result.after.complete else 1
             print(json.dumps({'data_volume_after': asdict(probes.data_volume()), 'apply_visibility': 'not qualified by preview'}))
             return 0
         finally:

@@ -285,7 +285,7 @@ class CleanupTests(unittest.TestCase):
         with mock.patch.object(self.probes, 'visibility', side_effect=[cleanup.Observation(True, True), cleanup.Observation(False, False, 'control disappeared')]):
             self.preserved('scratch', 'control')
 
-    def test_top_level_symlink_only_unlinks_and_never_checks_target_activity(self):
+    def test_top_level_symlink_is_preview_only_and_never_checks_target_activity(self):
         link = self.root / 'link'
         link.symlink_to(self.outside, target_is_directory=True)
         def link_metadata(path, is_link):
@@ -298,8 +298,32 @@ class CleanupTests(unittest.TestCase):
             return cleanup.Observation(True, False)
         with mock.patch.object(self.probes, 'size', side_effect=link_metadata), mock.patch.object(self.probes, 'modified_time', side_effect=link_metadata), mock.patch.object(self.probes, 'activity', side_effect=link_activity):
             result = self.apply(['link'])
-        self.assertEqual(result.entries[0].status, 'link_removed')
-        self.assertFalse(os.path.lexists(link))
+        self.assertEqual(result.entries[0].status, 'skipped')
+        self.assertIn('unavailable', result.entries[0].reason)
+        self.assertTrue(link.is_symlink())
+
+    def test_top_level_symlink_final_unlink_swap_cannot_delete_replacement_bytes(self):
+        link = self.root / 'link'
+        link.symlink_to(self.outside, target_is_directory=True)
+        later = self.tree('later')
+        native_unlink = cleanup.os.unlink
+        swapped = False
+        def swap_at_unlink(name, *args, **kwargs):
+            nonlocal swapped
+            if name == 'link' and not swapped:
+                link.rename(self.base / 'saved-link')
+                self.sentinel.rename(link)
+                self.sentinel = link
+                swapped = True
+            return native_unlink(name, *args, **kwargs)
+        with mock.patch.object(cleanup.os, 'unlink', side_effect=swap_at_unlink), mock.patch.object(cleanup, 'runtime_supported', return_value=True):
+            result = self.apply(['link', 'later'])
+        self.assertTrue(self.sentinel.exists(), 'replacement sentinel bytes were deleted')
+        self.assert_sentinel()
+        self.assertEqual(result.entries[0].status, 'skipped')
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(result.entries[1].status, 'deleted')
+        self.assertFalse(later.exists())
 
     def test_top_level_symlink_command_activity_preserves_link(self):
         link = self.root / 'link'

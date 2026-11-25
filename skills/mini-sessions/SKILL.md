@@ -41,6 +41,6 @@ For an authorized nudge, confirm the exact conversation and normal input. A perm
 - Recheck current identity and activity before mutation; attach to a live original instead of creating a competing continuation.
 - Check shared-login impact before relog/restart; preserve unrelated sessions. Existing authorization does not need to be requested again.
 - Exact resume, terminal attachment, history import and forking have different effects. `--last` and directory-scoped `--continue` do not identify the requested conversation.
-- Report requested, configured and served model/effort separately, including unknown fields. An unverified “Extra” mapping remains unresolved.
+- For every settings result, include three explicit fields: `requested: model/effort; configured: model/effort or unknown; served: model/effort or unknown`. A rejected request establishes no configured or served setting. An unverified “Extra” mapping remains unresolved.
 - An idle recovered parent does not establish that an unfinished child resumed. Delivery does not establish engineering completion.
 - Report local history and phone history separately, with source and observation time.
