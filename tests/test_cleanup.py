@@ -603,8 +603,11 @@ class ProbeTests(unittest.TestCase):
     def test_real_quiet_open_cwd_recent_and_independent_positive_control(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
-            quiet = base / 'quiet'; quiet.mkdir()
-            held = base / 'held'; held.mkdir()
+            # The production process matcher conservatively recognizes a
+            # basename anywhere in argv. Concurrent suite runs need unique
+            # names so their probe processes do not mark each other active.
+            quiet = base / ('quiet-' + base.name); quiet.mkdir()
+            held = base / ('held-' + base.name); held.mkdir()
             file = held / 'file'; file.write_text('fixture')
             holder_code = "import os,sys,time; f=open(sys.argv[1]); os.chdir(sys.argv[2]); print('ready',flush=True); time.sleep(60)"
             holder = subprocess.Popen([sys.executable, '-c', holder_code, str(file), str(held)], stdout=subprocess.PIPE, text=True)
