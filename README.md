@@ -5,9 +5,10 @@ assistance. Mini Ops follows the selected application's existing controls and
 keeps account identity, session continuity, connection state and actual host
 access as separate results.
 
-This is an incomplete 0.1.0 foundation. The canonical skills and guarded cleanup
-helper are not yet authored. Packaging checks do not establish installation or
-native support; every surface begins unverified in the [support record](docs/support.md).
+This is the local 0.1.0 candidate. Four canonical skills cover 18 procedures;
+a guarded cleanup helper and deterministic personal-Muse exporter are included.
+Packaging checks do not establish installation or native support; see each
+surface in the [support record](docs/support.md).
 
 | Entry point | Scope |
 | --- | --- |
@@ -29,12 +30,11 @@ has been selected or published.
 Development requires Python 3.11 or later and only the standard library:
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_packaging.py'
+python3 -m unittest discover -s tests -p 'test_*.py'
 python3 scripts/validate_pack.py
 ```
 
-The tests construct disposable synthetic packs. Until the four production skills
-exist, validation of this checkout intentionally reports missing skill files.
-The validator checks this project's packaging contract, not complete host
-schemas. Agent scenarios are synthetic tabletop cases; native operations and
+The tests construct disposable synthetic packs and cleanup trees, with outside
+sentinels. No test enumerates or deletes real home data. The validator checks
+this project's packaging contract, not complete host schemas. Agent scenarios are synthetic tabletop cases; native operations and
 host acceptance are recorded separately.

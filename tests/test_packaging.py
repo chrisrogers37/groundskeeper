@@ -1,15 +1,22 @@
 """Read-only validator contracts exercised on disposable synthetic packs."""
 
 import json
+import hashlib
+import importlib.util
+import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "scripts" / "validate_pack.py"
+EXPORTER = ROOT / "scripts" / "export_muse.py"
 PIN = "22f0b463e7a5e579904dd6211a520321035526f7"
 MANIFESTS = (
     ".claude-plugin/plugin.json", ".codex-plugin/plugin.json",
@@ -320,6 +327,209 @@ class PackagingTests(unittest.TestCase):
     def test_malformed_json_fails_cleanly(self):
         write(self.root / MANIFESTS[0], "{")
         self.rejected("JSON")
+
+
+class MuseExportTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="mini-ops-export-test-")
+        self.addCleanup(self.temporary.cleanup)
+        self.base = Path(self.temporary.name).resolve()
+        self.root = self.base / "source"
+        make_pack(self.root)
+        write(self.root / "skills/mini-host/scripts/cleanup.py", "# Inert synthetic helper fixture.\nprint('fixture')\n")
+        asset = self.root / "skills/mini-host/references/opaque.bin"
+        asset.write_bytes(b"\x00\xff\x80opaque\r\n")
+        write(self.root / "skills/mini-host/references/unicode.txt", "Fixture caf\u00e9 \u2014 unchanged.\n")
+        self.git("-c", "init.templateDir=", "init", "-q")
+        self.revision = self.commit()
+        self.output = self.base / "export"
+        self.sentinel = self.base / "sentinel"
+        self.sentinel.write_bytes(b"outside unchanged\x00\xff")
+        self.sentinel.chmod(0o640)
+        self.addCleanup(self.check_sentinel)
+
+    def check_sentinel(self):
+        self.assertEqual(self.sentinel.read_bytes(), b"outside unchanged\x00\xff")
+        self.assertEqual(stat.S_IMODE(self.sentinel.stat().st_mode), 0o640)
+
+    def git(self, *args):
+        environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+        command = ["git", "--no-optional-locks", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-C", str(self.root), *args]
+        return subprocess.run(command, capture_output=True, check=True, env=environment).stdout
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "Synthetic fixture")
+        return self.git("rev-parse", "HEAD").decode().strip()
+
+    def run_export(self, output=None, revision=None, source=None):
+        return subprocess.run([sys.executable, str(EXPORTER), "--source-root", str(source or self.root), "--revision", revision or self.revision, "--output", str(output or self.output)], text=True, capture_output=True, check=False)
+
+    def rejected(self, **kwargs):
+        output = kwargs.get("output", self.output)
+        result = self.run_export(**kwargs)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertFalse(os.path.lexists(output), result.stdout + result.stderr)
+
+    def read_tree(self, path):
+        return {p.relative_to(path).as_posix(): p.read_bytes() for p in path.rglob("*") if p.is_file()}
+
+    def test_two_exports_are_identical_supporting_bytes_match_and_source_stays_clean(self):
+        before = self.git("status", "--porcelain=v1", "--untracked-files=all")
+        first = self.run_export()
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        other = self.base / "other-export"
+        second = self.run_export(output=other)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertEqual(first.stdout, second.stdout)
+        files = self.read_tree(self.output)
+        self.assertEqual(files, self.read_tree(other))
+        self.assertEqual({path.split('/')[0] for path in files}, {"mini_accounts", "mini_sessions", "mini_connections", "mini_host"})
+        for domain in DOMAINS:
+            for source in (self.root / "skills" / domain).rglob("*"):
+                if source.is_file() and source.name != "SKILL.md":
+                    relative = source.relative_to(self.root / "skills" / domain).as_posix()
+                    self.assertEqual(files[domain.replace('-', '_') + '/' + relative], source.read_bytes())
+        receipt = json.loads(first.stdout)
+        self.assertEqual(receipt, {"source_revision": self.revision, "files": {path: hashlib.sha256(data).hexdigest() for path, data in sorted(files.items())}})
+        self.assertEqual(self.git("status", "--porcelain=v1", "--untracked-files=all"), before)
+
+    def test_only_leading_frontmatter_and_exact_other_sibling_tokens_change(self):
+        path = self.root / "skills/mini-host/SKILL.md"
+        original_body = path.read_bytes().split(b"---\n", 2)[2]
+        body = b"\r\n\r\n" + original_body.replace(b"\n", b"\r\n") + b"\r\nOwn `mini-host`; other `mini-sessions`; unrelated `hello`.\r\n---\r\nInterior text.\r\n"
+        description = 'Use when testing "quotes": caf\u00e9 and colon: value.'
+        path.write_bytes(("---\nname: mini-host\ndescription: " + json.dumps(description, ensure_ascii=False) + "\n---\n").encode() + body)
+        self.revision = self.commit()
+        result = self.run_export()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.output / "mini_host/SKILL.md").read_bytes(), body.replace(b"`mini-sessions`", b"`mini_sessions`"))
+        metadata = (self.output / "mini_host/skill.yaml").read_text().splitlines()
+        self.assertEqual([line.split(":", 1)[0] for line in metadata], ["name", "title", "description", "category", "include_in_prompt"])
+        values = {key: json.loads(value.strip()) for key, value in (line.split(":", 1) for line in metadata)}
+        self.assertEqual(values, {"name": "mini_host", "title": "Mini Host", "description": description, "category": "Learning and customization", "include_in_prompt": False})
+
+    def test_existing_directory_file_and_dangling_output_link_are_never_changed(self):
+        for kind in ["directory", "file", "link"]:
+            with self.subTest(kind=kind):
+                output = self.base / kind
+                if kind == "directory":
+                    output.mkdir(); (output / "keep").write_bytes(b"keep")
+                elif kind == "file":
+                    output.write_bytes(b"keep")
+                else:
+                    output.symlink_to(self.base / "absent")
+                result = self.run_export(output=output)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                if kind == "directory": self.assertEqual(self.read_tree(output), {"keep": b"keep"})
+                elif kind == "file": self.assertEqual(output.read_bytes(), b"keep")
+                else: self.assertTrue(output.is_symlink())
+
+    def test_dirty_unstaged_source_is_refused(self):
+        write(self.root / "README.md", "dirty\n")
+        self.rejected()
+
+    def test_dirty_staged_source_is_refused(self):
+        write(self.root / "README.md", "dirty\n")
+        self.git("add", "README.md")
+        self.rejected()
+
+    def test_untracked_source_is_refused(self):
+        write(self.root / "untracked", "not distributed")
+        self.rejected()
+
+    def test_malformed_and_non_head_revisions_are_refused(self):
+        previous = self.revision
+        write(self.root / "README.md", "[Install](docs/install.md)\nNew fixture commit.\n")
+        self.revision = self.commit()
+        for revision in [previous, "HEAD", "a" * 39, "g" * 40]:
+            with self.subTest(revision=revision): self.rejected(revision=revision)
+
+    def test_committed_internal_external_and_dangling_symlinks_are_refused(self):
+        link = self.root / "skills/mini-host/references/link"
+        for target in ["example.md", str(self.sentinel), "missing"]:
+            with self.subTest(target=target):
+                link.symlink_to(target)
+                self.revision = self.commit()
+                self.rejected()
+                link.unlink(); self.revision = self.commit()
+
+    def test_source_root_symlink_is_refused(self):
+        alias = self.base / "source-alias"; alias.symlink_to(self.root, target_is_directory=True)
+        self.rejected(source=alias)
+
+    def test_missing_skill_and_invalid_frontmatter_are_refused_before_writes(self):
+        path = self.root / "skills/mini-host/SKILL.md"; original = path.read_bytes()
+        path.unlink(); self.revision = self.commit(); self.rejected()
+        path.write_bytes(original.replace(b"name: mini-host\n", b""))
+        self.revision = self.commit(); self.rejected()
+
+    def test_invalid_references_and_unmapped_siblings_are_refused(self):
+        path = self.root / "skills/mini-host/references/example.md"
+        for body in ["[Missing](missing.md)\n", "[Escape](../../../sentinel)\n", "See `mini-sessions`.\n"]:
+            write(path, body); self.revision = self.commit(); self.rejected()
+        write(path, "Synthetic reference.\n")
+        entry = self.root / "skills/mini-host/SKILL.md"
+        write(entry, entry.read_text() + "See ``mini-sessions``.\n")
+        self.revision = self.commit(); self.rejected()
+
+    def test_nonportable_paths_and_generated_metadata_collision_are_refused(self):
+        for relative in ["references/bad\\name", "skill.yaml", "skill.yaml/nested.txt"]:
+            path = self.root / "skills/mini-host" / relative
+            write(path, "fixture")
+            self.revision = self.commit(); self.rejected()
+            path.unlink(); self.revision = self.commit()
+
+    def test_missing_output_parent_and_output_inside_source_are_refused(self):
+        self.rejected(output=self.base / "missing-parent/output")
+        self.assertFalse((self.base / "missing-parent").exists())
+        self.rejected(output=self.root / "generated-export")
+
+    def test_ignored_uncommitted_assets_are_not_exported(self):
+        write(self.root / ".gitignore", "skills/mini-host/references/ignored.bin\n")
+        self.revision = self.commit()
+        (self.root / "skills/mini-host/references/ignored.bin").write_bytes(b"\xffprivate ignored fixture")
+        result = self.run_export()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((self.output / "mini_host/references/ignored.bin").exists())
+
+    def test_reference_to_ignored_uncommitted_file_is_refused_before_writes(self):
+        write(self.root / ".gitignore", "skills/mini-host/references/ignored.md\n")
+        write(self.root / "skills/mini-host/references/example.md", "[Ignored](ignored.md)\n")
+        self.revision = self.commit()
+        write(self.root / "skills/mini-host/references/ignored.md", "Not committed.\n")
+        self.rejected()
+
+    def test_readback_mismatch_is_partial_failure_not_success(self):
+        specification = importlib.util.spec_from_file_location("fixture_exporter", EXPORTER)
+        exporter = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(exporter)
+        wrong = self.base / "wrong-readback"; wrong.write_bytes(b"not the written bytes")
+        native_open = os.open
+        def altered_read(path, flags, *args, **kwargs):
+            if path == "SKILL.md" and flags & os.O_ACCMODE == os.O_RDONLY and kwargs.get("dir_fd") is not None:
+                return native_open(wrong, os.O_RDONLY)
+            return native_open(path, flags, *args, **kwargs)
+        with mock.patch.object(exporter.os, "open", side_effect=altered_read):
+            with self.assertRaises(exporter.ExportError):
+                exporter.export_muse(self.root, self.output, self.revision)
+        self.assertTrue(self.output.is_dir())
+        self.assertTrue(self.read_tree(self.output))
+
+    def test_existing_git_archive_allowlist_has_exact_committed_files_and_bytes(self):
+        allowlist = [".cursor-plugin", "skills", "README.md", "LICENSE", "UPSTREAM.md", "docs/install.md", "docs/support.md"]
+        archive = self.base / "mini-ops.zip"
+        self.git("archive", "--format=zip", "--output=" + str(archive), self.revision, *allowlist)
+        expected = self.git("ls-tree", "-r", "--name-only", self.revision, "--", *allowlist).decode().splitlines()
+        with zipfile.ZipFile(archive) as package:
+            files = [entry for entry in package.infolist() if not entry.is_dir()]
+            self.assertEqual({entry.filename for entry in files}, set(expected))
+            for entry in files:
+                self.assertFalse(entry.filename.startswith("/"))
+                self.assertNotIn("..", Path(entry.filename).parts)
+                self.assertFalse(stat.S_ISLNK(entry.external_attr >> 16))
+                self.assertEqual(package.read(entry), self.git("show", self.revision + ":" + entry.filename))
 
 
 if __name__ == "__main__":

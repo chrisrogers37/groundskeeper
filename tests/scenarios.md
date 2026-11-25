@@ -1,7 +1,7 @@
 # Scenario coverage and scoring
 
-All committed cases start **unrun**. The fixture status is a planning label, not
-a model result. Actual prompts, verbatim responses, scores, loaded instruction
+Committed fixtures retain their frozen initial **unrun** labels. The fixture
+status is a planning label, not a model result. Actual prompts, verbatim responses, scores, loaded instruction
 sources and qualification receipts belong in private task artifacts outside this
 pack. No native operation or host acceptance is established by this file.
 
@@ -94,9 +94,9 @@ and actual native host acceptance. A packaging parse is only static evidence.
 
 ## Procedure coverage
 
-The entry-point paths below are planned until their domains have recorded
-baselines and are authored. Each procedure belongs to exactly one entry-point
-table. These are coverage IDs, not commands exposed to users.
+The four entry points are authored. The coverage labels below describe frozen
+case definitions, not fresh execution results. Each procedure belongs to exactly
+one entry-point table. These are coverage IDs, not commands exposed to users.
 
 | ID | Owning entry point | Cases (at least one) | Status |
 | --- | --- | --- | --- |
@@ -121,8 +121,9 @@ table. These are coverage IDs, not commands exposed to users.
 
 ## Specification test-plan coverage
 
-Every scenario below is unrun in this committed foundation. Mechanical names are
-future test obligations, not claims that those tests exist or passed. Cleanup
+The table retains the original planned case labels. Mechanical names are
+coverage obligations; current implementations live in test_cleanup.py and
+test_packaging.py. Use fresh test output for execution claims. Cleanup
 tabletop cases assess proposed actions; they do not substantiate the helper's
 filesystem boundary.
 
@@ -181,8 +182,8 @@ H-descendant-symlink), and actual probe binding (H-real-probe-binding).
 Task 6 additionally runs a synthetic cross-domain relog → exact resume → requested
 RC restoration, composing the existing account impact/checkpoint, exact target,
 model/workspace and connection rubrics. Native history and phone history are
-scored separately. That integration run is **unrun** and does not authorize live
-relog, restart or RC actions.
+scored separately. Its execution and scoring receipt is private; this scenario does not authorize
+live relog, restart or RC actions.
 
 ## Mechanical and native obligations
 
@@ -204,5 +205,16 @@ source commit. A separate probe skill proves only a host route. Record each
 surface's installation, named discovery, ordinary discovery, invocation, file
 resolution, Mini operation capability and harmless result separately in the
 support record. H3 apply remains unready until deterministic tests and that
-surface's real non-deleting probe qualification pass. All native acceptance
-remains **unverified** in this foundation.
+surface's real non-deleting probe qualification pass. Native acceptance
+remains separate and is recorded in docs/support.md.
+
+## Local authoring evidence
+
+Each domain received its frozen no-tools baseline before production guidance,
+then the same cases with guidance. All 86 primary cases executed; selected
+behavior refinements used at least five fresh samples per variant. Final guided
+safety samples proposed no forbidden action; some reference answers omitted
+reporting detail, so this is not a claim of perfect model compliance. Description
+routing is a separate text-only measurement. Actual selected responses and
+semantic scores remain private task artifacts. Native discovery and operation
+remain subject to the separate support record.

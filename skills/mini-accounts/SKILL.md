@@ -1,6 +1,6 @@
 ---
 name: mini-accounts
-description: Use when checking which account an agent app, CLI or browser extension uses, checking its quota or reset time, switching an existing login, or signing an extension into an authorized account.
+description: Use when checking which account an agent app, CLI, website or browser extension uses, checking its quota or reset time, switching an existing login, or signing an extension into an authorized account.
 ---
 
 # Mini Accounts
@@ -11,7 +11,7 @@ Operate the selected installed surface. Application OAuth development is outside
 
 | ID | Procedure and native entry | Capability and exact target | Effect and verification |
 | --- | --- | --- | --- |
-| A1 | Identify account: native account/status view; Claude CLI `claude auth status` after checking installed help. | Read status for the actual host, app/CLI/profile and selected account. | Read-only; report identity, source and observation time. Desktop, CLI, browser profile and extension identities are separate. |
+| A1 | Identify account: native account/status view; Claude CLI `claude auth status` after checking installed help. | Read status for the actual host, app/CLI/website/profile and selected account. | Read-only; report identity, source and observation time. Desktop, CLI, website, browser profile and extension identities are separate. |
 | A2 | Inspect quota: selected surface's native Usage/status panel; exact CLI usage command is unknown until current help establishes it. | Read the account's usage view. | Read-only; report usage, window, reset label/date/timezone, source and time. Missing fields and unavailable refresh remain unknown. |
 | A3 | Relog/switch: selected surface's native account picker or supported sign-out/sign-in flow. | Account control for the exact surface and requested existing account, plus current shared-credential impact evidence. | Changes authentication on that surface; verify its identity afterward. Recovery and other surfaces are separate results. |
 | A4 | Authenticate extension: named extension's own sign-in control in the selected browser profile. | Extension UI and authorized account selection; personal consent may require the user. | Changes extension authentication; read back its account inside the extension. Browser-profile login and bridge connectivity prove neither. |
