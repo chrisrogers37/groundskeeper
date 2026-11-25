@@ -543,6 +543,19 @@ def remove_directory(root_fd: int, name: str, expected: tuple):
         if identity(os.stat(name, dir_fd=root_fd, follow_symlinks=False)) != expected[:3]:
             raise CleanupError('selected name changed during deletion; original contents may be partially deleted')
         os.rmdir(name, dir_fd=root_fd)
+        # The final name-based rmdir cannot atomically compare an inode. A
+        # concurrently substituted empty directory may already be removed.
+        # Darwin/APFS keeps st_nlink=2 on an unlinked open directory, so a
+        # nonzero count needs bounded identity evidence, not a success claim.
+        if os.fstat(target_fd).st_nlink:
+            home_id = identity(os.fstat(root_fd))
+            if identity(os.stat('..', dir_fd=target_fd, follow_symlinks=False)) != home_id:
+                raise CleanupError('original directory moved outside home during removal; possible partial deletion')
+            for child in directory_names(root_fd, time.monotonic() + WALK_SECONDS):
+                if identity(os.stat(child, dir_fd=root_fd, follow_symlinks=False)) == expected[:3]:
+                    raise CleanupError('original directory remains linked after removal; possible partial deletion or final name replacement')
+            if identity(os.stat('..', dir_fd=target_fd, follow_symlinks=False)) != home_id:
+                raise CleanupError('original directory parent changed after removal; possible partial deletion')
     finally:
         os.close(target_fd)
 

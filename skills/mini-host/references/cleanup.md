@@ -44,4 +44,6 @@ A selected top-level symlink is identified before directory probes: only the lin
 
 Deletion uses retained directory descriptors and the standard library's symlink-resistant primitive, with final identity and eligibility checks. It is not literal `rm -rf`, a transaction or a guarantee against arbitrary concurrent writers. Observable changes stop remaining work. Report partial original-tree deletion honestly if a replacement or permission failure occurs after some children were removed. Never repair permissions or retry blindly.
 
+The final removal of an emptied top-level name is not atomic with its identity check. An empty replacement arriving at that exact call may be removed; retained-descriptor checks then detect a still-linked original, report partial and stop later entries. Recursive deletion stays bound to the inspected directory. Do not describe this as safe against arbitrary hostile concurrent renames.
+
 Results are `deleted`, `link_removed`, `skipped`, `partial` or `failed`, with each original size and reason. Confirm actual selected removal and report remaining entries and free-space observations. A successful test on disposable roots does not qualify the helper inside another app: that runtime separately needs a non-deleting real probe test with an independently visible control. H3 apply stays unavailable until that evidence exists.

@@ -424,6 +424,30 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(second.exists())
         self.assertEqual(result.entries[1].status, 'skipped')
 
+    def test_final_empty_name_swap_reports_partial_and_stops_remaining(self):
+        for index, saved_parent in enumerate([self.base, self.root]):
+            with self.subTest(moved_within_home=saved_parent == self.root):
+                target = self.tree('a' + str(index))
+                second = self.tree('b' + str(index))
+                replacement = self.base / ('empty-replacement' + str(index)); replacement.mkdir()
+                saved = saved_parent / ('saved-original' + str(index))
+                original = cleanup.os.rmdir
+                swapped = False
+                def swap_final_name(name, *args, **kwargs):
+                    nonlocal swapped
+                    if name == target.name and not swapped:
+                        target.rename(saved)
+                        replacement.rename(target)
+                        swapped = True
+                    return original(name, *args, **kwargs)
+                with mock.patch.object(cleanup.os, 'rmdir', side_effect=swap_final_name), mock.patch.object(cleanup, 'runtime_supported', return_value=True):
+                    result = self.apply([target.name, second.name])
+                self.assertTrue(saved.exists())
+                self.assertGreater(saved.stat().st_nlink, 0)
+                self.assertEqual(result.entries[0].status, 'partial')
+                self.assertTrue(second.exists())
+                self.assertEqual(result.entries[1].status, 'skipped')
+
     def test_parent_symlink_swap_at_rmtree_entry_uses_retained_descriptor(self):
         self.tree('a')
         self.tree('b')
