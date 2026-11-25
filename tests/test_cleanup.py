@@ -219,6 +219,32 @@ class CleanupTests(unittest.TestCase):
         os.utime(target, ns=(old, old))
         self.preserved('scratch', 'recent')
 
+    def test_newest_file_summary_is_bounded_preserves_full_walk_and_inclusive_cutoff(self):
+        cases = [
+            ('empty', [], False),
+            ('old', [-cleanup.DAY_NS - 1, -2 * cleanup.DAY_NS], False),
+            ('exact', [-cleanup.DAY_NS, -2 * cleanup.DAY_NS], True),
+            ('newest-first', [-cleanup.DAY_NS + 1, -2 * cleanup.DAY_NS, -cleanup.DAY_NS - 1], True),
+            ('newest-last', [-2 * cleanup.DAY_NS, -cleanup.DAY_NS - 1, -cleanup.DAY_NS + 1], True),
+        ]
+        fd = os.open(self.root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            for name, offsets, recent in cases:
+                with self.subTest(name=name):
+                    directory = self.root / name; directory.mkdir()
+                    for index, offset in enumerate(offsets):
+                        path = directory / ('file-' + str(index)); path.write_bytes(b'fixture')
+                        os.utime(path, ns=(self.now + offset,) * 2)
+                    kind, tree, files = cleanup.scan_entry(fd, name, set())
+                    self.assertEqual(kind, 'directory')
+                    self.assertEqual(len(tree), len(offsets) + 1)
+                    self.assertLessEqual(len(files), 1)
+                    if offsets:
+                        self.assertEqual(files[0].st_mtime_ns, self.now + max(offsets))
+                    self.assertEqual(cleanup.recent_files(files, self.now).value, recent)
+        finally:
+            os.close(fd)
+
     def test_external_hard_link_and_special_objects_survive(self):
         hard = self.tree('hard')
         os.link(self.sentinel, hard / 'linked')

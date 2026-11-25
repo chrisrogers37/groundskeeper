@@ -89,9 +89,8 @@ def command_references(command: str, path: Path) -> bool:
     # Reject longer filename components sharing only a prefix. No process text
     # is included in the returned evidence.
     end = r'(?=$|[\s/\x22\x27:,;)\]}])'
-    absolute = re.escape(str(path)) + end
     component = r'(?<![\w.\-])' + re.escape(path.name) + end
-    return re.search(absolute, command) is not None or re.search(component, command) is not None
+    return re.search(component, command) is not None
 
 
 def parse_lsof(result: subprocess.CompletedProcess) -> Observation:
@@ -433,7 +432,12 @@ def scan_entry(root_fd: int, name: str, protected_ids: set[tuple]) -> tuple[str,
         if stat.S_ISLNK(before.st_mode):
             return
         if stat.S_ISREG(before.st_mode):
-            files.append(before)
+            # The newest timestamp suffices for the inclusive recent-file
+            # gate; the complete per-entry fingerprints still remain above.
+            if not files:
+                files.append(before)
+            elif before.st_mtime_ns > files[0].st_mtime_ns:
+                files[0] = before
             return
         if not stat.S_ISDIR(before.st_mode):
             raise CleanupError('unsupported descendant object type')
