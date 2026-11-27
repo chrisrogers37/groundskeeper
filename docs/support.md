@@ -1,7 +1,7 @@
 # Native acceptance
 
 One local Claude CLI loading test is recorded below; no persistent installation
-or operational acceptance has been observed. Parsing a manifest establishes
+has been observed. Separate operator dogfood is recorded after the table. Parsing a manifest establishes
 only a static packaging result. Installation, discovery,
 invocation, file resolution and actual operation remain separate observations.
 An observation becomes historical when the app version or package revision changes.
@@ -17,6 +17,28 @@ surface was tested and must not transfer acceptance between them.
 | Grok Bot 1.3.0 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | No upload authorized or performed; upload publishes to a team service. | Upstream Superpowers Connected with 14 skills; package parser inspected. Not mini-ops acceptance. | unverified |
 | Muse personal app 13.1 (com.meta.endo) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Delivery and production pack untested; observed native Mac connection has no program runner. | One synthetic probe discovered by name, read its reference and one exact Mac file. Probe evidence only. | unverified |
 | Muse Code (candidate; version unknown) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Not a v1 target; no Muse Code manifest. Separate from personal Muse. | Primary docs and upstream manifest inspected; no Muse CLI found on the observed Mac PATH. | unverified |
+
+## Operator dogfood, November 26-27, 2026
+
+An operator loaded the skill files directly from source
+`0f2dcb39f81131bca9082340d596c6ee1bd5ccc8` and used native controls to switch
+Claude Code 2.1.332, Claude Desktop 7.37095.0, the Claude website and Claude in
+Chrome between existing subscription accounts. Each account surface was checked
+separately. Two original conversations retained their IDs and workspaces; their
+native logs reported Remote Control active under the selected account. Phone
+access and history backfill remain unverified. This is direct-source procedure
+evidence, not package installation or automatic discovery.
+
+The run exposed two recovery defects: override flags could copy an existing
+background job, and inherited script stdin could become a chat message. The
+unintended duplicate was stopped and retained; the original conversations were
+preserved. Recovery with saved options and empty stdin was observed, and a
+contained reference test reproduced the old guidance's override error before
+the corrected reference passed. The private receipts are
+`mini-ops-login-switch-2026-11-26/OPERATION_RECEIPT.json` and
+`mini-ops-login-switch-2026-11-27/OPERATION_RECEIPT.json`; they are not distributed
+with the pack. No cleanup acceptance or universal application support follows
+from these account/session operations.
 
 For every later positive acceptance cell, name the exact source commit, installed
 package source, observation time and ordinary evidence receipt. Record the app

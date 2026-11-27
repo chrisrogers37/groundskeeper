@@ -15,7 +15,7 @@ Resolve the actual host, application surface and native session before changing 
 | C2 | Inspect or reconnect the named extension's bridge through its native connection panel. | Browser/extension control for the selected profile, extension and bridge. | Reconnect only when requested; read bridge state afterward. Authentication remains a separate result. Exact command is unavailable until current help establishes one. |
 | C3 | Reach an exact remote session through an existing authorized host connection. | An established connection with the required operation capability. Verify actual host, user, workspace and native session ID. | Use only that route and requested operation; verify the same remote target. Without a route, report access unavailable. |
 
-See [surface-specific Remote Control](references/remote-control.md). Resolve ambiguous conversations through `mini-sessions` **Locate**; account or extension login uses `mini-accounts` **Identify account** or **Authenticate extension**.
+See [surface-specific Remote Control](references/remote-control.md). Resolve ambiguous conversations through `mini-sessions` **Locate** and authorized process recovery through its **Restart/resume** procedure; account or extension login uses `mini-accounts` **Identify account** or **Authenticate extension**.
 
 ## Five independent observations
 

@@ -10,13 +10,9 @@ That Desktop command is a toggle: repeating it can disconnect the session. After
 
 ## Claude terminal sessions
 
-In a dated local test whose CLI version was not recorded, one stopped conversation was recovered from its original workspace with its intended CLI account using:
+Use the session skill's **Restart/resume** procedure, routed from this skill's entry point, when restart is authorized. Its **Exact Claude recovery** reference distinguishes an existing background job (reuse saved options) from a conversation with no background job (explicit launch options), and requires empty stdin. In Claude Code 2.1.332, overriding an existing job's flags created a copy; inherited script input became a chat message. Neither is an acceptable passive recovery.
 
-```sh
-claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh
-```
-
-The same conversation ID and a surviving native background process were observed; its log reported RC active. First establish that the original is not running. A command that reports a copy/fork must be reported as such. Requested/configured model and effort do not prove the served model. Background recovery does not prove terminal attachment; attachment remains unverified until observed.
+Live recovery retained the same conversation ID and original workspace; native logs reported RC active under the selected account. Verify those outcomes again for the current target. Requested/configured model and effort do not prove the served model. Background recovery does not prove terminal attachment or phone access; both remain unverified until observed.
 
 `--resume <native-id> --remote-control` is interactive conversation resumption. The separate `remote-control --session-id <remote-id>` is server mode with different identifiers and semantics; it can create sessions. Neither is a passive status check.
 

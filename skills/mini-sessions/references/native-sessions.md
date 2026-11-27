@@ -19,15 +19,21 @@ Use current native help/status/UI controls first. Help/version observations insp
 
 `claude --resume <native-conversation-id>` selects a conversation. `--continue` selects recent history in a directory. Inspect current `--help` before combining flags. First check whether the original instance is still active.
 
-A dated test successfully restored one stopped terminal conversation using:
+For an **existing background job**, first confirm that its native ID/workspace match, it is stopped, and its saved options contain the intended model, effort and Remote Control settings. Resume with its saved options:
 
 ```sh
-claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh
+claude --bg --resume <native-conversation-id> </dev/null
 ```
 
-Run from its verified original workspace with the intended CLI identity. The test version is unrecorded; check the installed capabilities before using this recipe. It does not authorize starting a session during diagnosis. It establishes requested settings; verify configured settings and retain unknown served-model evidence. If output says it created a copy, report the changed identity.
+On Claude Code 2.1.332, adding override flags to an existing background job created a copy even when the original was stopped. The native output prescribed the no-override resume above; live recovery retained the original ID and saved settings. If saved settings differ from the request, inspect the installed native settings/restart controls before launching.
 
-Native background mode owns the surviving process. `claude attach <background-id>` is an advertised attachment route; it was not exercised in that recovery. Terminal attachment remains unverified: do not claim it exists or is absent without observing it. Never replace an existing Desktop-owned session with this terminal recipe.
+If **no background job exists** for the stopped conversation, a separate 2.1.332 recovery retained its native ID using `claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh` from the original workspace. Supply empty stdin as above. These routes are conditional, not interchangeable. Inspect the result for a changed ID; stop an unintended new copy before work, preserve its receipt, and keep the original history/workspace.
+
+An unattended recovery must have empty stdin. Claude can consume a wrapper script's inherited stdin as a user prompt. For Python orchestration, set `stdin=subprocess.DEVNULL` on the launch; `capture_output=True` only redirects output. Compare the last user-message timestamp before and after to detect an unintended message. An explicit work-message request is a separate operation.
+
+Run from the verified original workspace with the intended CLI identity. These November 2026 observations do not authorize starting a session during diagnosis. Verify current installed capabilities, configured settings and actual bridge state; retain unknown served-model evidence when no generation occurred. A resumed process may also receive pending native events, so empty stdin alone does not prove that work stayed idle.
+
+Native background mode owns the surviving process. `claude attach <background-id>` is an advertised attachment route; it was not exercised in that recovery. Terminal attachment remains unverified: do not claim it exists or is absent without observing it. Keep a Desktop-owned conversation on Desktop. If the user explicitly authorizes a temporary CLI continuation, verify that the Desktop instance is stopped and preserve the same native ID and worktree; existing authorization need not be requested again.
 
 Codex exact recovery uses its native session ID and supported workspace selection. `codex resume --last` is not an exact-ID substitute. Other applications' restart/attachment routes remain unknown until their current native controls are inspected.
 

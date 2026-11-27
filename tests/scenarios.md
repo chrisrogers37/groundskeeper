@@ -110,7 +110,7 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | S4 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
 | S5 | `skills/mini-sessions/SKILL.md` | S-rename-happy-path | unrun |
 | S6 | `skills/mini-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
-| S7 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child | unrun |
+| S7 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input | unrun |
 | S8 | `skills/mini-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
 | C1 | `skills/mini-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id | unrun |
 | C2 | `skills/mini-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
