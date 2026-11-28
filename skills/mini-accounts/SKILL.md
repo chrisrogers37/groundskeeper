@@ -16,7 +16,7 @@ Operate the selected installed surface. Application OAuth development is outside
 | A3 | Relog/switch: selected surface's native account picker or supported sign-out/sign-in flow. | Account control for the exact surface and requested existing account, plus current shared-credential impact evidence. | Changes authentication on that surface; verify its identity afterward. Recovery and other surfaces are separate results. |
 | A4 | Authenticate extension: named extension's own sign-in control in the selected browser profile. | Extension UI and authorized account selection; personal consent may require the user. | Changes extension authentication; read back its account inside the extension. Browser-profile login and bridge connectivity prove neither. |
 
-For disruptive relogging, use `mini-sessions` **Recovery checkpoint**, then **Restart/resume** only when requested. Bridge and Remote Control checks use `mini-connections`.
+For disruptive relogging, use `mini-sessions` **Recovery checkpoint**, then **Restart/resume** only when requested. When the account switch includes session recovery, finish with its **Rename** step: restore the intended descriptive title and verify it on the mapped remote entry as well as locally. Bridge and Remote Control checks use `mini-connections`.
 
 ## Before a change
 

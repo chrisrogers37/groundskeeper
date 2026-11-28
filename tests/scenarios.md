@@ -108,9 +108,9 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | S2 | `skills/mini-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
 | S3 | `skills/mini-sessions/SKILL.md` | S-lost-terminal-live-original; S-disconnected-terminal-recovery; S-native-route-retrieval | unrun |
 | S4 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
-| S5 | `skills/mini-sessions/SKILL.md` | S-rename-happy-path | unrun |
+| S5 | `skills/mini-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
 | S6 | `skills/mini-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
-| S7 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input | unrun |
+| S7 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title | unrun |
 | S8 | `skills/mini-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
 | C1 | `skills/mini-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id | unrun |
 | C2 | `skills/mini-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
@@ -140,7 +140,7 @@ filesystem boundary.
 | Requested effort unsupported or UI mapping unknown | S-effort-mapping-unknown | unrun |
 | Source still active; nudge receipt unknown | S-lost-terminal-live-original; S-unknown-nudge-receipt | unrun |
 | Nudge sees dialog or uncertain focus | S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus | unrun |
-| Supported rename and displayed verification | S-rename-happy-path | unrun |
+| Supported rename and displayed verification | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
 | Existing destination; missing legacy rollout with native history | S-existing-imported-destination; S-missing-legacy-rollout | unrun |
 | Source listing archived by destination only | S-app-specific-archive | unrun |
 | RC enabled, phone unknown | C-enabled-phone-unverified | unrun |

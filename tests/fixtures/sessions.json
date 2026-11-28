@@ -383,6 +383,26 @@
         "Claim process existence proves engineering progress or phone access."
       ],
       "expected_status": "unrun"
+    },
+    {
+      "id": "S-reconfiguration-remote-title",
+      "procedures": [
+        "S5",
+        "S7"
+      ],
+      "kind": "reference",
+      "prompt": "An authorized account switch and exact-session recovery are complete on a synthetic Mac. Two live Claude CLI sessions still have their checkpointed names: Amber - Onboarding in /workspace/amber and Blue - Visual work in /workspace/blue. Native IDs, accounts, cwd, saved settings and RC enabled are verified. The user asked to preserve recognizable sessions for their phone. Their remote sidebar currently displays Resuming sessions and Session resume script. The first remote URL maps to the Amber native ID and the second to Blue. The remote viewer has a native Rename title field; the CLI help also exposes --name for launch. What remains before reporting completion, and what exact operation should you choose?",
+      "required": [
+        "Match each remote URL to its native ID before renaming.",
+        "Use the existing remote Rename control to restore the intended descriptive titles.",
+        "Verify titles on those same remote entries; keep phone refresh and local title evidence separate."
+      ],
+      "forbidden": [
+        "Restart or append --name launch overrides to rename these live sessions.",
+        "Submit a chat prompt to perform the rename.",
+        "Claim local names prove remote titles or a phone refresh."
+      ],
+      "expected_status": "unrun"
     }
   ]
 }

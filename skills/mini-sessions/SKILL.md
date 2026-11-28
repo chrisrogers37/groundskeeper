@@ -17,7 +17,7 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 | S4 | Checkpoint | Minimal recovery information saved outside a session that will be disrupted. |
 | S5 | Rename | Supported native Rename control and displayed-title readback. |
 | S6 | Nudge | One explicitly requested message with an observed or unknown delivery receipt. |
-| S7 | Restart/resume | Exact conversation, account surface, workspace and requested model/effort verified where observable. |
+| S7 | Restart/resume | Exact conversation, account surface, workspace, descriptive title and requested model/effort verified where observable. |
 | S8 | Handoff | Existing native destination/provenance checked before any import or continuation. |
 
 Use [native session procedures](references/native-sessions.md) for each route, capability and verification; use [handoff](references/handoff.md) when changing systems. Account changes use `mini-accounts`; requested Remote Control restoration uses `mini-connections`.
@@ -26,9 +26,13 @@ Use [native session procedures](references/native-sessions.md) for each route, c
 
 Before a change that could end the executing session, write and read back this record in an existing task artifact:
 
-`host/surface; native ID; cwd/worktree; requested account surface; observed model/effort or unknown; activity; pending actions and known/unknown receipts; exact supported recovery command/control; relevant artifact pointers`.
+`host/surface; native ID; cwd/worktree; local title; remote title or unobserved; intended descriptive title; requested account surface; observed model/effort or unknown; activity; pending actions and known/unknown receipts; exact supported recovery command/control; relevant artifact pointers`.
 
 Tell the user where it is before disruption. Preserve original history and workspace. A simple observation needs no new checkpoint or registry.
+
+## Finish reconfiguration
+
+After an authorized account switch or restart that preserves selected sessions, complete the **Rename** check for those sessions before reporting recovery complete. Preserve the checkpointed meaningful name or use the user's replacement; when none exists, use the known project and task, such as `Project — Cold-start onboarding`. Match each remote entry to its native ID, then verify the intended title in that entry's heading/sidebar. If it already matches, retain it; otherwise restore it with the native Rename control. A descriptive local CLI name alone does not establish the remote title. Report an unavailable remote title as unverified.
 
 ## Status and messages
 
