@@ -295,6 +295,15 @@ class CleanupTests(unittest.TestCase):
             self.preserved(target.name, 'mount boundary')
         self.assertTrue((target / 'old.txt').exists())
 
+    def test_final_boundary_permission_error_is_preflight(self):
+        target = self.tree()
+        with mock.patch.object(self.probes, 'boundary', side_effect=[
+                None, None, PermissionError(13, 'Permission denied')]), mock.patch.object(cleanup, 'remove_directory') as remover:
+            self.preserved(target.name, 'Permission denied')
+            remover.assert_not_called()
+        self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+        self.assert_sentinel()
+
     def test_device_boundary_survives(self):
         self.tree()
         original = cleanup.os.stat
@@ -592,11 +601,15 @@ class ProbeTests(unittest.TestCase):
     def test_linux_mount_inventory_and_boundaries(self):
         root = b'10 1 8:1 / / rw - ext4 /dev/example rw\n'
         bind = b'11 10 8:1 /source /home/work/file rw - ext4 /dev/example rw\n'
-        for data in [b'', root[:-1], root + b'bad\n', root + root, root + bind,
+        sibling = bind.replace(b'/home/work/file', b'/other')
+        for data in [root.replace(b'10 1 ', b'10 11 ') + sibling,
+                     root + sibling.replace(b'/source', rb'/source\123'),
+                     b'', root[:-1], root + b'bad\n', root + root, root + bind,
                      root.replace(b'ext4', b'overlay'), root + bind.replace(b'11 10', b'11 99')]:
             with self.subTest(data=data), self.assertRaises(cleanup.CleanupError):
                 cleanup.linux_mount_scope(data, Path('/home/work'), 10)
         cleanup.linux_mount_scope(root, Path('/home/work'), 10)
+        cleanup.linux_mount_scope(root.replace(b'10 1 ', b'10 10 '), Path('/home/work'), 10)
 
     @unittest.skipUnless(sys.platform == 'linux', 'Linux ext4 descriptor checks')
     def test_native_linux_ext4_boundaries_and_flags(self):
@@ -674,6 +687,9 @@ class ProbeTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform in ('darwin', 'linux'), 'native Unix probes unavailable')
     def test_real_quiet_open_cwd_recent_and_independent_positive_control(self):
+        lsof = shutil.which('lsof')
+        if lsof is None:
+            self.skipTest('native lsof unavailable')
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
             # The production process matcher conservatively recognizes a
@@ -696,7 +712,7 @@ print(json.dumps({'visibility':[v.complete,v.value,v.reason],'quiet':[q.complete
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 data = json.loads(proc.stdout)
                 if not data['visibility'][0] or not data['visibility'][1]:
-                    raw = subprocess.run([shutil.which('lsof'), '-nP', '-Fpcfn', '-a', '-p', str(holder.pid), str(file)], capture_output=True, text=True, timeout=10)
+                    raw = subprocess.run([lsof, '-nP', '-Fpcfn', '-a', '-p', str(holder.pid), str(file)], capture_output=True, text=True, timeout=10)
                     if raw.stderr or ('p' + str(holder.pid) + '\n') not in raw.stdout:
                         self.skipTest('actual runtime process visibility unavailable: ' + str(data['visibility'][2]))
                     self.fail('native control visible but helper did not qualify it: ' + str(data))

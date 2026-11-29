@@ -317,7 +317,7 @@ def linux_mount_scope(data: bytes, candidate: Path, home_id: int):
                     or not all(re.fullmatch(rb'[0-9]+', n) for n in fields[:2])
                     or not re.fullmatch(rb'[0-9]+:[0-9]+', fields[2])
                     or not all(x.startswith(b'/') for x in fields[3:5])
-                    or re.search(rb'\\(?!040|011|012|134)', fields[4])):
+                    or any(re.search(rb'\\(?!040|011|012|134)', path) for path in fields[3:5])):
                 raise ValueError
             point = re.sub(rb'\\(040|011|012|134)', lambda m: bytes([int(m[1], 8)]), fields[4])
             mount_id, parent = map(int, fields[:2])
@@ -334,11 +334,16 @@ def linux_mount_scope(data: bytes, candidate: Path, home_id: int):
     longest = max(depth for depth, _ in covering)
     if [key for depth, key in covering if depth == longest] != [home_id]:
         raise CleanupError('ambiguous selected home mount')
-    if sum(point == Path('/') for _, point, _ in mounts.values()) != 1:
+    roots = {key for key, (_, point, _) in mounts.items() if point == Path('/')}
+    if len(roots) != 1:
         raise CleanupError('incomplete mount inventory root')
     # A namespace has a connected mount tree. A cycle or missing parent can
     # hide boundaries even when the affected ext4 device number agrees.
-    connected = {key for key, (_, point, _) in mounts.items() if point == Path('/')}
+    root_id, = roots
+    root_parent = mounts[root_id][0]
+    if root_parent != root_id and root_parent in mounts:
+        raise CleanupError('malformed mount inventory root parent')
+    connected = roots.copy()
     for key in mounts:
         pending = set()
         while key not in connected:
@@ -746,10 +751,12 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
                 if deletion_started:
                     results.append(EntryResult(original.name, 'partial', original.original_size, reason))
                     continue
-            except OSError:
-                results.append(EntryResult(original.name, 'partial' if original.kind == 'directory' else 'failed', original.original_size, 'deletion failed; possible partial deletion; no repair or retry'))
-                abort = 'previous deletion failed; remaining entries preserved'
-                continue
+            except OSError as exc:
+                if deletion_started:
+                    results.append(EntryResult(original.name, 'partial', original.original_size, 'deletion failed; possible partial deletion; no repair or retry'))
+                    abort = 'previous deletion failed; remaining entries preserved'
+                    continue
+                reason = abort = f'filesystem preflight failed: {exc.strerror or type(exc).__name__}'
         results.append(EntryResult(original.name, 'skipped', original.original_size, reason))
     return CleanupResult(results, before, probes.selected_volume())
 
