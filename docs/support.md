@@ -18,9 +18,9 @@ surface was tested and must not transfer acceptance between them.
 | Muse personal app 13.1 (com.meta.endo) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Delivery and production pack untested; observed native Mac connection has no program runner. | One synthetic probe discovered by name, read its reference and one exact Mac file. Probe evidence only. | unverified |
 | Muse Code (candidate; version unknown) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Not a v1 target; no Muse Code manifest. Separate from personal Muse. | Primary docs and upstream manifest inspected; no Muse CLI found on the observed Mac PATH. | unverified |
 
-## Remote host reference extension, November 28, 2026
+## Remote-host discovery, November 28, 2026
 
-C3 now includes computer discovery through existing authorized access, with
+Remote-host discovery uses existing authorized access, with
 Tailscale optional and capabilities checked for the requested operation. A focused
 scope-reference baseline found this explicit entry absent; the updated reference
 passed. Sixteen guided tabletop samples (seven discovery/reference, three routing,

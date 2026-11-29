@@ -13,7 +13,7 @@ Resolve the actual host, application surface and native session before changing 
 | --- | --- | --- | --- |
 | C1 | Inspect or restore Remote Control using the selected surface's current native status/control. | Read status; restoration additionally needs session/app control for the exact native ID and workspace. | Inspection changes nothing. Requested restoration changes connection state; report the five observations below separately. |
 | C2 | Inspect or reconnect the named extension's bridge through its native connection panel. | Browser/extension control for the selected profile, extension and bridge. | Reconnect only when requested; read bridge state afterward. Authentication remains a separate result. Exact command is unavailable until current help establishes one. |
-| C3 | Discover a requested remote computer or reach its session through existing authorized access. | Resolve the host and route below; establish capability for the requested operation. Session operations additionally require exact native ID and workspace. | Discovery is read-only. Use the verified route for the requested operation; report unresolved identity or unavailable capability. |
+| C3 | **Remote-host discovery:** discover a requested remote computer or reach its session through existing authorized access. | Resolve the host and route below; establish capability for the requested operation. Session operations additionally require exact native ID and workspace. | Discovery is read-only. Use the verified route for the requested operation; report unresolved identity or unavailable capability. |
 
 See [surface-specific Remote Control](references/remote-control.md). Resolve ambiguous conversations through `mini-sessions` **Locate** and authorized process recovery through its **Restart/resume** procedure; account or extension login uses `mini-accounts` **Identify account** or **Authenticate extension**.
 
@@ -25,7 +25,7 @@ Status checks use passive native observations. Do not send a diagnostic nudge, â
 
 Restore only through the selected surface's supported control. A Desktop toggle must not be repeated as a status query. Do not start or pair a server merely to discover its state. Keep account changes, restarts and reconnects distinct; existing authorization applies only to its actual effects.
 
-## Remote hosts (C3)
+## Remote-host discovery
 
 The pack can run on the controlling computer; remote installation is not required. Skip rediscovery of a verified host/route.
 

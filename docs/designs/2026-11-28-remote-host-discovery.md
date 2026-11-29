@@ -1,10 +1,10 @@
-# Remote host discovery for Mini Ops
+# Remote-host discovery for Mini Ops
 
-Status: C3 reference implemented locally. Installation and release remain separate.
+Status: Remote-host discovery implemented locally. Installation and release remain separate.
 
 ## Decision
 
-Extend **mini-connections C3** to cover finding and identifying a requested remote
+Extend **mini-connections** with **Remote-host discovery** to cover finding and identifying a requested remote
 computer through existing authorized access. Keep four skills and eighteen
 procedures. After resolving the host and available capabilities, reuse the
 existing account, session, connection or host procedure.
@@ -46,12 +46,12 @@ trigger to requested remote computers, SSH and existing authorized connections.
 Keep the description about when to load the skill, without summarizing its steps
 or claiming that every platform or operation is supported.
 
-Replace the short C3/missing-access explanation with a compact inline reference
+Replace the short remote-access explanation with a compact inline reference
 for the following decisions. Reuse the existing boundaries and domain references.
 
 | Decision | Information needed | Next domain |
 | --- | --- | --- |
-| Find the requested computer | Candidate identity and source; existing connection configuration or authorized device inventory; unresolved ambiguity | Stay in C3 until a bounded identity check or the smallest missing fact resolves it |
+| Find the requested computer | Candidate identity and source; existing connection configuration or authorized device inventory; unresolved ambiguity | Continue discovery until a bounded identity check or the smallest missing fact resolves it |
 | Establish the access route | Destination, remote user, configured route and current connection result | Use the existing route; retain relevant configured jump hosts and trust checks |
 | Identify the execution environment | Observed host, user, home, OS and shell where commands are needed | Native inspection appropriate to that environment |
 | Establish the requested capability | File reads, shell execution or GUI control; installed runtime/source and relevant native help | Accounts, sessions, connections or host procedure, according to the request |
@@ -101,7 +101,7 @@ routes to its existing procedure; successful SSH does not imply operation parity
 
 ## Implementation boundary and acceptance
 
-Expected edits are limited to mini-connections' description/C3 text, synthetic
+Expected edits are limited to mini-connections' description and remote-host discovery text, synthetic
 connection fixtures, their coverage map, and the existing support documentation
 when there is new evidence. The skill should remain near its current size by
 replacing redundant scope wording rather than accumulating rules. No new helper,
@@ -111,7 +111,7 @@ Before authoring production wording:
 
 1. Preserve the current cases and raw baseline results. Make the scope of the
    reference addition explicit; do not recast passing tests as failures.
-2. Test the proposed description and compact C3 reference against those cases,
+2. Test the proposed description and compact discovery reference against those cases,
    including ordinary wording, a non-Tailscale route and a GUI/account near miss.
 3. If a new behavior-correcting requirement is proposed, first observe its failure
    without that requirement. Use at least five fresh samples per wording variant

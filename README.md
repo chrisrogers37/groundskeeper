@@ -14,7 +14,7 @@ surface in the [support record](docs/support.md).
 | --- | --- |
 | `mini-accounts` | Named-surface identity, quota, authorized account changes and extension login (A1-A4). |
 | `mini-sessions` | Exact native identity, activity, terminal recovery, checkpoints, rename, requested nudges, restart and handoff (S1-S8). |
-| `mini-connections` | Requested Remote Control, extension bridges, and remote-host discovery/access through existing authorized connections (C1-C3). |
+| `mini-connections` | Requested Remote Control, extension bridges, and **Remote-host discovery** through existing authorized connections. |
 | `mini-host` | Bounded resource/version observations and explicitly selected guarded scratch cleanup (H1-H3). |
 
 The pack adds no startup hook, service, credential store, session registry or
