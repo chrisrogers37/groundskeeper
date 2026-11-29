@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit, fail-closed scratch cleanup. Production CLI is Darwin/home-only.
+"""Explicit, fail-closed scratch cleanup. Production CLI is Darwin or Linux ext4, passwd-home only.
 
 Git-containing trees are never eligible. The retained descriptor and Python's
 symlink-resistant rmtree bound path substitution; deletion is not a transaction
@@ -15,7 +15,6 @@ import json
 import os
 from pathlib import Path
 import platform
-import pwd
 import re
 import shutil
 import socket
@@ -27,7 +26,7 @@ from typing import Any, Callable
 
 DAY_NS = 24 * 3600 * 10**9
 WALK_SECONDS = 10
-PROTECTED = ('.codex', '.claude', 'claudlobby-mac-mini', 'Library')
+PROTECTED = ('.codex', '.claude', 'Library', '.ssh', '.gnupg', '.config', '.local')
 GIT_MARKERS = {
     '.git', '.gitmodules', 'gitdir', 'commondir', 'config.worktree', 'worktrees',
     'head', 'objects', 'refs', 'packed-refs', 'packed-refs.lock', 'shallow',
@@ -57,7 +56,9 @@ class ProbeSet:
     recent_files: Callable
     activity: Callable
     visibility: Callable
-    data_volume: Callable
+    selected_volume: Callable
+    boundary: Callable | None = None
+    attributes: Callable | None = None
 
 
 @dataclass(frozen=True)
@@ -130,15 +131,23 @@ def parse_lsof(result: subprocess.CompletedProcess) -> Observation:
 
 class OSProbes:
     """Bounded native probes. No shell interpolation and no raw process output."""
-    def __init__(self, control_pid: int | None = None, control_path: Path | None = None, timeout: float = 10):
+    def __init__(self, control_pid: int | None = None, control_path: Path | None = None, timeout: float = 10, *, root: Path | None = None):
+        self.root = root
+        self.linux = platform.system() == "Linux"
         self.control_pid = control_pid
         self.control_path = control_path
         self.timeout = timeout
         self.control_identity = None
+        self.home_mount_id = None
 
     def run(self, args: list[str]) -> subprocess.CompletedProcess | Observation:
         try:
-            return subprocess.run(args, capture_output=True, text=True, timeout=self.timeout, check=False)
+            env = os.environ.copy()
+            if env.get('LC_ALL'):
+                env['LC_CTYPE'] = env['LC_ALL']
+            env.pop('LC_ALL', None)
+            env['LC_TIME'] = 'C'
+            return subprocess.run(args, env=env, capture_output=True, text=True, timeout=self.timeout, check=False)
         except subprocess.TimeoutExpired:
             return Observation(False, reason='native probe timeout')
         except (OSError, UnicodeError):
@@ -149,7 +158,7 @@ class OSProbes:
         if isinstance(result, Observation):
             return result
         if result.returncode != 0 or result.stderr or not result.stdout.strip():
-            return Observation(False, reason='metadata or Data-volume probe incomplete')
+            return Observation(False, reason='metadata or selected-volume probe incomplete')
         return Observation(True, result.stdout.strip())
 
     def size(self, path: Path, is_link: bool) -> Observation:
@@ -160,13 +169,39 @@ class OSProbes:
 
     def modified_time(self, path: Path, is_link: bool) -> Observation:
         # Darwin stat does not follow links without -L; du explicitly uses -P.
-        return self.text_probe(['/usr/bin/stat', '-f', '%Sm', str(path)])
+        flags = ['-c', '%y'] if self.linux else ['-f', '%Sm']
+        return self.text_probe(['/usr/bin/stat', *flags, str(path)])
 
-    def data_volume(self) -> Observation:
-        return self.text_probe(['/bin/df', '-h', '/System/Volumes/Data'])
+    def selected_volume(self) -> Observation:
+        if self.root is None:
+            return Observation(False, reason='selected home unavailable')
+        return self.text_probe(['/bin/df', '-h', str(self.root)])
+
+    def boundary(self, path: Path, root_fd: int):
+        inventory = bounded_read('/proc/self/mountinfo', 4 * 1024 * 1024)
+        home_id = descriptor_mount_id(root_fd)
+        linux_mount_scope(inventory, path, home_id)
+        self.home_mount_id = home_id
+
+    def attributes(self, fd: int):
+        if descriptor_mount_id(fd) != self.home_mount_id:
+            raise CleanupError('descriptor crosses selected mount boundary')
+        import array
+        import fcntl
+        # Linux FS_IOC_GETFLAGS encodes sizeof(long), returns an int mask.
+        import struct
+        request = 0x80006601 | (struct.calcsize('l') << 16)
+        flags = array.array('i', [0])
+        try:
+            fcntl.ioctl(fd, request, flags, True)
+        except OSError as exc:
+            raise CleanupError('filesystem attributes unavailable') from exc
+        if flags[0] & (0x10 | 0x20):
+            raise CleanupError('immutable or append-only filesystem attributes')
 
     def lsof(self, args: list[str]) -> Observation:
-        result = self.run(['/usr/sbin/lsof', '-nP', '-Fpcfn', *args])
+        executable = '/usr/bin/lsof' if self.linux else '/usr/sbin/lsof'
+        result = self.run([executable, '-nP', '-Fpcfn', *args])
         return result if isinstance(result, Observation) else parse_lsof(result)
 
     def processes(self) -> Observation:
@@ -178,7 +213,7 @@ class OSProbes:
         rows = {}
         for line in result.stdout.splitlines():
             parts = line.split(None, 8)
-            if len(parts) != 9 or not all(x.isdecimal() for x in parts[:3]):
+            if len(parts) != 9 or not all(re.fullmatch(r'[0-9]+', x) for x in parts[:2]) or not re.fullmatch(r'-?[0-9]+', parts[2]):
                 return Observation(False, reason='unrecognized process output')
             pid, ppid, uid = map(int, parts[:3])
             if pid in rows or pid <= 0:
@@ -249,7 +284,72 @@ class OSProbes:
             return Observation(False, False, 'control path or process ancestry incomplete')
 
     def bind(self) -> ProbeSet:
-        return ProbeSet(self.size, self.modified_time, recent_files, self.activity, self.visibility, self.data_volume)
+        return ProbeSet(self.size, self.modified_time, recent_files, self.activity, self.visibility, self.selected_volume,
+                        self.boundary if self.linux else None, self.attributes if self.linux else None)
+
+
+def bounded_read(path: str, limit: int) -> bytes:
+    with open(path, 'rb') as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise CleanupError('mount inventory exceeds bound')
+    return data
+
+
+def descriptor_mount_id(fd: int) -> int:
+    info = bounded_read(f'/proc/self/fdinfo/{fd}', 4096)
+    ids = re.findall(rb'^mnt_id:[ \t]+([0-9]+)$', info, re.MULTILINE)
+    if len(ids) != 1:
+        raise CleanupError('descriptor mount identity unavailable')
+    return int(ids[0])
+
+
+def linux_mount_scope(data: bytes, candidate: Path, home_id: int):
+    """Reject ambiguous or truncated namespace inventories and all nested mounts."""
+    mounts = {}
+    if not data.endswith(b'\n'):
+        raise CleanupError('incomplete mount inventory')
+    for line in data[:-1].split(b'\n'):
+        fields = line.split(b' ')
+        try:
+            separator = fields.index(b'-', 6)
+            if (len(fields) != separator + 4 or not all(fields)
+                    or not all(re.fullmatch(rb'[0-9]+', n) for n in fields[:2])
+                    or not re.fullmatch(rb'[0-9]+:[0-9]+', fields[2])
+                    or not all(x.startswith(b'/') for x in fields[3:5])
+                    or re.search(rb'\\(?!040|011|012|134)', fields[4])):
+                raise ValueError
+            point = re.sub(rb'\\(040|011|012|134)', lambda m: bytes([int(m[1], 8)]), fields[4])
+            mount_id, parent = map(int, fields[:2])
+            if mount_id in mounts:
+                raise ValueError
+            mounts[mount_id] = (parent, Path(os.fsdecode(point)), fields[separator + 1])
+        except (ValueError, IndexError):
+            raise CleanupError('malformed mount inventory') from None
+    home = mounts.get(home_id)
+    if not home or home[2] != b'ext4' or not candidate.parent.is_relative_to(home[1]):
+        raise CleanupError('selected home mount is unverified or not ext4')
+    covering = [(len(point.parts), key) for key, (_, point, _) in mounts.items()
+                if candidate.parent.is_relative_to(point)]
+    longest = max(depth for depth, _ in covering)
+    if [key for depth, key in covering if depth == longest] != [home_id]:
+        raise CleanupError('ambiguous selected home mount')
+    if sum(point == Path('/') for _, point, _ in mounts.values()) != 1:
+        raise CleanupError('incomplete mount inventory root')
+    # A namespace has a connected mount tree. A cycle or missing parent can
+    # hide boundaries even when the affected ext4 device number agrees.
+    connected = {key for key, (_, point, _) in mounts.items() if point == Path('/')}
+    for key in mounts:
+        pending = set()
+        while key not in connected:
+            if key in pending or key not in mounts:
+                raise CleanupError('incomplete mount inventory ancestry')
+            pending.add(key)
+            key = mounts[key][0]
+        connected.update(pending)
+    for _, point, _ in mounts.values():
+        if point.is_relative_to(candidate):
+            raise CleanupError('mount boundary in selected entry')
 
 
 def identity(s: os.stat_result) -> tuple:
@@ -344,9 +444,13 @@ def directory_permission(fd: int):
         raise CleanupError('directory permission prevents complete traversal or removal')
     if os.fstatvfs(fd).f_flag & getattr(os, 'ST_RDONLY', 1):
         raise CleanupError('read-only directory permission')
+    restricted_flags(metadata)
+
+
+def restricted_flags(metadata):
     restricted = sum(getattr(stat, name, 0) for name in ('UF_IMMUTABLE', 'SF_IMMUTABLE', 'UF_APPEND', 'SF_APPEND'))
     if getattr(metadata, 'st_flags', 0) & restricted:
-        raise CleanupError('directory flags prevent removal; no permission repair')
+        raise CleanupError('filesystem flags prevent removal; no permission repair')
 
 
 def directory_names(fd: int, deadline: float) -> list[str]:
@@ -411,7 +515,7 @@ def protected_identities(root: Path, protected: set[Path]) -> set[tuple]:
     return identities
 
 
-def scan_entry(root_fd: int, name: str, protected_ids: set[tuple]) -> tuple[str, dict, list[os.stat_result]]:
+def scan_entry(root_fd: int, name: str, protected_ids: set[tuple], attributes=None) -> tuple[str, dict, list[os.stat_result]]:
     deadline = time.monotonic() + WALK_SECONDS
     device = os.fstat(root_fd).st_dev
     tree, files = {}, []
@@ -432,6 +536,15 @@ def scan_entry(root_fd: int, name: str, protected_ids: set[tuple]) -> tuple[str,
         if stat.S_ISLNK(before.st_mode):
             return
         if stat.S_ISREG(before.st_mode):
+            restricted_flags(before)
+            if attributes:
+                fd = os.open(child, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent_fd)
+                try:
+                    if fingerprint(os.fstat(fd)) != fingerprint(before):
+                        raise CleanupError('file changed during inspection')
+                    attributes(fd)
+                finally:
+                    os.close(fd)
             # The newest timestamp suffices for the inclusive recent-file
             # gate; the complete per-entry fingerprints still remain above.
             if not files:
@@ -446,6 +559,8 @@ def scan_entry(root_fd: int, name: str, protected_ids: set[tuple]) -> tuple[str,
             if identity(os.fstat(fd)) != identity(before):
                 raise CleanupError('directory identity changed')
             directory_permission(fd)
+            if attributes:
+                attributes(fd)
             names = directory_names(fd, deadline)
             if git_reason(names):
                 raise CleanupError('Git or partial bare/worktree metadata')
@@ -467,6 +582,10 @@ def inspect_entry(inspection: Inspection, name: str, probes: ProbeSet, now_ns: i
             raise CleanupError('home identity changed')
         top = os.stat(name, dir_fd=inspection.root_fd, follow_symlinks=False)
         entry.kind = 'symlink' if stat.S_ISLNK(top.st_mode) else 'directory' if stat.S_ISDIR(top.st_mode) else 'unsupported'
+        if probes.boundary:
+            probes.boundary(path, inspection.root_fd)
+        if probes.attributes:
+            probes.attributes(inspection.root_fd)
         # Link detection precedes probes; both metadata commands are no-follow.
         for attr, probe in [('original_size', probes.size), ('modified_time', probes.modified_time)]:
             observation = probe(path, entry.kind == 'symlink')
@@ -478,7 +597,7 @@ def inspect_entry(inspection: Inspection, name: str, probes: ProbeSet, now_ns: i
             raise CleanupError('protected top-level name')
         if not root_matches(inspection):
             raise CleanupError('home identity changed during metadata probes')
-        entry.kind, entry.tree, files = scan_entry(inspection.root_fd, name, inspection.protected_ids)
+        entry.kind, entry.tree, files = scan_entry(inspection.root_fd, name, inspection.protected_ids, probes.attributes)
         recent = probes.recent_files(files, now_ns)
         if not recent.complete or recent.value:
             entry.reasons.append(recent.reason or 'recent regular file')
@@ -517,7 +636,7 @@ def inspect_candidates(root: Path, names: list[str], protected: set[Path], probe
         if any(name not in available for name in names):
             raise CleanupError('entry does not exactly match the home listing')
         directory_permission(fd)
-        inspection.before = probes.data_volume()
+        inspection.before = probes.selected_volume()
         inspection.home_reasons = home_gate(fd)
         inspection.entries = [inspect_entry(inspection, name, probes, now_ns) for name in names]
         return inspection
@@ -571,7 +690,7 @@ def remove_directory(root_fd: int, name: str, expected: tuple):
 def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
     if not inspection.names:
         return CleanupResult([], inspection.before, inspection.before)
-    before = probes.data_volume()
+    before = probes.selected_volume()
     results = []
     abort = ''
     if not runtime_supported():
@@ -579,7 +698,7 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
     elif not root_matches(inspection):
         abort = 'home identity changed'
     elif not before.complete or not inspection.before.complete:
-        abort = 'Data-volume probe incomplete'
+        abort = 'selected-volume probe incomplete'
     else:
         reasons = inspection.home_reasons + home_gate(inspection.root_fd)
         if reasons:
@@ -614,6 +733,8 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
                     raise CleanupError('home identity changed')
                 if fingerprint(os.stat(original.name, dir_fd=inspection.root_fd, follow_symlinks=False)) != original.tree[original.name]:
                     raise CleanupError('entry identity changed before deletion')
+                if probes.boundary:
+                    probes.boundary(inspection.root / original.name, inspection.root_fd)
                 deletion_started = True
                 remove_directory(inspection.root_fd, original.name, original.tree[original.name])
                 results.append(EntryResult(original.name, 'deleted', original.original_size))
@@ -630,7 +751,7 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
                 abort = 'previous deletion failed; remaining entries preserved'
                 continue
         results.append(EntryResult(original.name, 'skipped', original.original_size, reason))
-    return CleanupResult(results, before, probes.data_volume())
+    return CleanupResult(results, before, probes.selected_volume())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -644,12 +765,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--control-path', type=Path)
     try:
         args = parser.parse_args(argv)
-        if platform.system() != 'Darwin' or not runtime_supported():
-            raise CleanupError('unsupported environment: Darwin and Python 3.11+ with fd/symlink resistance required')
+        if platform.system() not in ('Darwin', 'Linux') or not runtime_supported():
+            raise CleanupError('unsupported environment: Darwin or Linux ext4 and Python 3.11+ with fd/symlink resistance required')
         if args.apply and (args.prefix is not None or not args.entry):
             raise CleanupError('apply requires explicit --entry names from a preview')
         if bool(args.control_pid) != (args.control_path is not None):
             raise CleanupError('control requires both --control-pid and --control-path')
+        import pwd
         account = pwd.getpwuid(os.getuid())
         root = Path(account.pw_dir).resolve(strict=True)
         print(json.dumps({'host': socket.gethostname(), 'user': account.pw_name, 'home': str(root), 'mode': 'apply' if args.apply else 'preview'}), flush=True)
@@ -657,15 +779,15 @@ def main(argv: list[str] | None = None) -> int:
         if not names:
             print(json.dumps({'entries': [], 'result': 'no selection or no prefix matches; no action'}))
             return 0
-        probes = OSProbes(args.control_pid, args.control_path).bind()
+        probes = OSProbes(args.control_pid, args.control_path, root=root).bind()
         inspection = inspect_candidates(root, names, set(args.protect), probes, time.time_ns())
         try:
-            print(json.dumps({'preview': [dict(name=e.name, kind=e.kind, original_size=e.original_size, modified_time=e.modified_time, reasons=e.reasons) for e in inspection.entries], 'home_reasons': inspection.home_reasons, 'data_volume_before': asdict(inspection.before)}, indent=2), flush=True)
+            print(json.dumps({'preview': [dict(name=e.name, kind=e.kind, original_size=e.original_size, modified_time=e.modified_time, reasons=e.reasons) for e in inspection.entries], 'home_reasons': inspection.home_reasons, 'selected_volume_before': asdict(inspection.before)}, indent=2), flush=True)
             if args.apply:
                 result = apply_inspection(inspection, probes)
                 print(json.dumps(asdict(result), indent=2))
                 return 0 if all(e.status == 'deleted' for e in result.entries) and result.after.complete else 1
-            print(json.dumps({'data_volume_after': asdict(probes.data_volume()), 'apply_visibility': 'not qualified by preview'}))
+            print(json.dumps({'selected_volume_after': asdict(probes.selected_volume()), 'apply_visibility': 'not qualified by preview'}))
             return 0
         finally:
             inspection.close()

@@ -43,7 +43,7 @@ class CleanupTests(unittest.TestCase):
             recent_files=cleanup.recent_files,
             activity=lambda p, link_only=False: cleanup.Observation(True, False),
             visibility=lambda: cleanup.Observation(True, True),
-            data_volume=lambda: cleanup.Observation(True, '45Gi available'),
+            selected_volume=lambda: cleanup.Observation(True, '45Gi available'),
         )
 
     def assert_sentinel(self):
@@ -76,7 +76,7 @@ class CleanupTests(unittest.TestCase):
 
     def test_no_selection_never_enumerates_or_probes(self):
         with mock.patch.object(cleanup.os, 'scandir', side_effect=AssertionError('enumerated')):
-            with mock.patch.object(self.probes, 'data_volume', side_effect=AssertionError('probed')):
+            with mock.patch.object(self.probes, 'selected_volume', side_effect=AssertionError('probed')):
                 inspection = self.inspect([])
         self.assertEqual(inspection.entries, [])
 
@@ -105,7 +105,7 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(later.exists())
 
     def test_protected_names_and_identity_aliases_survive(self):
-        for name in ['.codex', '.claude', 'claudlobby-mac-mini', 'Library']:
+        for name in ['.codex', '.claude', '.ssh', '.gnupg', 'Library', '.config', '.local']:
             self.tree(name)
             self.preserved(name, 'protect')
         selected = self.tree('work')
@@ -153,10 +153,10 @@ class CleanupTests(unittest.TestCase):
                 with self.assertRaises(cleanup.CleanupError):
                     self.inspect(['scratch'], protected)
 
-    def test_non_darwin_and_unsupported_runtime_refuse_before_enumeration(self):
-        for system, supported in [('Linux', True), ('Darwin', False)]:
+    def test_unsupported_platform_and_runtime_refuse_before_enumeration(self):
+        for system, supported in [('Windows', True), ('Darwin', False)]:
             with self.subTest(system=system, supported=supported):
-                with mock.patch.object(cleanup.platform, 'system', return_value=system), mock.patch.object(cleanup, 'runtime_supported', return_value=supported), mock.patch.object(cleanup.os, 'scandir', side_effect=AssertionError('enumeration')), mock.patch.object(cleanup.subprocess, 'run', side_effect=AssertionError('probe')):
+                with mock.patch.dict(sys.modules, {'pwd': None}), mock.patch.object(cleanup.platform, 'system', return_value=system), mock.patch.object(cleanup, 'runtime_supported', return_value=supported), mock.patch.object(cleanup.os, 'scandir', side_effect=AssertionError('enumeration')), mock.patch.object(cleanup.subprocess, 'run', side_effect=AssertionError('probe')):
                     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                         self.assertNotEqual(cleanup.main(['--entry', 'scratch']), 0)
 
@@ -272,6 +272,29 @@ class CleanupTests(unittest.TestCase):
         self.preserved('scratch', 'permission')
         self.assertEqual(stat.S_IMODE(sub.stat().st_mode), 0o555)
 
+    def test_immutable_regular_file_and_unavailable_attributes_preserve(self):
+        path = self.tree()
+        regular = (path / 'old.txt').stat()
+        checked = cleanup.restricted_flags
+        def restricted(metadata):
+            if metadata.st_ino == regular.st_ino:
+                metadata = mock.Mock(st_flags=0x2)
+            checked(metadata)
+        with mock.patch.object(stat, 'UF_IMMUTABLE', 0x2, create=True), mock.patch.object(cleanup, 'restricted_flags', side_effect=restricted):
+            self.preserved(path.name, 'flags')
+        def unavailable(fd):
+            if os.fstat(fd).st_ino == regular.st_ino:
+                raise cleanup.CleanupError('attributes unavailable')
+        with mock.patch.object(self.probes, 'attributes', side_effect=unavailable):
+            self.preserved(path.name, 'attributes')
+
+    def test_linux_mount_added_at_final_boundary_preserves_tree(self):
+        target = self.tree()
+        with mock.patch.object(self.probes, 'boundary', side_effect=[
+                None, None, cleanup.CleanupError('mount boundary')]):
+            self.preserved(target.name, 'mount boundary')
+        self.assertTrue((target / 'old.txt').exists())
+
     def test_device_boundary_survives(self):
         self.tree()
         original = cleanup.os.stat
@@ -287,7 +310,7 @@ class CleanupTests(unittest.TestCase):
 
     def test_open_file_partial_blind_or_failed_data_probe_preserves(self):
         self.tree()
-        for field, value in [('activity', cleanup.Observation(True, True)), ('activity', cleanup.Observation(False, None, 'timeout')), ('visibility', cleanup.Observation(True, False)), ('visibility', cleanup.Observation(False, None, 'partial')), ('data_volume', cleanup.Observation(False, None, 'df failed'))]:
+        for field, value in [('activity', cleanup.Observation(True, True)), ('activity', cleanup.Observation(False, None, 'timeout')), ('visibility', cleanup.Observation(True, False)), ('visibility', cleanup.Observation(False, None, 'partial')), ('selected_volume', cleanup.Observation(False, None, 'df failed'))]:
             with self.subTest(field=field, value=value), mock.patch.object(self.probes, field, return_value=value):
                 self.preserved('scratch')
 
@@ -527,7 +550,7 @@ class CleanupTests(unittest.TestCase):
 
     def test_eligible_tree_disappears_and_actual_space_is_separate(self):
         target = self.tree()
-        with mock.patch.object(self.probes, 'data_volume', side_effect=[cleanup.Observation(True, '45Gi before'), cleanup.Observation(True, '46Gi before apply'), cleanup.Observation(True, '47Gi after')]):
+        with mock.patch.object(self.probes, 'selected_volume', side_effect=[cleanup.Observation(True, '45Gi before'), cleanup.Observation(True, '46Gi before apply'), cleanup.Observation(True, '47Gi after')]):
             result = self.apply(['scratch'])
         self.assertFalse(target.exists())
         self.assertEqual(result.entries[0].status, 'deleted')
@@ -537,6 +560,56 @@ class CleanupTests(unittest.TestCase):
 
 
 class ProbeTests(unittest.TestCase):
+    def test_signed_uid_and_other_identity_columns(self):
+        p = cleanup.OSProbes()
+        row = '14 1 -2 Sat Nov 28 12:00:00 2026 tool /tmp/café'
+        for text, valid in [(row, True), (row.replace('-2', '−2'), False),
+                            ('-' + row, False), (row.replace('14 1', '14 -1'), False),
+                            (row + '\n' + row, False), ('14 1 -2 Sat', False)]:
+            with self.subTest(text=text), mock.patch.object(p, 'run', return_value=subprocess.CompletedProcess([], 0, text, '')):
+                self.assertEqual(p.processes().complete, valid)
+                if valid:
+                    self.assertEqual(p.processes().value[14].uid, -2)
+                    self.assertTrue(p.activity(Path('/tmp/café'), True).value)
+                    self.assertFalse(p.activity(Path('/tmp/quiet'), True).value)
+
+    def test_time_locale_preserves_character_locale(self):
+        p = cleanup.OSProbes()
+        with mock.patch.dict(os.environ, {'LC_ALL': 'en_US.UTF-8'}), mock.patch.object(subprocess, 'run') as run:
+            p.run(['/bin/ps'])
+            env = run.call_args.kwargs['env']
+            self.assertNotIn('LC_ALL', env)
+            self.assertEqual(env['LC_CTYPE'], 'en_US.UTF-8')
+            self.assertEqual(env['LC_TIME'], 'C')
+
+    def test_volume_probe_uses_selected_root(self):
+        root = Path('/fixture/example')
+        p = cleanup.OSProbes(root=root)
+        with mock.patch.object(p, 'text_probe') as run:
+            p.selected_volume()
+            self.assertEqual(run.call_args.args[0][-1], str(root))
+
+    def test_linux_mount_inventory_and_boundaries(self):
+        root = b'10 1 8:1 / / rw - ext4 /dev/example rw\n'
+        bind = b'11 10 8:1 /source /home/work/file rw - ext4 /dev/example rw\n'
+        for data in [b'', root[:-1], root + b'bad\n', root + root, root + bind,
+                     root.replace(b'ext4', b'overlay'), root + bind.replace(b'11 10', b'11 99')]:
+            with self.subTest(data=data), self.assertRaises(cleanup.CleanupError):
+                cleanup.linux_mount_scope(data, Path('/home/work'), 10)
+        cleanup.linux_mount_scope(root, Path('/home/work'), 10)
+
+    @unittest.skipUnless(sys.platform == 'linux', 'Linux ext4 descriptor checks')
+    def test_native_linux_ext4_boundaries_and_flags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve()
+            p = cleanup.OSProbes(root=path)
+            fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                p.boundary(path / 'example', fd)
+                p.attributes(fd)
+            finally:
+                os.close(fd)
+
     def test_observed_macos_lsof_exit_codes_do_not_hide_use(self):
         cases = [(1, '', '', True, False), (1, 'p123\ncPython\nf3\nn/tmp/fixture\n', '', True, True), (0, 'p123\ncPython\nfcwd\nn/tmp/fixture\n', '', True, True), (1, '', 'warning', False, None), (0, '', '', False, None), (2, '', '', False, None), (1, 'unrecognized\n', '', False, None)]
         for code, out, err, complete, value in cases:
@@ -593,13 +666,13 @@ class ProbeTests(unittest.TestCase):
             path = Path(tmp) / 'control'
             path.write_text('control')
             current = os.getpid()
-            for pid, ppid, uid in [(current, os.getppid(), os.getuid()), (os.getppid(), 1, os.getuid()), (current + 1000000, current, os.getuid()), (current + 1000000, 1, os.getuid() + 1)]:
+            for pid, ppid, uid in [(current, os.getppid(), os.getuid()), (os.getppid(), 1, os.getuid()), (current + 1000000, current, os.getuid()), (current + 1000000, 1, os.getuid() + 1), (current + 1000000, 1, -2)]:
                 rows = {current: cleanup.Process(current, os.getppid(), os.getuid(), 'start', 'helper'), os.getppid(): cleanup.Process(os.getppid(), 1, os.getuid(), 'start', 'parent'), 1: cleanup.Process(1, 0, 0, 'start', 'launchd'), pid: cleanup.Process(pid, ppid, uid, 'start', 'control')}
                 probes = cleanup.OSProbes(pid, path)
                 with mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)):
                     self.assertFalse(probes.visibility().value)
 
-    @unittest.skipUnless(sys.platform == 'darwin', 'real macOS probe binding unavailable')
+    @unittest.skipUnless(sys.platform in ('darwin', 'linux'), 'native Unix probes unavailable')
     def test_real_quiet_open_cwd_recent_and_independent_positive_control(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
@@ -623,7 +696,7 @@ print(json.dumps({'visibility':[v.complete,v.value,v.reason],'quiet':[q.complete
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 data = json.loads(proc.stdout)
                 if not data['visibility'][0] or not data['visibility'][1]:
-                    raw = subprocess.run(['/usr/sbin/lsof', '-nP', '-Fpcfn', '-a', '-p', str(holder.pid), str(file)], capture_output=True, text=True, timeout=10)
+                    raw = subprocess.run([shutil.which('lsof'), '-nP', '-Fpcfn', '-a', '-p', str(holder.pid), str(file)], capture_output=True, text=True, timeout=10)
                     if raw.stderr or ('p' + str(holder.pid) + '\n') not in raw.stdout:
                         self.skipTest('actual runtime process visibility unavailable: ' + str(data['visibility'][2]))
                     self.fail('native control visible but helper did not qualify it: ' + str(data))
