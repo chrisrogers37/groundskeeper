@@ -11,23 +11,25 @@ Resolve the actual host, application surface and native session before changing 
 
 | ID | Procedure and native entry | Capability and exact target | Effect and verification |
 | --- | --- | --- | --- |
-| C1 | Inspect or restore Remote Control using the selected surface's current native status/control. | Read status; restoration additionally needs session/app control for the exact native ID and workspace. | Inspection changes nothing. Requested restoration changes connection state; report the five observations below separately. |
+| C1 | Inspect or restore Remote Control using the selected surface's current native status/control. | Read status; restoration additionally needs session/app control for the exact native ID and workspace. | Inspection changes nothing. Requested restoration changes connection state; report applicable observations separately. |
 | C2 | Inspect or reconnect the named extension's bridge through its native connection panel. | Browser/extension control for the selected profile, extension and bridge. | Reconnect only when requested; read bridge state afterward. Authentication remains a separate result. Exact command is unavailable until current help establishes one. |
 | C3 | **Remote-host discovery:** discover a requested remote computer or reach its session through existing authorized access. | Resolve the host and route below; establish capability for the requested operation. Session operations additionally require exact native ID and workspace. | Discovery is read-only. Use the verified route for the requested operation; report unresolved identity or unavailable capability. |
 
 See [surface-specific Remote Control](references/remote-control.md). Resolve ambiguous conversations through `mini-sessions` **Locate** and authorized process recovery through its **Restart/resume** procedure; account or extension login uses `mini-accounts` **Identify account** or **Authenticate extension**.
 
-## Five independent observations
+## Connection observations
 
-For session connection checks, report process existence, responsiveness, RC enabled state, pairing state and actual remote access. Include source/time and explicit unknowns. Phone history availability is an additional independent observation. Saved enabled metadata proves no current process; an idle recovered session proves no engineering progress.
+Check the viewer when requested or when restoring previously observed active access within scope. Recovery leaves an inactive or absent viewer off. Unknown prior exposure gives no authority to enable it.
 
-Status checks use passive native observations. Do not send a diagnostic nudge, “hello,” test prompt or round-trip request to prove connectivity—even if it sounds harmless. If native evidence is inconclusive, report unknown. A requested work message is a different operation with its own target/input and receipt checks.
+Map the viewer to the exact native session and workspace. Report applicable observations independently, with source and time: backend process and responsiveness, viewer/frontend state, RC enabled state, pairing when relevant, actual access, displayed title, and available history. Distinguish native history from phone history when the phone is in scope. A blank frontend can coexist with a healthy source. A PID or saved enabled setting cannot prove access.
 
-Restore only through the selected surface's supported control. A Desktop toggle must not be repeated as a status query. Do not start or pair a server merely to discover its state. Keep account changes, restarts and reconnects distinct; existing authorization applies only to its actual effects.
+Status uses passive observations. Do not send a diagnostic message or start/pair a server as a status check. If native evidence is inconclusive, report unknown.
+
+Before changing state, confirm the exact target and normal control focus. An unrelated dialog or uncertain focus blocks input. Prefer an explicit state-setting control. Use a toggle only if the observed current state is opposite the requested state. A timed-out mutation requires passive reconciliation. Wait for evidence of non-execution or a supported idempotent route before retrying. Reloading a viewer through a supported read-only control is separate from toggling exposure.
 
 ## Remote-host discovery
 
-The pack can run on the controlling computer; remote installation is not required. Skip rediscovery of a verified host/route.
+Identify the controller runtime separately from the target host, user, OS, shell and operation. Use existing authorized access from the controller. Target execution of a bundled helper requires a verified copy on that target. Skip rediscovery of a verified host/route.
 
 | Resolve | Bounded evidence |
 | --- | --- |
@@ -37,10 +39,10 @@ The pack can run on the controlling computer; remote installation is not require
 
 Tailscale is optional. Its network access and SSH server are distinct; use current native help or the provider's skill for syntax. Record only task-relevant evidence, time and unknowns; no host registry is needed.
 
-Example: a Linux workstation's app declares a CLI outside PATH. Its help and exact native session records support further inspection; browser login remains unverified without GUI access, and the Darwin-only cleanup helper remains unavailable.
+Example: a Linux workstation's app declares a CLI outside PATH. Its help and exact native session records support further inspection; browser login remains unverified without GUI access, and cleanup needs its own target helper and probe qualification.
 
 ## Missing access
 
 A missing alias does not prove the host is unreachable. If bounded existing observations leave the target/route unresolved, ask for the smallest missing fact. Do not guess addresses, scan the network, install a service, enroll a host or create a tunnel.
 
-Personal Muse's observed native Mac connection provides file/environment observations but no shell/program runner. Session restart, terminal recovery and cleanup are unavailable through that connection. App/browser control remains unqualified. A permission or safety denial, or a refusal with an unclear reason, is not a capability gap to bypass.
+See [native access observations](references/native-access.md) for surface-specific limits. A permission or safety denial stops the action. An unclear refusal remains unresolved. An independently authorized native route can address a verified capability gap.

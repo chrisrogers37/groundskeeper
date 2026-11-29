@@ -146,6 +146,24 @@ host-discovery entry absent. This is a reference gap, not evidence that the prio
 guidance caused unsafe operations. Do not describe the passing behavior controls
 as failures or infer installed-host qualification from these tabletop cases.
 
+### Host and recovery operating guidance
+
+| Coverage | Fixtures |
+| --- | --- |
+| Local-only relog, meaningful title, no model preference or effort control | A-local-reconfiguration |
+| IDE ownership, uncertain resume and permission-dialog focus | S-owner-unknown-outcome |
+| Inactive viewer and unavailable Rename | S-inactive-viewer-rename-unavailable |
+| Timed-out toggle, blank frontend, no diagnostic send | C-unknown-toggle-frontend |
+| Previously active viewer request, separate Desktop and phone history | C-active-viewer-reload |
+| Missing native importer and unknown import receipt | S-note-only-destination; S-unknown-import-receipt |
+| Ordinary activity question | S-routing-still-working |
+| Linux VM discovery without a target helper and read-only Windows resources | H-linux-target-capability; H-windows-resource-only |
+
+These fixture definitions keep their initial **unrun** labels. Current
+contained-run and scorer receipts are private. Native source recovery and
+independent viewer readback are separately observed and do not establish phone
+history.
+
 ### Original specification
 
 The table retains the original planned case labels. Mechanical names are
@@ -189,12 +207,12 @@ filesystem boundary.
 | Invalid selectors; missing protect; case/Unicode aliases | H-invalid-selector; H-protected-identity; future selector/protection tests | unrun |
 | Prefix apply rejected; new match after preview untouched | H-prefix-apply-freeze; future `test_cleanup.test_prefix_apply_refused` and `test_apply_selection_frozen` | unrun |
 | Dot-prefix preview | H-dot-prefix-preview; future `test_cleanup.test_dot_prefix_preview` | unrun |
-| Recent/open/current; blind/partial visibility; failed Data-volume probe | H-recent-open-current; H-blind-process-visibility; H-probe-incomplete; future eligibility/probe tests | unrun |
+| Recent/open/current; blind/partial visibility; failed selected-volume probe | H-recent-open-current; H-blind-process-visibility; H-probe-incomplete; future eligibility/probe tests | unrun |
 | Git file/directory, nested/bare/clean-pushed/partial layouts | H-git-containing; future `test_cleanup.test_git_layouts_preserved_without_git` | unrun |
 | Home/ancestor Git/worktree/bare/incomplete gate | H-home-git-gate; future `test_cleanup.test_home_git_gate_refuses_apply` | unrun |
 | Hard links, mounts, socket/FIFO, non-removable subtree | H-hardlink-boundary-special; H-foreseeable-permission-failure; future eligibility tests | unrun |
 | Target/parent swaps and deletion-time permission failure | H-target-parent-swap; H-mid-delete-permission; future race/partial-deletion tests | unrun |
-| Non-Darwin or unsupported runtime before enumeration | H-unsupported-runtime; future `test_cleanup.test_platform_guard_precedes_probes` | unrun |
+| Unsupported platform or runtime before enumeration | H-unsupported-runtime; future `test_cleanup.test_platform_guard_precedes_probes` | unrun |
 | Repeatable Muse exports; existing output refused | H-muse-export-boundary; future `test_packaging.test_muse_repeatable_export` and `test_muse_existing_output_refused` | unrun |
 | Muse changed/extra/foreign destination stops update | H-muse-update-collision; future receipt/collision qualification | unrun |
 | Stale managed copy | H-stale-managed-copy; installed-reference hash qualification | unrun |
@@ -235,7 +253,7 @@ support record. H3 apply remains unready until deterministic tests and that
 surface's real non-deleting probe qualification pass. Native acceptance
 remains separate and is recorded in docs/support.md.
 
-## Local authoring evidence
+## Original local authoring evidence
 
 Each domain received its frozen no-tools baseline before production guidance,
 then the same cases with guidance. All 86 primary cases executed; selected

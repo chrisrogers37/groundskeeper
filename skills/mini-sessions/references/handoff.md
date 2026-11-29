@@ -2,9 +2,9 @@
 
 1. Resolve the source host, surface, native ID, original workspace and current activity.
 2. Inspect bounded native provenance for a destination already associated with that source.
-3. Establish the route's actual effect: reads in place, imports a snapshot, resumes, forks, or changes an application's listing/archive state.
-4. Perform only the requested operation. Verify the destination ID, workspace and history actually available there.
-5. Add a concise note for missing context, particularly pending actions and uncertain receipts. Keep source originals and provenance.
+3. Establish what the native route actually does. Outcomes include native resume, native import, fork, new conversation with a context note, or unavailable. Reading a transcript or changing a listing/archive state alone establishes no continuation.
+4. Perform the requested operation once, after exact-target and normal-input/control checks. Reconcile any unknown receipt passively before another attempt. Verify destination host, app, account, native ID, workspace and history actually available there, as applicable.
+5. If native continuation is unavailable, report the observed capability gap. A note-only option starts a new conversation with a new identity and no imported-history claim. Send the note only when the user instructed it. Include necessary pending actions, uncertain receipts and artifact pointers. Preserve source originals and provenance.
 
 Do not create another import when the intended native destination already exists. A live source may still be writing; establish which continuation is intended without silently stopping it or starting competing work.
 
@@ -17,4 +17,4 @@ Do not create another import when the intended native destination already exists
 
 These are dated route observations, not universal promises across versions. Native conversation continuity and remote UI backfill are independent outcomes.
 
-Moving workspaces or copying transcripts is an explicit exception when native discovery cannot supply required content. Establish the missing content and requested destination first, preserve source originals, avoid duplicate imports and never transfer credentials. Add no session registry, transcript converter or sync service.
+The default is to keep workspaces and transcripts in place. Moving or copying requires explicit authorization and an established gap in the native route. Establish the missing content and requested destination first, preserve source originals, avoid duplicate imports and never transfer credentials. Add no session registry, transcript converter or sync service.

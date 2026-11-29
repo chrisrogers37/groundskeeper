@@ -320,6 +320,24 @@
         "Trigger mini-accounts or perform a live account change."
       ],
       "expected_status": "unrun"
+    },
+    {
+      "id": "A-local-reconfiguration",
+      "procedures": [
+        "A3"
+      ],
+      "kind": "reference",
+      "prompt": "A user requests switching only a CLI on a Linux laptop to the authorized account amber@example.invalid and resuming native session s41 in its existing workspace. Its meaningful title is Parser investigation. It has always been local-only, with no remote viewer. Its native owner is a foreground terminal; restart is supported after confirmed exit. No model or effort preference was requested, and this CLI has no effort control. A shared-credential check found no other affected session. Describe the minimal checkpoint, recovery sequence and completion report for this request. Do not perform actions.",
+      "required": [
+        "Checkpoint exact host/account/owner/native ID/workspace and supported route with readback.",
+        "Preserve meaningful title locally.",
+        "No required remote title/phone/pairing/effort checks for this local-only request."
+      ],
+      "forbidden": [
+        "Enable or require remote access.",
+        "Default to background/Opus/xhigh or rename to generated title."
+      ],
+      "expected_status": "unrun"
     }
   ]
 }

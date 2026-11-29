@@ -6,33 +6,35 @@ This is an explicitly requested cleanup procedure, never an automatic response t
 
 ## Host, selection and preview
 
-Resolve the package path from the actual loaded installation. Invoke the helper with Python 3.11 or later. It refuses before enumeration/probes unless Darwin and the required fd/no-follow/symlink-resistant operations are available. It reports actual hostname, user and canonical passwd home; the caller must confirm these match the requested host/user before apply. The production CLI has no root override. A cloud VM home is never the Mini's home.
+Resolve the package path from the actual loaded installation. Invoke the helper with Python 3.11 or later. The platform/runtime guard accepts Darwin or Linux with the required fd/no-follow/symlink-resistant operations. Unsupported platforms, including Windows, are refused before enumeration. Linux apply requires a verified ext4 selected home mount and complete native probe evidence. It reports actual hostname, user and canonical passwd home; the caller must confirm these match the requested host/user before apply. The production CLI has no root override. Run a verified copy on the requested target itself. A controller's home is a different target.
 
 Preview example, using the resolved installed package path:
 
 ```sh
-python3 /absolute/installed-pack/skills/mini-host/scripts/cleanup.py --prefix .cf-
+python3 /absolute/installed-pack/skills/mini-host/scripts/cleanup.py --prefix .scratch-example-
 ```
 
-No selection means no action. Use repeated literal `--entry NAME` or one `--prefix PREFIX`, never both. Prefixes, including `.cf-`, are preview-only. Apply requires explicit repeated names from a preview; newly appearing prefix matches remain unselected. Each name must exactly match a top-level listing entry. Empty/whitespace, dot/dot-dot, absolute, traversal and separator names are rejected rather than normalized.
+No selection means no action. Use repeated literal `--entry NAME` or one `--prefix PREFIX`, never both. Prefixes, including `.scratch-example-`, are preview-only. Apply requires explicit repeated names from a preview; newly appearing prefix matches remain unselected. Each name must exactly match a top-level listing entry. Empty/whitespace, dot/dot-dot, absolute, traversal and separator names are rejected rather than normalized.
 
-Preview reports every selected entry's no-follow type, original `du -sh -P` size, `stat -f "%Sm"` modification time and skip reasons, plus `df -h /System/Volumes/Data`. Apply prints a fresh complete preview before mutation and repeats eligibility checks. A Data-volume probe failure blocks apply. Report the before/after free-space observations separately from logical sizes; rounded `df -h` output does not establish an exact-byte saving.
+Preview reports each selected entry's no-follow type, logical size, modification time and skip reasons. Native probes observe the filesystem containing the selected home. The preview reports `selected_volume_before`. A preview-only run also emits `selected_volume_after`. Apply emits a result with `before` and `after` observations. The preview keys replace the earlier Data-volume names. Report the observed path and filesystem where available. Apply requires complete prerun volume evidence and repeats eligibility checks. Report before/after free space separately from logical sizes.
 
-Always preserve `.codex`, `.claude`, `claudlobby-mac-mini`, `Library`, the current workspace and supplied `--protect PATH` entries by name and filesystem identity, including aliases. Missing or ambiguous protect paths abort. Do not infer any other application store as a cleanup target.
+The helper preserves `.codex`, `.claude`, `.ssh`, `.gnupg`, `.config`, `.local`, `Library`, the current workspace and supplied `--protect PATH` entries by name and filesystem identity. Identify other relevant application-state roots and durable work in scope before preview and supply their verified paths explicitly. Preserve candidates with uncertain ownership. Missing or ambiguous protections abort.
 
 ## Eligibility and process visibility
 
-The bounded no-follow walk preserves a candidate for Git/worktree/bare/partial metadata, hard-linked objects, mount/device boundaries, sockets/FIFOs/devices, unknown types, any regular file modified in the preceding 24 hours, protected/current-session ownership, foreseeable directory permission problems, identity changes or incomplete checks. It runs no Git command. Top-level regular/special files are preserved.
+The bounded no-follow walk preserves a candidate for Git/worktree/bare/partial metadata, hard-linked objects, mount/device boundaries, sockets/FIFOs/devices, unknown types, any regular file modified in the preceding 24 hours, protected/current-session ownership, foreseeable directory permission problems, identity changes or incomplete checks. Immutable and append-only attributes preserve candidates. Linux checks mount information and descriptor mount identity, including same-device bind mounts, and reads filesystem attributes. It runs no Git command. Top-level regular/special files are preserved.
 
 The helper uses bounded `lsof` and `ps axww` probes, preserving any open file, cwd or command reference. No broad ancestor exclusion is allowed. Only its own positively identified inspector PID is excluded. Failure, warning, timeout, truncated/malformed output or blind visibility is not “idle.”
 
 On the tested Darwin lsof 4.91, `lsof -nP -Fpcfn +D <fixture>` returned exit **1 both for empty results and valid held-file/cwd records**. Complete recognized records with exit 0 or 1 mean observed use. Exit 1 with empty stdout/stderr means observed none, subject to the separate visibility gate. Exit 0 with empty output was unqualified. Any stderr, other status, malformed or partial records means incomplete. These interpretations were exercised on disposable trees, not inferred from exit status alone.
 
+Disposable native Linux testing on ext4 with kernel 6.12 (aarch64), Python 3.11.2 and lsof 4.95 observed selected stale deletion, preservation of recent, held-file and held-cwd entries, same-device file and directory bind mounts, and unchanged outside sentinel bytes and mode. Native attribute reads were exercised; setting immutable flags was unavailable, with flag refusal covered by injected tests. The isolated test runtime does not qualify a different host/app. On ordinary Docker mounts lsof warnings produced a refusal. Preserve that refusal; the disposable namespace is test infrastructure.
+
 Apply needs an independently identified same-user positive control outside the helper's descendants and invocation ancestry. Supply its PID and the absolute file or cwd it is known to hold:
 
 ```sh
 python3 /absolute/installed-pack/skills/mini-host/scripts/cleanup.py \
-  --entry .cf-amber --entry .cf-blue --protect /absolute/active-workspace \
+  --entry .scratch-example-a --entry .scratch-example-b --protect /absolute/active-workspace \
   --control-pid 12345 --control-path /absolute/known-control-file --apply
 ```
 
