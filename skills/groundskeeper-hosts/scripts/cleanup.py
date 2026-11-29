@@ -443,6 +443,8 @@ def deadline_check(deadline: float):
 def directory_permission(fd: int):
     metadata = os.fstat(fd)
     mode = metadata.st_mode
+    if mode & stat.S_ISVTX and metadata.st_uid != os.geteuid():
+        raise CleanupError('foreign-owned sticky directory may prevent child removal')
     if not mode & 0o222 or not mode & 0o111 or not mode & 0o444:
         raise CleanupError('directory permission prevents complete traversal or removal')
     if not os.access('.', os.R_OK | os.W_OK | os.X_OK, dir_fd=fd, effective_ids=True):

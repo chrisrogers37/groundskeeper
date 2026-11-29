@@ -17,7 +17,7 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 | S4 | Checkpoint | Minimal recovery information saved outside a session that will be disrupted. |
 | S5 | Rename | Supported native Rename control and displayed-title readback. |
 | S6 | Nudge | One explicitly requested message with an observed or unknown delivery receipt. |
-| S7 | Restart/resume | Exact conversation, account surface, workspace, descriptive title and requested model/effort verified where observable. |
+| S7 | Restart/resume | Exact conversation, account surface, workspace and requested model/effort verified where observable. Preserve a meaningful title or apply naming when requested or covered by a recorded preference. |
 | S8 | Handoff | Existing native destination/provenance checked before any import or continuation. |
 
 Use [native session procedures](references/native-sessions.md) for each route, capability and verification; use [handoff](references/handoff.md) when changing systems. Account changes use `groundskeeper-accounts`; requested Remote Control restoration uses `groundskeeper-connections`.

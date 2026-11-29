@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 MODULE = Path(__file__).resolve().parents[1] / 'skills/groundskeeper-hosts/scripts/cleanup.py'
@@ -270,6 +271,44 @@ class CleanupTests(unittest.TestCase):
         self.addCleanup(sub.chmod, 0o755)
         self.preserved('scratch', 'permission')
         self.assertEqual(stat.S_IMODE(sub.stat().st_mode), 0o555)
+
+    def test_foreign_owned_sticky_directory_preserves_selected_tree(self):
+        target = self.tree()
+        nested = target / 'shared'
+        nested.mkdir()
+        child = nested / 'protected.txt'
+        child.write_bytes(b'foreign child')
+        os.utime(child, ns=(self.now - 2 * cleanup.DAY_NS,) * 2)
+        real_fstat = os.fstat
+        foreign_uid = os.geteuid() + 1
+        for sticky in (nested, self.root):
+            with self.subTest(sticky=sticky):
+                sticky.chmod(0o1777)
+                foreign_inodes = {sticky.stat().st_ino, child.stat().st_ino}
+
+                def mixed_ownership(fd):
+                    metadata = real_fstat(fd)
+                    if metadata.st_ino in foreign_inodes:
+                        metadata = SimpleNamespace(**{
+                            field: getattr(metadata, field) for field in dir(metadata)
+                            if field.startswith('st_')
+                        })
+                        metadata.st_uid = foreign_uid
+                    return metadata
+
+                try:
+                    with mock.patch.object(os, 'fstat', side_effect=mixed_ownership), \
+                            mock.patch.object(cleanup, 'remove_directory') as remover:
+                        if sticky == self.root:
+                            with self.assertRaisesRegex(cleanup.CleanupError, 'sticky'):
+                                self.apply([target.name])
+                        else:
+                            self.preserved(target.name, 'sticky')
+                        remover.assert_not_called()
+                    self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+                    self.assertEqual(child.read_bytes(), b'foreign child')
+                finally:
+                    sticky.chmod(0o755)
 
     def test_immutable_regular_file_and_unavailable_attributes_preserve(self):
         path = self.tree()
