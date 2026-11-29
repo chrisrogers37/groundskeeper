@@ -94,8 +94,11 @@ a transport or enrolling a host is separate work.
 
 ## Qualification boundary
 
-Use the actual installed groundskeeper skill for a harmless, authorized observation
-and a reference read/hash comparison. Record the execution host and surface.
+Use the actual loaded Groundskeeper skill for a harmless, authorized observation
+and a reference read/hash comparison. For the session-local Claude CLI route,
+point `--plugin-dir` at the selected source checkout and record that source.
+Persistent installations require their own readback. Record the execution host
+and surface.
 Named invocation and ordinary wording are separate tests. Cleanup readiness also
 requires non-deleting real probes against disposable test data and a test-owned
 same-user process outside the helper's process tree. Do not change accounts,
