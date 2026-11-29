@@ -1,17 +1,17 @@
 {
-  "name": "mini-ops-dev",
-  "description": "Local development marketplace for Mini Ops",
+  "name": "groundskeeper-dev",
+  "description": "Local development marketplace for Groundskeeper",
   "owner": {
-    "name": "Mini Ops contributors"
+    "name": "Groundskeeper contributors"
   },
   "plugins": [
     {
-      "name": "mini-ops",
-      "description": "On-demand native account, session, connection and host assistance",
-      "version": "0.1.0",
+      "name": "groundskeeper",
+      "description": "Manage agent environments across apps, providers and machines",
+      "version": "0.2.0",
       "source": "./",
       "author": {
-        "name": "Mini Ops contributors"
+        "name": "Groundskeeper contributors"
       }
     }
   ]

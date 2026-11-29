@@ -5,7 +5,6 @@ import io
 import json
 import os
 from pathlib import Path
-import shutil
 import socket
 import stat
 import subprocess
@@ -15,8 +14,8 @@ import time
 import unittest
 from unittest import mock
 
-MODULE = Path(__file__).resolve().parents[1] / 'skills/mini-host/scripts/cleanup.py'
-spec = importlib.util.spec_from_file_location('mini_cleanup', MODULE)
+MODULE = Path(__file__).resolve().parents[1] / 'skills/groundskeeper-hosts/scripts/cleanup.py'
+spec = importlib.util.spec_from_file_location('groundskeeper_cleanup', MODULE)
 cleanup = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = cleanup
 spec.loader.exec_module(cleanup)
@@ -571,14 +570,15 @@ class CleanupTests(unittest.TestCase):
 class ProbeTests(unittest.TestCase):
     def test_signed_uid_and_other_identity_columns(self):
         p = cleanup.OSProbes()
-        row = '14 1 -2 Sat Nov 28 12:00:00 2026 tool /tmp/café'
+        foreign_pid = os.getpid() + 1
+        row = f'{foreign_pid} 1 -2 Sat Nov 28 12:00:00 2026 tool /tmp/café'
         for text, valid in [(row, True), (row.replace('-2', '−2'), False),
-                            ('-' + row, False), (row.replace('14 1', '14 -1'), False),
-                            (row + '\n' + row, False), ('14 1 -2 Sat', False)]:
+                            ('-' + row, False), (row.replace(f'{foreign_pid} 1', f'{foreign_pid} -1'), False),
+                            (row + '\n' + row, False), (f'{foreign_pid} 1 -2 Sat', False)]:
             with self.subTest(text=text), mock.patch.object(p, 'run', return_value=subprocess.CompletedProcess([], 0, text, '')):
                 self.assertEqual(p.processes().complete, valid)
                 if valid:
-                    self.assertEqual(p.processes().value[14].uid, -2)
+                    self.assertEqual(p.processes().value[foreign_pid].uid, -2)
                     self.assertTrue(p.activity(Path('/tmp/café'), True).value)
                     self.assertFalse(p.activity(Path('/tmp/quiet'), True).value)
 
@@ -687,8 +687,8 @@ class ProbeTests(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform in ('darwin', 'linux'), 'native Unix probes unavailable')
     def test_real_quiet_open_cwd_recent_and_independent_positive_control(self):
-        lsof = shutil.which('lsof')
-        if lsof is None:
+        lsof = '/usr/bin/lsof' if sys.platform == 'linux' else '/usr/sbin/lsof'
+        if not os.access(lsof, os.X_OK):
             self.skipTest('native lsof unavailable')
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()

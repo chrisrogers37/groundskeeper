@@ -24,19 +24,19 @@ MANIFESTS = (
 )
 CATALOGS = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 DOMAINS = {
-    "mini-accounts": ["A1", "A2", "A3", "A4"],
-    "mini-sessions": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"],
-    "mini-connections": ["C1", "C2", "C3"],
-    "mini-host": ["H1", "H2", "H3"],
+    "groundskeeper-accounts": ["A1", "A2", "A3", "A4"],
+    "groundskeeper-sessions": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"],
+    "groundskeeper-connections": ["C1", "C2", "C3"],
+    "groundskeeper-hosts": ["H1", "H2", "H3"],
 }
 SURFACES = (
-    "Claude Code CLI", "Claude Desktop Code", "Codex CLI / Codex app",
+    "Claude Code CLI", "Claude Desktop Code", "Codex CLI", "Codex app",
     "Cursor", "Grok Bot", "Muse personal app", "Muse Code",
 )
 SUPPORT_COLUMNS = (
-    "Surface/version", "Package revision/source", "Installed", "Discovered by name",
+    "Surface/version", "Controller/runtime OS", "Package revision/source", "Installed", "Discovered by name",
     "Discovered by ordinary wording", "Invoked", "Supporting files resolved",
-    "Mini access", "Harmless operation result", "Guarded cleanup apply",
+    "Target access", "Harmless operation result", "Guarded cleanup apply",
     "Observation time", "Limitation", "Earlier evidence", "Evidence receipt",
 )
 MIT = '''MIT License
@@ -87,16 +87,16 @@ def support_table(claim=None):
 def make_pack(root):
     """Independent minimal fixture; no production guidance is copied or authored."""
     for path in MANIFESTS:
-        manifest = {"name": "mini-ops", "version": "0.1.0", "description": "Synthetic pack",
-                    "author": {"name": "Mini Ops contributors"}, "license": "MIT"}
+        manifest = {"name": "groundskeeper", "version": "0.2.0", "description": "Synthetic pack",
+                    "author": {"name": "Groundskeeper contributors"}, "license": "MIT"}
         if path != MANIFESTS[0]:
             manifest["skills"] = "./skills/"
         if path == MANIFESTS[1]:
             manifest["hooks"] = {}
         write_json(root / path, manifest)
     for path in CATALOGS:
-        entry = {"name": "mini-ops", "version": "0.1.0", "source": "./"}
-        catalog = {"name": "mini-ops-dev", "plugins": [entry]}
+        entry = {"name": "groundskeeper", "version": "0.2.0", "source": "./"}
+        catalog = {"name": "groundskeeper-dev", "plugins": [entry]}
         if path == CATALOGS[1]:
             entry.update(source={"source": "url", "url": "./"},
                          policy={"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
@@ -118,7 +118,7 @@ def make_pack(root):
 
 class PackagingTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="mini-ops-pack-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="groundskeeper-pack-test-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / "pack"
         make_pack(self.root)
@@ -150,8 +150,17 @@ class PackagingTests(unittest.TestCase):
         self.change_json(MANIFESTS[1], lambda m: m.update(skills="./missing/"))
         self.rejected("skills path")
 
+    def test_orphan_legacy_reference_directory_is_rejected(self):
+        write(self.root / "skills/mini-host/references/orphan.md", "Orphaned supporting file.\n")
+        self.rejected("unexpected skill directory")
+
+    def test_legacy_skill_token_is_rejected_even_in_backticks(self):
+        entry = self.root / "skills" / next(iter(DOMAINS)) / "SKILL.md"
+        write(entry, entry.read_text() + "See `mini-sessions` for a checkpoint.\n")
+        self.rejected("stale identity")
+
     def test_missing_skill_is_incomplete(self):
-        (self.root / "skills/mini-host/SKILL.md").unlink()
+        (self.root / "skills/groundskeeper-hosts/SKILL.md").unlink()
         self.rejected("SKILL.md")
 
     def test_extra_skill_is_rejected(self):
@@ -159,47 +168,47 @@ class PackagingTests(unittest.TestCase):
         self.rejected("exactly four")
 
     def test_duplicate_skill_id(self):
-        path = self.root / "skills/mini-host/SKILL.md"
-        write(path, path.read_text().replace("name: mini-host", "name: mini-accounts"))
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
+        write(path, path.read_text().replace("name: groundskeeper-hosts", "name: groundskeeper-accounts"))
         self.rejected("duplicate skill ID")
 
     def test_duplicate_procedure_id(self):
-        path = self.root / "skills/mini-host/SKILL.md"
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
         write(path, path.read_text() + "| S1 | Duplicate synthetic row. |\n")
         self.rejected("duplicate procedure ID")
 
     def test_missing_procedure_id(self):
-        path = self.root / "skills/mini-host/SKILL.md"
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
         write(path, path.read_text().replace("| H3 | Synthetic row. |\n", ""))
         self.rejected("missing procedure ID")
 
     def test_missing_reference(self):
-        (self.root / "skills/mini-host/references/example.md").unlink()
+        (self.root / "skills/groundskeeper-hosts/references/example.md").unlink()
         self.rejected("missing reference")
 
     def test_reference_cannot_escape_owning_skill(self):
-        for destination in ("../../mini-accounts/SKILL.md", "../../../README.md", "/tmp/example.md", "file:///tmp/example.md"):
+        for destination in ("../../groundskeeper-accounts/SKILL.md", "../../../README.md", "/tmp/example.md", "file:///tmp/example.md"):
             with self.subTest(destination=destination):
-                write(self.root / "skills/mini-host/references/example.md", f"[Bad]({destination})\n")
+                write(self.root / "skills/groundskeeper-hosts/references/example.md", f"[Bad]({destination})\n")
                 self.rejected("escaping reference")
 
     def test_supporting_reference_cannot_name_sibling(self):
-        write(self.root / "skills/mini-host/references/example.md", "See `mini-sessions`.\n")
+        write(self.root / "skills/groundskeeper-hosts/references/example.md", "See `groundskeeper-sessions`.\n")
         self.rejected("sibling skill")
 
     def test_entry_sibling_reference_requires_exact_backticks(self):
-        path = self.root / "skills/mini-host/SKILL.md"
-        write(path, path.read_text() + "See mini-sessions.\n")
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
+        write(path, path.read_text() + "See groundskeeper-sessions.\n")
         self.rejected("sibling skill")
 
     def test_double_backticks_are_not_a_sibling_token(self):
-        path = self.root / "skills/mini-host/SKILL.md"
-        write(path, path.read_text() + "See ``mini-sessions``.\n")
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
+        write(path, path.read_text() + "See ``groundskeeper-sessions``.\n")
         self.rejected("sibling skill")
 
     def test_exact_sibling_token_is_allowed_in_entry_body(self):
-        path = self.root / "skills/mini-host/SKILL.md"
-        write(path, path.read_text() + "See `mini-sessions`, checkpoint procedure.\n")
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
+        write(path, path.read_text() + "See `groundskeeper-sessions`, checkpoint procedure.\n")
         result = self.validate()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -208,7 +217,7 @@ class PackagingTests(unittest.TestCase):
         outside.write_text("outside sentinel")
         for name, target in (("internal", "example.md"), ("external", str(outside)), ("dangling", "absent")):
             with self.subTest(name=name):
-                link = self.root / "skills/mini-host/references" / name
+                link = self.root / "skills/groundskeeper-hosts/references" / name
                 link.symlink_to(target)
                 self.rejected("symlink")
                 link.unlink()
@@ -223,7 +232,7 @@ class PackagingTests(unittest.TestCase):
         self.rejected("symlink")
 
     def test_nested_git_name_does_not_hide_distributable_symlink(self):
-        nested = self.root / "skills/mini-host/references/.git"
+        nested = self.root / "skills/groundskeeper-hosts/references/.git"
         nested.mkdir()
         (nested / "link").symlink_to("../example.md")
         self.rejected("symlink")
@@ -232,7 +241,7 @@ class PackagingTests(unittest.TestCase):
         for path in (*MANIFESTS, *CATALOGS):
             with self.subTest(path=path):
                 original = (self.root / path).read_text()
-                self.change_json(path, lambda m: (m["plugins"][0] if "plugins" in m else m).update(version="0.2.0"))
+                self.change_json(path, lambda m: (m["plugins"][0] if "plugins" in m else m).update(version="0.3.0"))
                 self.rejected("version")
                 write(self.root / path, original)
 
@@ -275,15 +284,15 @@ class PackagingTests(unittest.TestCase):
         self.change_json(MANIFESTS[0], lambda m: m.update(mcpServers={}))
         self.rejected("manifest scope")
         self.change_json(MANIFESTS[0], lambda m: m.pop("mcpServers"))
-        write_json(self.root / ".muse-plugin/plugin.json", {"name": "mini-ops"})
+        write_json(self.root / ".muse-plugin/plugin.json", {"name": "groundskeeper"})
         self.rejected("manifest scope")
 
     def test_invalid_frontmatter_is_rejected(self):
-        path = self.root / "skills/mini-host/SKILL.md"
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
         original = path.read_text()
         for text in (original.replace("Use when testing a synthetic fixture.", "Workflow summary"),
                      original.replace("description: Use when testing a synthetic fixture.", "description: |\n  Use when testing."),
-                     original.replace("name: mini-host\n", "")):
+                     original.replace("name: groundskeeper-hosts\n", "")):
             write(path, text)
             self.rejected("frontmatter")
 
@@ -331,15 +340,15 @@ class PackagingTests(unittest.TestCase):
 
 class MuseExportTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="mini-ops-export-test-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="groundskeeper-export-test-")
         self.addCleanup(self.temporary.cleanup)
         self.base = Path(self.temporary.name).resolve()
         self.root = self.base / "source"
         make_pack(self.root)
-        write(self.root / "skills/mini-host/scripts/cleanup.py", "# Inert synthetic helper fixture.\nprint('fixture')\n")
-        asset = self.root / "skills/mini-host/references/opaque.bin"
+        write(self.root / "skills/groundskeeper-hosts/scripts/cleanup.py", "# Inert synthetic helper fixture.\nprint('fixture')\n")
+        asset = self.root / "skills/groundskeeper-hosts/references/opaque.bin"
         asset.write_bytes(b"\x00\xff\x80opaque\r\n")
-        write(self.root / "skills/mini-host/references/unicode.txt", "Fixture caf\u00e9 \u2014 unchanged.\n")
+        write(self.root / "skills/groundskeeper-hosts/references/unicode.txt", "Fixture caf\u00e9 \u2014 unchanged.\n")
         self.git("-c", "init.templateDir=", "init", "-q")
         self.revision = self.commit()
         self.output = self.base / "export"
@@ -354,7 +363,7 @@ class MuseExportTests(unittest.TestCase):
 
     def git(self, *args):
         environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-        command = ["git", "--no-optional-locks", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-C", str(self.root), *args]
+        command = ["git", "--no-optional-locks", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-C", str(self.root), *args]
         return subprocess.run(command, capture_output=True, check=True, env=environment).stdout
 
     def commit(self):
@@ -385,7 +394,7 @@ class MuseExportTests(unittest.TestCase):
         self.assertEqual(first.stdout, second.stdout)
         files = self.read_tree(self.output)
         self.assertEqual(files, self.read_tree(other))
-        self.assertEqual({path.split('/')[0] for path in files}, {"mini_accounts", "mini_sessions", "mini_connections", "mini_host"})
+        self.assertEqual({path.split('/')[0] for path in files}, {"groundskeeper_accounts", "groundskeeper_sessions", "groundskeeper_connections", "groundskeeper_hosts"})
         for domain in DOMAINS:
             for source in (self.root / "skills" / domain).rglob("*"):
                 if source.is_file() and source.name != "SKILL.md":
@@ -396,19 +405,19 @@ class MuseExportTests(unittest.TestCase):
         self.assertEqual(self.git("status", "--porcelain=v1", "--untracked-files=all"), before)
 
     def test_only_leading_frontmatter_and_exact_other_sibling_tokens_change(self):
-        path = self.root / "skills/mini-host/SKILL.md"
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"
         original_body = path.read_bytes().split(b"---\n", 2)[2]
-        body = b"\r\n\r\n" + original_body.replace(b"\n", b"\r\n") + b"\r\nOwn `mini-host`; other `mini-sessions`; unrelated `hello`.\r\n---\r\nInterior text.\r\n"
+        body = b"\r\n\r\n" + original_body.replace(b"\n", b"\r\n") + b"\r\nOwn `groundskeeper-hosts`; other `groundskeeper-sessions`; unrelated `hello`.\r\n---\r\nInterior text.\r\n"
         description = 'Use when testing "quotes": caf\u00e9 and colon: value.'
-        path.write_bytes(("---\nname: mini-host\ndescription: " + json.dumps(description, ensure_ascii=False) + "\n---\n").encode() + body)
+        path.write_bytes(("---\nname: groundskeeper-hosts\ndescription: " + json.dumps(description, ensure_ascii=False) + "\n---\n").encode() + body)
         self.revision = self.commit()
         result = self.run_export()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual((self.output / "mini_host/SKILL.md").read_bytes(), body.replace(b"`mini-sessions`", b"`mini_sessions`"))
-        metadata = (self.output / "mini_host/skill.yaml").read_text().splitlines()
+        self.assertEqual((self.output / "groundskeeper_hosts/SKILL.md").read_bytes(), body.replace(b"`groundskeeper-sessions`", b"`groundskeeper_sessions`"))
+        metadata = (self.output / "groundskeeper_hosts/skill.yaml").read_text().splitlines()
         self.assertEqual([line.split(":", 1)[0] for line in metadata], ["name", "title", "description", "category", "include_in_prompt"])
         values = {key: json.loads(value.strip()) for key, value in (line.split(":", 1) for line in metadata)}
-        self.assertEqual(values, {"name": "mini_host", "title": "Mini Host", "description": description, "category": "Learning and customization", "include_in_prompt": False})
+        self.assertEqual(values, {"name": "groundskeeper_hosts", "title": "Groundskeeper Hosts", "description": description, "category": "Learning and customization", "include_in_prompt": False})
 
     def test_existing_directory_file_and_dangling_output_link_are_never_changed(self):
         for kind in ["directory", "file", "link"]:
@@ -447,7 +456,7 @@ class MuseExportTests(unittest.TestCase):
             with self.subTest(revision=revision): self.rejected(revision=revision)
 
     def test_committed_internal_external_and_dangling_symlinks_are_refused(self):
-        link = self.root / "skills/mini-host/references/link"
+        link = self.root / "skills/groundskeeper-hosts/references/link"
         for target in ["example.md", str(self.sentinel), "missing"]:
             with self.subTest(target=target):
                 link.symlink_to(target)
@@ -460,23 +469,23 @@ class MuseExportTests(unittest.TestCase):
         self.rejected(source=alias)
 
     def test_missing_skill_and_invalid_frontmatter_are_refused_before_writes(self):
-        path = self.root / "skills/mini-host/SKILL.md"; original = path.read_bytes()
+        path = self.root / "skills/groundskeeper-hosts/SKILL.md"; original = path.read_bytes()
         path.unlink(); self.revision = self.commit(); self.rejected()
-        path.write_bytes(original.replace(b"name: mini-host\n", b""))
+        path.write_bytes(original.replace(b"name: groundskeeper-hosts\n", b""))
         self.revision = self.commit(); self.rejected()
 
     def test_invalid_references_and_unmapped_siblings_are_refused(self):
-        path = self.root / "skills/mini-host/references/example.md"
-        for body in ["[Missing](missing.md)\n", "[Escape](../../../sentinel)\n", "See `mini-sessions`.\n"]:
+        path = self.root / "skills/groundskeeper-hosts/references/example.md"
+        for body in ["[Missing](missing.md)\n", "[Escape](../../../sentinel)\n", "See `groundskeeper-sessions`.\n"]:
             write(path, body); self.revision = self.commit(); self.rejected()
         write(path, "Synthetic reference.\n")
-        entry = self.root / "skills/mini-host/SKILL.md"
-        write(entry, entry.read_text() + "See ``mini-sessions``.\n")
+        entry = self.root / "skills/groundskeeper-hosts/SKILL.md"
+        write(entry, entry.read_text() + "See ``groundskeeper-sessions``.\n")
         self.revision = self.commit(); self.rejected()
 
     def test_nonportable_paths_and_generated_metadata_collision_are_refused(self):
         for relative in ["references/bad\\name", "skill.yaml", "skill.yaml/nested.txt"]:
-            path = self.root / "skills/mini-host" / relative
+            path = self.root / "skills/groundskeeper-hosts" / relative
             write(path, "fixture")
             self.revision = self.commit(); self.rejected()
             path.unlink(); self.revision = self.commit()
@@ -487,19 +496,39 @@ class MuseExportTests(unittest.TestCase):
         self.rejected(output=self.root / "generated-export")
 
     def test_ignored_uncommitted_assets_are_not_exported(self):
-        write(self.root / ".gitignore", "skills/mini-host/references/ignored.bin\n")
+        write(self.root / ".gitignore", "skills/groundskeeper-hosts/references/ignored.bin\n")
         self.revision = self.commit()
-        (self.root / "skills/mini-host/references/ignored.bin").write_bytes(b"\xffprivate ignored fixture")
+        (self.root / "skills/groundskeeper-hosts/references/ignored.bin").write_bytes(b"\xffprivate ignored fixture")
         result = self.run_export()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertFalse((self.output / "mini_host/references/ignored.bin").exists())
+        self.assertFalse((self.output / "groundskeeper_hosts/references/ignored.bin").exists())
 
     def test_reference_to_ignored_uncommitted_file_is_refused_before_writes(self):
-        write(self.root / ".gitignore", "skills/mini-host/references/ignored.md\n")
-        write(self.root / "skills/mini-host/references/example.md", "[Ignored](ignored.md)\n")
+        write(self.root / ".gitignore", "skills/groundskeeper-hosts/references/ignored.md\n")
+        write(self.root / "skills/groundskeeper-hosts/references/example.md", "[Ignored](ignored.md)\n")
         self.revision = self.commit()
-        write(self.root / "skills/mini-host/references/ignored.md", "Not committed.\n")
+        write(self.root / "skills/groundskeeper-hosts/references/ignored.md", "Not committed.\n")
         self.rejected()
+
+    def test_unsupported_runtime_refuses_before_reading_source_or_creating_output(self):
+        specification = importlib.util.spec_from_file_location("fixture_exporter", EXPORTER)
+        exporter = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(exporter)
+        with mock.patch.object(exporter.os, "supports_dir_fd", set()):
+            with self.assertRaisesRegex(exporter.ExportError, "before output creation:.*descriptor"):
+                exporter.export_muse(self.base / "absent-source", self.output, self.revision)
+        self.assertFalse(self.output.exists())
+
+    def test_inconsistent_domain_map_refuses_before_writes(self):
+        specification = importlib.util.spec_from_file_location("fixture_exporter", EXPORTER)
+        exporter = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(exporter)
+        wrong_skills = dict(exporter.SKILLS)
+        wrong_skills["groundskeeper-other"] = wrong_skills.pop("groundskeeper-hosts")
+        with mock.patch.object(exporter, "SKILLS", wrong_skills):
+            with self.assertRaisesRegex(exporter.ExportError, "canonical skill IDs disagree"):
+                exporter.export_muse(self.root, self.output, self.revision)
+        self.assertFalse(self.output.exists())
 
     def test_readback_mismatch_is_partial_failure_not_success(self):
         specification = importlib.util.spec_from_file_location("fixture_exporter", EXPORTER)
@@ -517,9 +546,62 @@ class MuseExportTests(unittest.TestCase):
         self.assertTrue(self.output.is_dir())
         self.assertTrue(self.read_tree(self.output))
 
+
+
+class ActualSourcePackagingTests(unittest.TestCase):
+    git = MuseExportTests.git
+    commit = MuseExportTests.commit
+    run_export = MuseExportTests.run_export
+    read_tree = MuseExportTests.read_tree
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="groundskeeper-source-test-")
+        self.addCleanup(temporary.cleanup)
+        self.base = Path(temporary.name).resolve()
+        self.root = ROOT
+        paths = self.git("ls-files", "--cached", "-z").decode().split("\0")
+        self.root = self.base / "source"
+        for relative in filter(None, paths):
+            original = ROOT / relative
+            self.assertFalse(original.is_symlink(), relative)
+            if original.is_file():
+                copy = self.root / relative
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                copy.write_bytes(original.read_bytes())
+        self.git("-c", "init.templateDir=", "init", "-q")
+        self.revision = self.commit()
+        self.output = self.base / "export"
+
+    def test_actual_source_validates_and_exports_deterministically(self):
+        validation = subprocess.run([sys.executable, str(VALIDATOR), "--root", str(self.root)],
+                                    capture_output=True, text=True)
+        self.assertEqual(validation.returncode, 0, validation.stdout + validation.stderr)
+        second = self.base / "second-export"
+        first_result = self.run_export()
+        second_result = self.run_export(output=second)
+        self.assertEqual(first_result.returncode, 0, first_result.stderr)
+        self.assertEqual(second_result.returncode, 0, second_result.stderr)
+        self.assertEqual(first_result.stdout, second_result.stdout)
+        self.assertEqual(self.read_tree(self.output), self.read_tree(second))
+        self.assertEqual({path.name for path in self.output.iterdir()},
+                         {"groundskeeper_accounts", "groundskeeper_sessions",
+                          "groundskeeper_connections", "groundskeeper_hosts"})
+        for owner in DOMAINS:
+            canonical = self.git("show", f"{self.revision}:skills/{owner}/SKILL.md")
+            output = (self.output / owner.replace("-", "_") / "SKILL.md").read_bytes()
+            for sibling in DOMAINS.keys() - {owner}:
+                token = f"`{sibling}`".encode()
+                mapped = f"`{sibling.replace('-', '_')}`".encode()
+                self.assertNotIn(token, output)
+                self.assertEqual(canonical.count(token), output.count(mapped))
+            self.assertNotRegex(output, rb"(?<![\w-])mini[-_](?:ops|accounts|sessions|connections|host)(?![\w-])")
+
     def test_existing_git_archive_allowlist_has_exact_committed_files_and_bytes(self):
         allowlist = [".cursor-plugin", "skills", "README.md", "LICENSE", "UPSTREAM.md", "docs/install.md", "docs/support.md"]
-        archive = self.base / "mini-ops.zip"
+        design = "docs/designs/2026-11-28-remote-host-discovery.md"
+        allowlist.append(design)
+        archive = self.base / "groundskeeper.zip"
+        extracted = self.base / "extracted"
         self.git("archive", "--format=zip", "--output=" + str(archive), self.revision, *allowlist)
         expected = self.git("ls-tree", "-r", "--name-only", self.revision, "--", *allowlist).decode().splitlines()
         with zipfile.ZipFile(archive) as package:
@@ -530,6 +612,14 @@ class MuseExportTests(unittest.TestCase):
                 self.assertNotIn("..", Path(entry.filename).parts)
                 self.assertFalse(stat.S_ISLNK(entry.external_attr >> 16))
                 self.assertEqual(package.read(entry), self.git("show", self.revision + ":" + entry.filename))
+            package.extractall(extracted)
+        command = [sys.executable, str(VALIDATOR), "--archive-root", str(extracted)]
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        (extracted / design).unlink()
+        result = subprocess.run(command, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missing reference: support.md -> designs/", result.stdout)
 
 
 if __name__ == "__main__":

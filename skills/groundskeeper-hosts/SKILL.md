@@ -1,9 +1,9 @@
 ---
-name: mini-host
+name: groundskeeper-hosts
 description: Use when checking a computer's disk, memory, processes, service state, installed versions or skill copies, or when previewing and explicitly deleting stale scratch folders while preserving active work.
 ---
 
-# Mini Host
+# Groundskeeper Hosts
 
 Resolve the requested host, user, OS, shell, surface and operation separately from the controller runtime. A requested cloud VM is a valid target. File access, program execution and app control are different capabilities.
 
@@ -15,7 +15,7 @@ Resolve the requested host, user, OS, shell, surface and operation separately fr
 | H2 | Inspect installed versions, native plugin discovery and already-known connection status. | Native help/manager/status and bounded file read for the selected surface. | Read-only. Resolve effective source/revision and compare an actually loaded reference's hash with the exact source commit. Unknown precedence/access stays unknown. |
 | H3 | Preview/apply selected home-top-level scratch entries with the bundled [cleanup helper](scripts/cleanup.py), following [cleanup](references/cleanup.md). | Verified requested host/user and target helper, on Darwin or Linux with a verified local ext4 home mount. Use Python 3.11+ and the required descriptor/probe capabilities; exact literal entries and explicit deletion request. | Before apply, qualify the actual target runtime with real non-deleting probes that observe a held file, held cwd and an independent same-user control. Apply also requires preview and rechecks. Report each original size, skip/failure reason and actual before/after selected-volume observations. |
 
-Session activity/recovery uses `mini-sessions` **Inspect activity**; login changes use `mini-accounts` **Relog/switch**; requested remote hosts use `mini-connections` **Remote-host discovery** when the existing route is unresolved.
+Session activity/recovery uses `groundskeeper-sessions` **Inspect activity**; login changes use `groundskeeper-accounts` **Relog/switch**; requested remote hosts use `groundskeeper-connections` **Remote-host discovery** when the existing route is unresolved.
 
 ## Boundaries
 

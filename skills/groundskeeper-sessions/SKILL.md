@@ -1,9 +1,9 @@
 ---
-name: mini-sessions
+name: groundskeeper-sessions
 description: Use when a conversation must be found from a screenshot or project clue, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, a nudge is requested, or work is moving between agent applications.
 ---
 
-# Mini Sessions
+# Groundskeeper Sessions
 
 Recover the native conversation and its workspace. Titles are clues; native identity and current activity decide the next action.
 
@@ -20,7 +20,7 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 | S7 | Restart/resume | Exact conversation, account surface, workspace, descriptive title and requested model/effort verified where observable. |
 | S8 | Handoff | Existing native destination/provenance checked before any import or continuation. |
 
-Use [native session procedures](references/native-sessions.md) for each route, capability and verification; use [handoff](references/handoff.md) when changing systems. Account changes use `mini-accounts`; requested Remote Control restoration uses `mini-connections`.
+Use [native session procedures](references/native-sessions.md) for each route, capability and verification; use [handoff](references/handoff.md) when changing systems. Account changes use `groundskeeper-accounts`; requested Remote Control restoration uses `groundskeeper-connections`.
 
 ## Recovery checkpoint
 

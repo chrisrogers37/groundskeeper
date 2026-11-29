@@ -16,16 +16,19 @@ LICENSE_HASH = "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400
 MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json")
 CATALOGS = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 PROCEDURES = {
-    "mini-accounts": tuple(f"A{i}" for i in range(1, 5)),
-    "mini-sessions": tuple(f"S{i}" for i in range(1, 9)),
-    "mini-connections": tuple(f"C{i}" for i in range(1, 4)),
-    "mini-host": tuple(f"H{i}" for i in range(1, 4)),
+    "groundskeeper-accounts": tuple(f"A{i}" for i in range(1, 5)),
+    "groundskeeper-sessions": tuple(f"S{i}" for i in range(1, 9)),
+    "groundskeeper-connections": tuple(f"C{i}" for i in range(1, 4)),
+    "groundskeeper-hosts": tuple(f"H{i}" for i in range(1, 4)),
 }
-SURFACES = ("Claude Code CLI", "Claude Desktop Code", "Codex CLI / Codex app",
+LEGACY_ID = re.compile(
+    r"(?<![\w-])(?:mini-ops(?:-dev)?|mini[-_](?:accounts|sessions|connections|host))(?![\w-])"
+)
+SURFACES = ("Claude Code CLI", "Claude Desktop Code", "Codex CLI", "Codex app",
             "Cursor", "Grok Bot", "Muse personal app", "Muse Code")
 SUPPORT_COLUMNS = (
-    "Surface/version", "Package revision/source", "Installed", "Discovered by name",
-    "Discovered by ordinary wording", "Invoked", "Supporting files resolved", "Mini access",
+    "Surface/version", "Controller/runtime OS", "Package revision/source", "Installed", "Discovered by name",
+    "Discovered by ordinary wording", "Invoked", "Supporting files resolved", "Target access",
     "Harmless operation result", "Guarded cleanup apply", "Observation time", "Limitation",
     "Earlier evidence", "Evidence receipt",
 )
@@ -88,13 +91,13 @@ def validate(root):
         extra = set(manifest) - allowed
         if extra:
             errors.append(f"manifest scope {relative}: unexpected fields {sorted(extra)}")
-        if manifest.get("name") != "mini-ops":
-            errors.append(f"manifest name {relative}: expected mini-ops")
+        if manifest.get("name") != "groundskeeper":
+            errors.append(f"manifest name {relative}: expected groundskeeper")
         if manifest.get("license") != "MIT":
             errors.append(f"MIT attribution {relative}: license must be MIT")
         author = manifest.get("author")
-        if author != {"name": "Mini Ops contributors"}:
-            errors.append(f"manifest publisher {relative}: use Mini Ops contributors without contact fields")
+        if author != {"name": "Groundskeeper contributors"}:
+            errors.append(f"manifest publisher {relative}: use Groundskeeper contributors without contact fields")
         versions.append((relative, manifest.get("version")))
         if relative != MANIFESTS[0]:
             if manifest.get("skills") != "./skills/" or not (root / "skills").is_dir():
@@ -109,8 +112,8 @@ def validate(root):
         catalog = read_json(relative)
         if set(catalog) - {"name", "description", "owner", "interface", "plugins"}:
             errors.append(f"catalog scope {relative}: unexpected fields")
-        if catalog.get("name") != "mini-ops-dev":
-            errors.append(f"catalog name {relative}: expected mini-ops-dev")
+        if catalog.get("name") != "groundskeeper-dev":
+            errors.append(f"catalog name {relative}: expected groundskeeper-dev")
         plugins = catalog.get("plugins")
         if not isinstance(plugins, list) or not all(isinstance(p, dict) for p in plugins):
             errors.append(f"catalog {relative}: plugins must be a list of objects")
@@ -118,8 +121,8 @@ def validate(root):
         ids = [p.get("name") for p in plugins]
         if len(ids) != len(set(str(i) for i in ids)):
             errors.append(f"duplicate catalog ID: {relative}")
-        if ids != ["mini-ops"]:
-            errors.append(f"catalog {relative}: exactly one mini-ops entry required")
+        if ids != ["groundskeeper"]:
+            errors.append(f"catalog {relative}: exactly one groundskeeper entry required")
         for plugin in plugins:
             expected_source = "./" if relative == CATALOGS[0] else {"source": "url", "url": "./"}
             if plugin.get("source") != expected_source:
@@ -133,7 +136,7 @@ def validate(root):
                 errors.append(f"catalog policy {relative}: retain native availability, authentication and category")
             versions.append((relative, plugin.get("version")))
         for publisher in [catalog.get("owner")] + [p.get("author") for p in plugins]:
-            if publisher is not None and publisher != {"name": "Mini Ops contributors"}:
+            if publisher is not None and publisher != {"name": "Groundskeeper contributors"}:
                 errors.append(f"catalog publisher {relative}: unexpected publisher/contact")
 
     values = [value for _, value in versions]
@@ -144,10 +147,16 @@ def validate(root):
         relative = path.relative_to(root)
         if "hooks" in relative.parts or path.name in {"hooks.json", "hooks-cursor.json"}:
             errors.append(f"hooks: inherited hook content {relative}")
-        if path.name == "plugin.json" and str(relative) not in MANIFESTS:
+        if path.name == "plugin.json" and relative.as_posix() not in MANIFESTS:
             errors.append(f"manifest scope: unexpected {relative}")
     if (root / "marketplace.json").exists():
         errors.append("catalog scope: Claude catalog belongs in .claude-plugin/marketplace.json")
+
+    skills = root / "skills"
+    if skills.is_dir():
+        for child in sorted(skills.iterdir()):
+            if child.is_dir() and child.name not in PROCEDURES:
+                errors.append(f"unexpected skill directory: {child.relative_to(root)}")
 
     expected_paths = {root / "skills" / name / "SKILL.md" for name in PROCEDURES}
     actual_paths = {path for path in files if path.name == "SKILL.md"}
@@ -199,6 +208,7 @@ def validate(root):
             except OSError as exc:
                 errors.append(f"cannot read {path.relative_to(root)}: {exc}")
                 continue
+            check_legacy_identity(content, path.relative_to(root), errors)
             reference_content = body if path == entry else content
             for sibling in PROCEDURES:
                 if sibling == domain:
@@ -222,6 +232,7 @@ def validate(root):
                 errors.append(f"missing procedure ID: {pid}")
 
     upstream = read("UPSTREAM.md")
+    check_legacy_identity(upstream, "UPSTREAM.md", errors)
     if PIN not in upstream or "7.0.2" not in upstream or "https://github.com/obra/superpowers" not in upstream:
         errors.append("upstream pin: record obra/superpowers 7.0.2 and its exact source commit")
     for relative in (*MANIFESTS, *CATALOGS, "LICENSE"):
@@ -239,6 +250,37 @@ def validate(root):
         check_links(root / relative, text, root, errors)
         if relative == "docs/support.md":
             check_support(text, errors)
+            active_text = text.split("## Historical operations", 1)[0]
+            active_text = "\n".join(line for line in active_text.splitlines()
+                                    if not line.startswith("| Historical Claude Code CLI "))
+        elif relative == "docs/install.md":
+            active_text = text.split("## Historical migration from Mini Ops", 1)[0]
+        else:
+            active_text = text
+        check_legacy_identity(active_text, relative, errors)
+    return errors
+
+
+def check_legacy_identity(text, relative, errors):
+    for token in sorted(set(LEGACY_ID.findall(text))):
+        errors.append(f"stale identity {token}: {relative}")
+
+
+def validate_archive(root):
+    """Resolve Markdown links using only files and directories in the extracted archive."""
+    if root.is_symlink() or not root.is_dir():
+        return ["archive root must be a real directory"]
+    root = root.resolve()
+    entries = sorted(root.rglob("*"))
+    errors = [f"symlink: {path.relative_to(root)}" for path in entries if path.is_symlink()]
+    if errors:
+        return errors
+    for path in entries:
+        if path.suffix == ".md" and path.is_file():
+            try:
+                check_links(path, path.read_text(encoding="utf-8"), root, errors)
+            except (OSError, UnicodeError, ValueError) as exc:
+                errors.append(f"cannot check archive links in {path.relative_to(root)}: {exc}")
     return errors
 
 
@@ -247,6 +289,9 @@ def check_links(path, text, boundary, errors):
     links = re.findall(r"\[[^\]]*\]\(([^)]+)\)", text)
     links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", text, re.MULTILINE)
     for raw in links:
+        raw = raw.strip()
+        if not raw:
+            continue
         target = raw[1:raw.index(">")] if raw.startswith("<") and ">" in raw else raw.split()[0]
         parsed = urlsplit(target)
         if parsed.scheme in {"https", "http", "mailto"}:
@@ -264,9 +309,13 @@ def check_links(path, text, boundary, errors):
 
 
 def check_support(text, errors):
-    table = [[cell.strip() for cell in line.strip().strip("|").split("|")]
-             for line in text.splitlines() if line.strip().startswith("|")]
-    if not table or tuple(table[0]) != SUPPORT_COLUMNS:
+    table = []
+    for line in text.splitlines():
+        if line.strip().startswith("|"):
+            table.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+        elif table:
+            break
+    if len(table) < 2 or tuple(table[0]) != SUPPORT_COLUMNS:
         errors.append("support rows: required acceptance/evidence columns missing")
         return
     rows = table[2:]
@@ -278,22 +327,28 @@ def check_support(text, errors):
         if len(row) != len(SUPPORT_COLUMNS):
             errors.append("support row: malformed cells")
             continue
-        claims = any(cell.lower() not in UNCLAIMED for cell in row[2:10])
-        if claims and (not re.search(r"\b[0-9a-f]{40}\b", row[1])
-                       or row[13].lower() in UNCLAIMED or not row[13]
-                       or row[10].lower() in UNCLAIMED or not row[10]):
+        evidence = dict(zip(SUPPORT_COLUMNS, row))
+        claims = any(cell.lower() not in UNCLAIMED for cell in row[3:11])
+        if claims and (not re.search(r"\b[0-9a-f]{40}\b", evidence["Package revision/source"])
+                       or any(not evidence[key] or evidence[key].lower() in UNCLAIMED
+                              for key in ("Evidence receipt", "Observation time"))):
             errors.append(f"unsupported host claim: {row[0]} needs source commit, evidence receipt and observation time")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    mode.add_argument("--archive-root", type=Path, help="check local link closure in an extracted archive")
     args = parser.parse_args()
-    errors = validate(args.root)
+    errors = validate_archive(args.archive_root) if args.archive_root else validate(args.root)
     for error in errors:
         print(f"ERROR: {error}")
     if not errors:
-        print("Packaging checks passed; native acceptance is separate.")
+        if args.archive_root:
+            print("Extracted archive links resolve.")
+        else:
+            print("Packaging checks passed; native acceptance is separate.")
     return 1 if errors else 0
 
 

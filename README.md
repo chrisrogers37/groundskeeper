@@ -1,21 +1,22 @@
-# Mini Ops
+# Groundskeeper
 
-Four on-demand skills for native account, session, connection and Mac Mini host
-assistance. Mini Ops follows the selected application's existing controls and
-keeps account identity, session continuity, connection state and actual host
-access as separate results.
+Groundskeeper manages agent environments across apps, providers and machines.
+Four on-demand skills use existing controls for account and app management,
+session recovery and handoff across systems, connection discovery and repair,
+and resource inspection on the target machine. Operations depend on the
+selected app, target OS and available capabilities.
 
-This is the local 0.1.0 candidate. Four canonical skills cover 18 procedures;
+This is the local 0.2.0 candidate. Four canonical skills cover 18 procedures;
 a guarded cleanup helper and deterministic personal-Muse exporter are included.
 Packaging checks do not establish installation or native support; see each
 surface in the [support record](docs/support.md).
 
 | Entry point | Scope |
 | --- | --- |
-| `mini-accounts` | Named-surface identity, quota, authorized account changes and extension login (A1-A4). |
-| `mini-sessions` | Exact native identity, activity, terminal recovery, checkpoints, rename, requested nudges, restart and handoff (S1-S8). |
-| `mini-connections` | Requested Remote Control, extension bridges, and **Remote-host discovery** through existing authorized connections. |
-| `mini-host` | Bounded resource/version observations and explicitly selected guarded scratch cleanup (H1-H3). |
+| `groundskeeper-accounts` | Named-surface identity, quota, authorized account changes and extension login (A1-A4). |
+| `groundskeeper-sessions` | Exact native identity, activity, terminal recovery, checkpoints, rename, requested nudges, restart and handoff (S1-S8). |
+| `groundskeeper-connections` | Requested Remote Control, extension bridges, and **Remote-host discovery** through existing authorized connections. |
+| `groundskeeper-hosts` | Bounded resource/version observations and explicitly selected guarded scratch cleanup (H1-H3). |
 
 The pack adds no startup hook, service, credential store, session registry or
 transport. Inspection alone does not authorize changes. V1 cleanup preserves
@@ -27,7 +28,9 @@ See [installation and managed copies](docs/install.md), [native acceptance](docs
 and [upstream attribution](UPSTREAM.md). No remote repository or public package
 has been selected or published.
 
-Development requires Python 3.11 or later and only the standard library:
+Maintainer checks require Python 3.11 or later and use the standard library.
+Packaging tests also use Git. The [install guide](docs/install.md#maintainer-tooling)
+records tooling environments separately from target operation evidence.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py'

@@ -1,12 +1,12 @@
 {
-  "name": "mini-ops-dev",
+  "name": "groundskeeper-dev",
   "interface": {
-    "displayName": "Mini Ops Dev"
+    "displayName": "Groundskeeper Dev"
   },
   "plugins": [
     {
-      "name": "mini-ops",
-      "version": "0.1.0",
+      "name": "groundskeeper",
+      "version": "0.2.0",
       "source": {
         "source": "url",
         "url": "./"

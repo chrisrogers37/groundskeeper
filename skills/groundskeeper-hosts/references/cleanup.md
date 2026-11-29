@@ -11,7 +11,7 @@ Resolve the package path from the actual loaded installation. Invoke the helper 
 Preview example, using the resolved installed package path:
 
 ```sh
-python3 /absolute/installed-pack/skills/mini-host/scripts/cleanup.py --prefix .scratch-example-
+python3 /absolute/installed-pack/skills/groundskeeper-hosts/scripts/cleanup.py --prefix .scratch-example-
 ```
 
 No selection means no action. Use repeated literal `--entry NAME` or one `--prefix PREFIX`, never both. Prefixes, including `.scratch-example-`, are preview-only. Apply requires explicit repeated names from a preview; newly appearing prefix matches remain unselected. Each name must exactly match a top-level listing entry. Empty/whitespace, dot/dot-dot, absolute, traversal and separator names are rejected rather than normalized.
@@ -33,7 +33,7 @@ Disposable native Linux testing on ext4 with kernel 6.12 (aarch64), Python 3.11.
 Apply needs an independently identified same-user positive control outside the helper's descendants and invocation ancestry. Supply its PID and the absolute file or cwd it is known to hold:
 
 ```sh
-python3 /absolute/installed-pack/skills/mini-host/scripts/cleanup.py \
+python3 /absolute/installed-pack/skills/groundskeeper-hosts/scripts/cleanup.py \
   --entry .scratch-example-a --entry .scratch-example-b --protect /absolute/active-workspace \
   --control-pid 12345 --control-path /absolute/known-control-file --apply
 ```

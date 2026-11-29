@@ -15,11 +15,15 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 SKILLS = {
-    'mini-accounts': ('mini_accounts', 'Mini Accounts'),
-    'mini-sessions': ('mini_sessions', 'Mini Sessions'),
-    'mini-connections': ('mini_connections', 'Mini Connections'),
-    'mini-host': ('mini_host', 'Mini Host'),
+    'groundskeeper-accounts': ('groundskeeper_accounts', 'Groundskeeper Accounts'),
+    'groundskeeper-sessions': ('groundskeeper_sessions', 'Groundskeeper Sessions'),
+    'groundskeeper-connections': ('groundskeeper_connections', 'Groundskeeper Connections'),
+    'groundskeeper-hosts': ('groundskeeper_hosts', 'Groundskeeper Hosts'),
 }
+
+
+DESCRIPTOR_FUNCTIONS = {os.open, os.mkdir}
+DESCRIPTOR_FLAGS = ('O_DIRECTORY', 'O_NOFOLLOW', 'O_NONBLOCK')
 
 
 class ExportError(Exception):
@@ -62,12 +66,15 @@ def portable_path(path: str):
 def validate_source(root: Path):
     # Use this exporter's bundled, read-only validator, never executable code
     # from the selected source checkout.
-    specification = importlib.util.spec_from_file_location('_mini_pack_validator', Path(__file__).with_name('validate_pack.py'))
+    specification = importlib.util.spec_from_file_location('_groundskeeper_pack_validator', Path(__file__).with_name('validate_pack.py'))
     validator = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(validator)
+    if SKILLS.keys() != validator.PROCEDURES.keys():
+        raise ExportError('exporter and validator canonical skill IDs disagree')
     errors = validator.validate(root)
     if errors:
         raise ExportError('canonical packaging validation failed: ' + '; '.join(errors))
+    return validator.LEGACY_ID
 
 
 def committed_skills(root: Path, revision: str) -> dict[str, bytes]:
@@ -131,7 +138,7 @@ def entry_body(data: bytes, domain: str) -> tuple[str, bytes]:
     return fields['description'], body
 
 
-def validate_output(files: dict[str, bytes]):
+def validate_output(files: dict[str, bytes], legacy_id: re.Pattern):
     aliases = {}
     normalized_files = {unicodedata.normalize('NFC', path).casefold() for path in files}
     inverse = {mapped: source for source, (mapped, _) in SKILLS.items()}
@@ -153,6 +160,8 @@ def validate_output(files: dict[str, bytes]):
             text = data.decode('utf-8')
         except UnicodeError:
             continue  # Supporting binary bytes are opaque and unchanged.
+        if legacy_id.search(text):
+            raise ExportError('stale identity in exported body or supporting text')
         for sibling in SKILLS:
             if sibling != inverse[owner] and re.search(r'(?<![\w-])' + re.escape(sibling) + r'(?![\w-])', text):
                 raise ExportError('unmapped sibling ID in exported body or supporting text')
@@ -177,7 +186,7 @@ def validate_output(files: dict[str, bytes]):
                 raise ExportError('missing exported reference')
 
 
-def output_mapping(source: dict[str, bytes]) -> dict[str, bytes]:
+def output_mapping(source: dict[str, bytes], legacy_id: re.Pattern) -> dict[str, bytes]:
     output = {}
     for domain, (mapped, title) in SKILLS.items():
         prefix = 'skills/' + domain + '/'
@@ -192,7 +201,7 @@ def output_mapping(source: dict[str, bytes]) -> dict[str, bytes]:
                 if destination in output:
                     raise ExportError('supporting file collides with generated skill metadata')
                 output[destination] = data
-    validate_output(output)
+    validate_output(output, legacy_id)
     return dict(sorted(output.items()))
 
 
@@ -219,12 +228,15 @@ def export_muse(source_root: Path, output: Path, revision: str) -> dict:
     created = False
     parent_fd = root_fd = None
     try:
+        if (os.name != 'posix' or not DESCRIPTOR_FUNCTIONS <= os.supports_dir_fd
+                or not all(hasattr(os, flag) for flag in DESCRIPTOR_FLAGS)):
+            raise ExportError('unsupported runtime: POSIX descriptor-relative file operations are required')
         if source_root.is_symlink():
             raise ExportError('source root may not be a symlink')
         source_root = source_root.resolve(strict=True)
         require_clean_revision(source_root, revision)
-        validate_source(source_root)
-        files = output_mapping(committed_skills(source_root, revision))
+        legacy_id = validate_source(source_root)
+        files = output_mapping(committed_skills(source_root, revision), legacy_id)
         if os.path.lexists(output):
             raise ExportError('output already exists; it will not be changed')
         output = output.parent.resolve(strict=True) / output.name

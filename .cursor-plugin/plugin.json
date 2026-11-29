@@ -1,9 +1,9 @@
 {
-  "name": "mini-ops",
-  "description": "On-demand native account, session, connection and host assistance",
-  "version": "0.1.0",
+  "name": "groundskeeper",
+  "description": "Manage agent environments across apps, providers and machines",
+  "version": "0.2.0",
   "author": {
-    "name": "Mini Ops contributors"
+    "name": "Groundskeeper contributors"
   },
   "license": "MIT",
   "keywords": [
@@ -13,6 +13,6 @@
     "connections",
     "host-inspection"
   ],
-  "displayName": "Mini Ops",
+  "displayName": "Groundskeeper",
   "skills": "./skills/"
 }

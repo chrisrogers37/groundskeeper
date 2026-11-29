@@ -1,12 +1,12 @@
 # Upstream scaffold
 
-Mini Ops adapts the native packaging scaffold from
+Groundskeeper adapts the native packaging scaffold from
 [obra/superpowers](https://github.com/obra/superpowers), version **7.0.2**, pinned
 to commit **22f0b463e7a5e579904dd6211a520321035526f7** (tag `v7.0.2`).
 
 The upstream source was read without modification. Its MIT license and
 `Copyright (c) 2025 Jesse Vincent` attribution are retained verbatim in LICENSE.
-Mini Ops contributors maintain this adaptation; upstream publisher contact
+Groundskeeper contributors maintain this adaptation; upstream publisher contact
 details are not represented as this pack's contacts.
 
 Adapted files:
@@ -19,8 +19,8 @@ Adapted files:
 
 Retained unchanged: `LICENSE`.
 
-Names, descriptions, version and maintainer fields identify Mini Ops. The local
-development catalogs are named `mini-ops-dev`. Native Codex catalog resolution
+Names, descriptions, version and maintainer fields identify Groundskeeper. The local
+development catalogs are named `groundskeeper-dev`. Native Codex catalog resolution
 retains the upstream relative URL source and its availability/authentication
 policy; all manifest and catalog plugin versions are synchronized. Codex declares
 `skills: "./skills/"` and an explicit empty hooks object. Cursor declares the same

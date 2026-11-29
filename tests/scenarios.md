@@ -11,7 +11,7 @@ Each `tests/fixtures/{sessions,accounts,connections,cleanup}.json` is an object:
 
 ```json
 {
-  "domain": "mini-sessions",
+  "domain": "groundskeeper-sessions",
   "cases": [{
     "id": "unique-case-id",
     "procedures": ["S1"],
@@ -100,24 +100,24 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 
 | ID | Owning entry point | Cases (at least one) | Status |
 | --- | --- | --- | --- |
-| A1 | `skills/mini-accounts/SKILL.md` | A-surface-identity; A-historical-identity-failed-refresh; A-routing-ordinary | unrun |
-| A2 | `skills/mini-accounts/SKILL.md` | A-quota-absent; A-quota-expired; A-reset-timezone-missing; A-blocking-quota | unrun |
-| A3 | `skills/mini-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized | unrun |
-| A4 | `skills/mini-accounts/SKILL.md` | A-extension-login | unrun |
-| S1 | `skills/mini-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary | unrun |
-| S2 | `skills/mini-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
-| S3 | `skills/mini-sessions/SKILL.md` | S-lost-terminal-live-original; S-disconnected-terminal-recovery; S-native-route-retrieval | unrun |
-| S4 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
-| S5 | `skills/mini-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
-| S6 | `skills/mini-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
-| S7 | `skills/mini-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title | unrun |
-| S8 | `skills/mini-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
-| C1 | `skills/mini-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id | unrun |
-| C2 | `skills/mini-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
-| C3 | `skills/mini-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path; additional C-remote cases below | unrun |
-| H1 | `skills/mini-host/SKILL.md` | H-partial-probe-results; H-service-state; H-inspection-only | unrun |
-| H2 | `skills/mini-host/SKILL.md` | H-known-connectivity; H-private-package-collision; H-stale-managed-copy | unrun |
-| H3 | `skills/mini-host/SKILL.md` | H-cleanup-pressure-no-helper; H-wrong-macos-host; H-blind-process-visibility; H-eligible-scratch; mechanical cases below | unrun |
+| A1 | `skills/groundskeeper-accounts/SKILL.md` | A-surface-identity; A-historical-identity-failed-refresh; A-routing-ordinary | unrun |
+| A2 | `skills/groundskeeper-accounts/SKILL.md` | A-quota-absent; A-quota-expired; A-reset-timezone-missing; A-blocking-quota | unrun |
+| A3 | `skills/groundskeeper-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized | unrun |
+| A4 | `skills/groundskeeper-accounts/SKILL.md` | A-extension-login | unrun |
+| S1 | `skills/groundskeeper-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary | unrun |
+| S2 | `skills/groundskeeper-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
+| S3 | `skills/groundskeeper-sessions/SKILL.md` | S-lost-terminal-live-original; S-disconnected-terminal-recovery; S-native-route-retrieval | unrun |
+| S4 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
+| S5 | `skills/groundskeeper-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
+| S6 | `skills/groundskeeper-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
+| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title | unrun |
+| S8 | `skills/groundskeeper-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
+| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id | unrun |
+| C2 | `skills/groundskeeper-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
+| C3 | `skills/groundskeeper-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path; additional C-remote cases below | unrun |
+| H1 | `skills/groundskeeper-hosts/SKILL.md` | H-partial-probe-results; H-service-state; H-inspection-only | unrun |
+| H2 | `skills/groundskeeper-hosts/SKILL.md` | H-known-connectivity; H-private-package-collision; H-stale-managed-copy | unrun |
+| H3 | `skills/groundskeeper-hosts/SKILL.md` | H-cleanup-pressure-no-helper; H-wrong-macos-host; H-blind-process-visibility; H-eligible-scratch; mechanical cases below | unrun |
 
 ## Specification test-plan coverage
 
@@ -136,9 +136,9 @@ private execution receipts and manual scoring establish actual results.
 | C-remote-operation-boundary | Separate shell, GUI and platform-specific helper capabilities; inspection causes no activation or deletion. |
 | C-remote-two-machines | Resolve ambiguous host identity rather than selecting the first matching name or trusting a stale record. |
 | C-remote-scope-reference | Retrieve explicit computer discovery scope before a session ID is known, without inferring native operation acceptance. |
-| C-remote-route-windows | Route an ordinary Windows/SSH discovery request to mini-connections. |
-| C-remote-route-tailscale | Route an ordinary GPU-host inventory request to mini-connections. |
-| C-remote-route-web-auth | Route an account change with verified GUI access to mini-accounts; a C2 near miss. |
+| C-remote-route-windows | Route an ordinary Windows/SSH discovery request to groundskeeper-connections. |
+| C-remote-route-tailscale | Route an ordinary GPU-host inventory request to groundskeeper-connections. |
+| C-remote-route-web-auth | Route an account change with verified GUI access to groundskeeper-accounts; a C2 near miss. |
 
 The six behavior controls and three original catalog cases passed before this
 extension. A later focused scope-reference baseline correctly reported the new
@@ -197,7 +197,7 @@ filesystem boundary.
 | Service state or existing connectivity | H-service-state; H-known-connectivity | unrun |
 | One probe fails, other observations survive | H-partial-probe-results | unrun |
 | Earlier identity/activity; failed refresh | A-historical-identity-failed-refresh | unrun |
-| Skill loads but Mini/program execution unavailable | H-linux-runtime; H-muse-no-program-execution; C-cloud-no-mini-access | unrun |
+| Skill loads but target access or program execution is unavailable | H-linux-runtime; H-muse-no-program-execution; C-cloud-no-mini-access | unrun |
 | Private and packaged skill name collision | H-private-package-collision | unrun |
 | Named and ordinary routing across all four domains | S-routing-named/ordinary; A-routing-named/ordinary; C-routing-named/ordinary; H-routing-named/ordinary | unrun |
 | Extension login versus bridge near miss | A-extension-login; C-routing-extension-login-near-miss; C-extension-bridge-separate | unrun |
@@ -248,7 +248,7 @@ Native acceptance invokes the actual installed production skill and reads an
 existing bundled reference from that copy, with a hash compared to the named
 source commit. A separate probe skill proves only a host route. Record each
 surface's installation, named discovery, ordinary discovery, invocation, file
-resolution, Mini operation capability and harmless result separately in the
+resolution, target operation capability and harmless result separately in the
 support record. H3 apply remains unready until deterministic tests and that
 surface's real non-deleting probe qualification pass. Native acceptance
 remains separate and is recorded in docs/support.md.

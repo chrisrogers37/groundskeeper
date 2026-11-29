@@ -1,9 +1,9 @@
 ---
-name: mini-connections
+name: groundskeeper-connections
 description: Use when Remote Control disconnects or needs its status checked, an authenticated assistant extension has a disconnected bridge, or a requested remote computer or session needs discovery or access through existing SSH or another authorized connection.
 ---
 
-# Mini Connections
+# Groundskeeper Connections
 
 Resolve the actual host, application surface and native session before changing a connection. A loaded skill establishes no host access.
 
@@ -15,7 +15,7 @@ Resolve the actual host, application surface and native session before changing 
 | C2 | Inspect or reconnect the named extension's bridge through its native connection panel. | Browser/extension control for the selected profile, extension and bridge. | Reconnect only when requested; read bridge state afterward. Authentication remains a separate result. Exact command is unavailable until current help establishes one. |
 | C3 | **Remote-host discovery:** discover a requested remote computer or reach its session through existing authorized access. | Resolve the host and route below; establish capability for the requested operation. Session operations additionally require exact native ID and workspace. | Discovery is read-only. Use the verified route for the requested operation; report unresolved identity or unavailable capability. |
 
-See [surface-specific Remote Control](references/remote-control.md). Resolve ambiguous conversations through `mini-sessions` **Locate** and authorized process recovery through its **Restart/resume** procedure; account or extension login uses `mini-accounts` **Identify account** or **Authenticate extension**.
+See [surface-specific Remote Control](references/remote-control.md). Resolve ambiguous conversations through `groundskeeper-sessions` **Locate** and authorized process recovery through its **Restart/resume** procedure; account or extension login uses `groundskeeper-accounts` **Identify account** or **Authenticate extension**.
 
 ## Connection observations
 
@@ -35,7 +35,7 @@ Identify the controller runtime separately from the target host, user, OS, shell
 | --- | --- |
 | Route | Existing SSH configuration, deployment records or authorized device inventory. Resolve destination and remote user; retain configured jump hosts and host-key checks. Names and online state alone do not identify the target. |
 | Environment | Actual host, user and home; remote OS/shell before choosing commands. A missing PATH entry does not prove an absent app: inspect its declared executable or known installation. |
-| Capability | File reads, shell execution or GUI control; installed native help. Help establishes offered capabilities, not successful operations. Use `mini-host` for resource/version checks and the account/session procedures above for their operations. |
+| Capability | File reads, shell execution or GUI control; installed native help. Help establishes offered capabilities, not successful operations. Use `groundskeeper-hosts` for resource/version checks and the account/session procedures above for their operations. |
 
 Tailscale is optional. Its network access and SSH server are distinct; use current native help or the provider's skill for syntax. Record only task-relevant evidence, time and unknowns; no host registry is needed.
 
