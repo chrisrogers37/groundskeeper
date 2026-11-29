@@ -61,9 +61,10 @@ session.
 A separate SSH-driven native Python run qualified the helper from the same
 artifact source on Linux 6.12.75 aarch64, Python 3.11.2, lsof 4.95.0 and local
 ext4. The private `linux-native-final.json` receipt was recorded at
-2026-11-29 22:58:44.148094 UTC. Remote file hashes matched the staged source
-and fixture files. The run used private user, PID, network and mount namespaces with
-a disposable chroot, without sudo. This was test infrastructure. In the
+2026-11-29 22:58:44.148094 UTC. Remote hash readback matched the source bytes
+for `skills/groundskeeper-hosts/scripts/cleanup.py` and `tests/test_cleanup.py`.
+The run used private user, PID, network and mount namespaces with a disposable
+chroot, without sudo. This was test infrastructure. In the
 ordinary target namespace, lsof emitted Docker mount warnings and the helper
 retained its refusal.
 
@@ -83,10 +84,14 @@ app acceptance remain unverified, as do Windows deletion and export.
 
 ### Managed copy inventory
 
-The bounded read-only inventory in `qualification-context.json` found no
-matching former or current identifiers in the Claude installed-plugin registry,
-Codex plugin configuration or three linked skill roots. Other managers and
-export destinations remain unknown and were preserved. No persistent install,
+The bounded read-only inventory refresh at 2026-11-29 23:10:42.421317 UTC
+checked the former and current bare and catalog-qualified package IDs from the
+[migration mapping](install.md#historical-migration-from-mini-ops) against Claude
+installed-plugin registry keys and Codex plugin configuration keys. It checked
+all eight hyphenated skill names from that mapping against three known linked
+skill roots. No matches were found. The exact identifiers and results are in
+`qualification-context.json` under `inventory_exact_refresh`. Other managers
+and export destinations remain unknown and were preserved. No persistent install,
 replacement, retirement or export delivery was performed. Private project and
 app-state protection migration was unrun because no installed helper was
 replaced.
