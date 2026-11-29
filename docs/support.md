@@ -9,7 +9,7 @@ have separate results.
 
 | Surface/version | Controller/runtime OS | Package revision/source | Installed | Discovered by name | Discovered by ordinary wording | Invoked | Supporting files resolved | Target access | Harmless operation result | Guarded cleanup apply | Observation time | Limitation | Earlier evidence | Evidence receipt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `57686c00d697f4894585276f9b3dba42b6490153` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in the ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-29 22:59:24 UTC | No MCP or hook events observed. Other ordinary-wording routes unverified. | Historical CLI row below. | Private receipt `native-readback-verification.json` |
+| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `9e78204136084bb9cc317a00c46b142fb3a3ca5b` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in the ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-29 23:23:29 UTC | No MCP or hook events observed. Other ordinary-wording routes unverified. | Historical CLI row below. | Private receipt `native-readback-final-fix-verification.json` |
 | Historical Claude Code CLI 2.1.332 | macOS | Historical source 73df424b8d1e663d2fb887f8e59f60abb0b1095d, local implementation worktree via plugin-dir (Mini Ops 0.1.0) | Temporary process load only | All four names observed | unverified | Four native Skill calls succeeded | Full cleanup reference readback matches that commit | Read capability only; execution/app control untested | Designated fixture marker read | unavailable: runtime probes unqualified | 2026-11-25 23:24 UTC | Existing clauDNA hooks executed despite optional disable settings; ordinary test held. Later source edits require requalification. | Upstream installation is separate. | Private build receipt native-claude-named-b736a744.json and native-claude-readback-verification.json |
 | Claude Desktop Code 7.37095.0 | macOS (earlier observations) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Qualify the selected Desktop Code session independently. | Earlier session/account and Remote Control UI observations; no package invocation. | unverified |
 | Codex CLI 0.171.0-alpha.13 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | CLI and app each need their own evidence; neither is qualified. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
@@ -39,14 +39,15 @@ disposable marker and the complete bundled cleanup reference. The reference
 SHA-256 in both sessions was
 `5bae373c5ad5350db5f6f2405a5bc535ba346199922d9729e2fa48b661702442`,
 matching the exact source commit. The receipt recorded the named and ordinary
-observations at 2026-11-29 22:59:24.198909 UTC and 22:59:24.200725 UTC,
+observations at 2026-11-29 23:23:29.259479 UTC and 23:23:29.271645 UTC,
 respectively.
 
 The qualified artifact source is
+`9e78204136084bb9cc317a00c46b142fb3a3ca5b`. The earlier
+`native-readback-verification.json` receipt covered
 `57686c00d697f4894585276f9b3dba42b6490153`. The native package payload at
 `2005c1005c58e4f361dec25fe3a3cc76f5cbf358` was verified byte-identical.
-That revision changes the validator and its packaging tests. This subsequent
-documentation update records those receipts.
+That revision changed the validator and its packaging tests.
 
 ### Read-only remote host inspection and cleanup QA
 
@@ -60,15 +61,18 @@ session.
 
 A separate SSH-driven native Python run qualified the helper from the same
 artifact source on Linux 6.12.75 aarch64, Python 3.11.2, lsof 4.95.0 and local
-ext4. The private `linux-native-final.json` receipt was recorded at
-2026-11-29 22:58:44.148094 UTC. Remote hash readback matched the source bytes
+ext4. The private `linux-native-final-fix.json` receipt was recorded at
+2026-11-29 23:23:30.448176 UTC. Remote hash readback matched the source bytes
 for `skills/groundskeeper-hosts/scripts/cleanup.py` and `tests/test_cleanup.py`.
 The run used private user, PID, network and mount namespaces with a disposable
 chroot, without sudo. This was test infrastructure. In the
 ordinary target namespace, lsof emitted Docker mount warnings and the helper
 retained its refusal.
 
-The native Linux cleanup suite passed 59 of 59 tests. In the disposable apply
+The native Linux cleanup suite passed 60 of 60 tests. The foreign-owned sticky
+directory regression used injected ownership for the selected parent and a
+nested directory. The earlier `linux-native-final.json` receipt recorded 59 of
+59 passing on source `57686c00d697f4894585276f9b3dba42b6490153`. In the disposable apply
 case, real lsof and ps probes observed an independent same-user control before
 apply. Apply deleted the stale fixture and preserved the entry with a held
 file and cwd, the recent entry and both same-device file and directory mount
