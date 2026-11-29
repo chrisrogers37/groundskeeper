@@ -159,6 +159,35 @@ class PackagingTests(unittest.TestCase):
         write(entry, entry.read_text() + "See `mini-sessions` for a checkpoint.\n")
         self.rejected("stale identity")
 
+    def test_legacy_identity_is_rejected_in_descriptive_metadata(self):
+        for path in (*MANIFESTS, *CATALOGS):
+            with self.subTest(path=path):
+                original = (self.root / path).read_text()
+                self.change_json(path, lambda m: m.update(description="Load mini-ops@mini-ops-dev."))
+                self.rejected(f"stale identity mini-ops: {path}")
+                write(self.root / path, original)
+
+        self.change_json(MANIFESTS[1], lambda m: m.update(
+            interface={"shortDescription": "Custom skill\nmini_host"}))
+        self.rejected(f"stale identity mini_host: {MANIFESTS[1]}")
+
+    def test_legacy_identity_is_rejected_after_historical_sections(self):
+        sections = {
+            "docs/install.md": "Historical migration from Mini Ops",
+            "docs/support.md": "Historical operations",
+        }
+        for relative, heading in sections.items():
+            with self.subTest(path=relative):
+                path = self.root / relative
+                original = path.read_text()
+                history = original + f"\n## {heading}\n\n### Former package\n\nUse `mini-ops@mini-ops-dev`.\n"
+                write(path, history)
+                result = self.validate()
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                write(path, history + "\n## Current package\n\nUse `mini-ops@mini-ops-dev`.\n")
+                self.rejected(f"stale identity mini-ops: {relative}")
+                write(path, original)
+
     def test_missing_skill_is_incomplete(self):
         (self.root / "skills/groundskeeper-hosts/SKILL.md").unlink()
         self.rejected("SKILL.md")

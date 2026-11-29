@@ -77,6 +77,7 @@ def validate(root):
             value = json.loads(read(relative))
             if not isinstance(value, dict):
                 raise ValueError("expected an object")
+            check_legacy_identity("\n".join(json_strings(value)), relative, errors)
             return value
         except (ValueError, TypeError) as exc:
             errors.append(f"JSON {relative}: {exc}")
@@ -250,15 +251,33 @@ def validate(root):
         check_links(root / relative, text, root, errors)
         if relative == "docs/support.md":
             check_support(text, errors)
-            active_text = text.split("## Historical operations", 1)[0]
+            active_text = without_historical_section(text, "Historical operations")
             active_text = "\n".join(line for line in active_text.splitlines()
                                     if not line.startswith("| Historical Claude Code CLI "))
         elif relative == "docs/install.md":
-            active_text = text.split("## Historical migration from Mini Ops", 1)[0]
+            active_text = without_historical_section(text, "Historical migration from Mini Ops")
         else:
             active_text = text
         check_legacy_identity(active_text, relative, errors)
     return errors
+
+
+def json_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield key
+            yield from json_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from json_strings(item)
+
+
+def without_historical_section(text, heading):
+    # The named H2 owns nested subsections, up to the next H2 or H1.
+    section = rf"^## {re.escape(heading)}[ \t]*\n.*?(?=^#{{1,2}}[ \t]+|\Z)"
+    return re.sub(section, "", text, count=1, flags=re.MULTILINE | re.DOTALL)
 
 
 def check_legacy_identity(text, relative, errors):
