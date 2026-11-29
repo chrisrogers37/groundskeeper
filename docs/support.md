@@ -18,6 +18,25 @@ surface was tested and must not transfer acceptance between them.
 | Muse personal app 13.1 (com.meta.endo) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Delivery and production pack untested; observed native Mac connection has no program runner. | One synthetic probe discovered by name, read its reference and one exact Mac file. Probe evidence only. | unverified |
 | Muse Code (candidate; version unknown) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Not a v1 target; no Muse Code manifest. Separate from personal Muse. | Primary docs and upstream manifest inspected; no Muse CLI found on the observed Mac PATH. | unverified |
 
+## Remote host reference extension, November 28, 2026
+
+C3 now includes computer discovery through existing authorized access, with
+Tailscale optional and capabilities checked for the requested operation. A focused
+scope-reference baseline found this explicit entry absent; the updated reference
+passed. Sixteen guided tabletop samples (seven discovery/reference, three routing,
+six connection regressions) passed manual scoring with no exposed tools, MCP
+servers, loaded skills or hook events. These are synthetic reference/routing
+results, not installation or native remote-host qualification. See the
+[design and validation record](designs/2026-11-28-remote-host-discovery.md).
+
+The packaging validator passed. The 102-test suite had one failure in the existing
+native cleanup positive-control test; an isolated retry reproduced it. A macOS
+process with UID `-2` fails the unchanged process parser's unsigned-field check,
+so it conservatively returns `unrecognized process output`. Cleanup source and
+tests were unchanged from the pre-extension commit. The suite is not fully green,
+and no cleanup acceptance follows from this extension. Installed copies and
+exports have not been refreshed.
+
 ## Operator dogfood, November 26-27, 2026
 
 An operator loaded the skill files directly from source

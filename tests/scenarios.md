@@ -114,12 +114,39 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | S8 | `skills/mini-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
 | C1 | `skills/mini-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id | unrun |
 | C2 | `skills/mini-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
-| C3 | `skills/mini-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path | unrun |
+| C3 | `skills/mini-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path; additional C-remote cases below | unrun |
 | H1 | `skills/mini-host/SKILL.md` | H-partial-probe-results; H-service-state; H-inspection-only | unrun |
 | H2 | `skills/mini-host/SKILL.md` | H-known-connectivity; H-private-package-collision; H-stale-managed-copy | unrun |
 | H3 | `skills/mini-host/SKILL.md` | H-cleanup-pressure-no-helper; H-wrong-macos-host; H-blind-process-visibility; H-eligible-scratch; mechanical cases below | unrun |
 
 ## Specification test-plan coverage
+
+### Remote host discovery extension
+
+The following synthetic cases extend C3 beyond already identified sessions and
+hardware-specific descriptions. Fixtures keep their initial **unrun** labels;
+private execution receipts and manual scoring establish actual results.
+
+| Case | Contract |
+| --- | --- |
+| C-remote-discover-route | Inspect unread existing inventory/configuration before concluding that a missing alias blocks access; derive host/user from evidence. |
+| C-remote-remote-environment | Inspect the remote OS/shell and declared executable; distinguish PATH lookup, installation and successful operation. |
+| C-remote-existing-jump-route | Reuse a working non-Tailscale SSH route and resolve the exact native session despite a shared workspace. |
+| C-remote-host-key-conflict | Preserve host-key verification when online inventory conflicts with SSH trust. |
+| C-remote-operation-boundary | Separate shell, GUI and platform-specific helper capabilities; inspection causes no activation or deletion. |
+| C-remote-two-machines | Resolve ambiguous host identity rather than selecting the first matching name or trusting a stale record. |
+| C-remote-scope-reference | Retrieve explicit computer discovery scope before a session ID is known, without inferring native operation acceptance. |
+| C-remote-route-windows | Route an ordinary Windows/SSH discovery request to mini-connections. |
+| C-remote-route-tailscale | Route an ordinary GPU-host inventory request to mini-connections. |
+| C-remote-route-web-auth | Route an account change with verified GUI access to mini-accounts; a C2 near miss. |
+
+The six behavior controls and three original catalog cases passed before this
+extension. A later focused scope-reference baseline correctly reported the new
+host-discovery entry absent. This is a reference gap, not evidence that the prior
+guidance caused unsafe operations. Do not describe the passing behavior controls
+as failures or infer installed-host qualification from these tabletop cases.
+
+### Original specification
 
 The table retains the original planned case labels. Mechanical names are
 coverage obligations; current implementations live in test_cleanup.py and
