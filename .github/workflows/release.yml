@@ -115,18 +115,36 @@ jobs:
           printf 'Created draft: %s\n' "$draft_url"
 
           draft_state() {
-            gh api --paginate --slurp "$api/releases?per_page=100" |
-              jq -ceS --arg tag "$RELEASE_TAG" --arg rev "$REVISION" --arg url "$draft_url" \
+            gh api --paginate --slurp -H 'Cache-Control: no-cache' "$api/releases?per_page=100" |
+              jq -cS --arg tag "$RELEASE_TAG" --arg rev "$REVISION" --arg url "$draft_url" \
                 --argjson prerelease "$prerelease" '
-                [.[][] | select(.tag_name == $tag)] | select(length == 1) | .[0] |
-                select(.html_url == $url and .draft == true and .prerelease == $prerelease
-                       and .target_commitish == $rev and (.id | type == "number")) |
-                {id, assets: (.assets | map({id, name, state, size, digest}) | sort_by(.id))}
+                [.[][] | select(.tag_name == $tag)] |
+                if length == 0 then null
+                elif length != 1 then error("Multiple releases match the exact tag.")
+                else .[0] |
+                  if .html_url == $url and .draft == true and .prerelease == $prerelease
+                     and .target_commitish == $rev and (.id | type == "number") then
+                    {id, assets: (.assets | map({id, name, state, size, digest}) | sort_by(.id))}
+                  else error("Release identity or state disagrees with the new draft.")
+                  end
+                end
               '
           }
 
-          draft=$(draft_state) ||
-            { echo 'Expected one draft with the new release URL and intended state.' >&2; exit 1; }
+          # GitHub can return a successful draft creation before it appears in the release listing.
+          for delay in 0 1 2 4 8 16; do
+            if (( delay > 0 )); then
+              sleep "$delay"
+            fi
+            draft=$(draft_state) || exit 1
+            if [[ "$draft" != null ]]; then
+              break
+            fi
+          done
+          if [[ "$draft" == null ]]; then
+            echo 'New draft did not become visible in the release listing. Inspect the created draft before retrying.' >&2
+            exit 1
+          fi
           readback="$RUNNER_TEMP/release-readback"
           mkdir "$readback"
           jq -e '.assets | length == 5' <<< "$draft" >/dev/null
