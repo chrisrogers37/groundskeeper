@@ -38,6 +38,10 @@ A push to `main` retains the verified package files as a CI artifact for 30
 days. Select a full commit SHA reachable from `main` and wait for its
 **Groundskeeper CI** push run to pass. Run **Groundskeeper draft release**
 from `main` with that SHA and a new tag matching the package version.
+The repository's Actions allowlist must permit the pinned upload/download
+actions. When updating those pins, review the corresponding allowlist entries
+without broadly enabling other actions. A rejected workflow startup requires
+a new event after the allowlist is corrected; GitHub cannot rerun that failure.
 
 ```sh
 gh workflow run release.yml --ref main -f revision="$revision" -f tag=v0.2.0-rc.2
