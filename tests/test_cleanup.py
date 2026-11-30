@@ -975,16 +975,24 @@ class ProbeTests(unittest.TestCase):
 
     def test_self_ancestor_and_descendant_controls_cannot_prove_visibility(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'control'
+            path = Path(tmp).resolve() / 'control'
             path.write_text('control')
-            current = os.getpid()
-            for pid, ppid, uid in [(current, os.getppid(), os.getuid()), (os.getppid(), 1, os.getuid()), (current + 1000000, current, os.getuid()), (current + 1000000, 1, os.getuid() + 1), (current + 1000000, 1, -2)]:
-                rows = {current: cleanup.Process(current, os.getppid(), os.getuid(), 'start', 'helper'), os.getppid(): cleanup.Process(os.getppid(), 1, os.getuid(), 'start', 'parent'), 1: cleanup.Process(1, 0, 0, 'start', 'launchd'), pid: cleanup.Process(pid, ppid, uid, 'start', 'control')}
-                probes = cleanup.OSProbes(pid, path)
-                with mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [(pid, '3', str(path))])):
-                    result = probes.visibility()
-                    self.assertFalse(result.value)
-                    self.assertIn('ownership' if uid != os.getuid() else 'invocation ancestry', result.reason)
+            for current, parent, inspector_uid in [(302, 301, 1000), (2, 1, 0)]:
+                other = current + 1
+                cases = [(current, parent, inspector_uid), (parent, 0 if parent == 1 else 1, inspector_uid), (other, current, inspector_uid), (other, 1, inspector_uid + 1), (other, 1, -2)]
+                for pid, ppid, uid in cases:
+                    rows = {1: cleanup.Process(1, 0, 0, 'start', 'init'), current: cleanup.Process(current, parent, inspector_uid, 'start', 'helper')}
+                    if parent != 1:
+                        rows[parent] = cleanup.Process(parent, 1, inspector_uid, 'start', 'parent')
+                    # Self/ancestor controls keep their existing process row.
+                    # Replacing init with ppid=1 would manufacture a cycle.
+                    if pid not in rows:
+                        rows[pid] = cleanup.Process(pid, ppid, uid, 'start', 'control')
+                    probes = cleanup.OSProbes(pid, path)
+                    with self.subTest(current=current, parent=parent, uid=inspector_uid, control=pid, control_uid=uid), mock.patch.object(cleanup.os, 'getpid', return_value=current), mock.patch.object(cleanup.os, 'getuid', return_value=inspector_uid), mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [(pid, '3', str(path))])):
+                        result = probes.visibility()
+                        self.assertFalse(result.value)
+                        self.assertIn('ownership' if uid != inspector_uid else 'invocation ancestry', result.reason)
 
     def test_control_canonicalizes_parent_alias_and_reports_path_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
