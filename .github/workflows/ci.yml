@@ -90,7 +90,7 @@ jobs:
           tar -xzf "$archive" -C "$scanner" gitleaks
           printf '[extend]\nuseDefault = true\n' > "$scanner/rules.toml"
           "$scanner/gitleaks" git --config "$scanner/rules.toml" --gitleaks-ignore-path /dev/null \
-            --ignore-gitleaks-allow --log-opts='--all --full-history -m' \
+            --ignore-gitleaks-allow --log-opts='--all --full-history -m --text' \
             --redact=100 --no-banner --no-color --verbose --timeout 120 .
 
   required:
