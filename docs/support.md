@@ -2,8 +2,9 @@
 
 Earlier Claude Code and Codex CLI manager tests cover install, update and
 removal. Current Groundskeeper 0.2.0 observations include source-backed
-Claude Desktop Code invocation and read-based loading in fresh Codex CLI and
-app tasks. The rows identify the source revision and scope of each observation.
+Claude Desktop Code invocation, read-based loading in Codex CLI and app tasks,
+personal Muse ZIP installation, and Grok Bot ZIP delivery and Hosts adapter use.
+The rows identify the source revision and scope of each observation.
 
 | Surface/version | Controller/runtime OS | Package revision/source | Installed | Discovered by name | Discovered by ordinary wording | Invoked | Supporting files resolved | Target access | Harmless operation result | Guarded cleanup apply | Observation time | Limitation | Earlier evidence | Evidence receipt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -12,8 +13,8 @@ app tasks. The rows identify the source revision and scope of each observation.
 | Codex CLI 0.171.0-alpha.13.2 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through a local Git checkout | Installed and removed through the user manager | All four installed skill bodies read in a fresh named turn | Installed Hosts skill read in a fresh ordinary-wording turn | Native skill loading through file reads in both turns | Complete installed cleanup reference read matched source bytes in both turns | Local command reads in a read-only sandbox | Disposable marker read in both turns | unverified | 2026-11-30 02:32 UTC | Local probes only. | Install, update and removal lifecycle at source `f26ba9632131e4dd811436ba483d4ee3aa0c5043`. | Private receipt `reports/codex-cli.md` |
 | Codex app 26.1120.50957 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through the shared Codex user-manager registration | Consumed the CLI-managed installation | All four installed skill bodies read in a fresh named task | Installed Hosts skill read in a fresh ordinary-wording task | Native skill loading through file reads in both tasks | Complete installed cleanup reference read matched source bytes in both tasks | Projectless local tasks with command reads | Disposable marker hash matched in both tasks | unverified | 2026-11-30 02:35 UTC | App-managed lifecycle and cloud or remote access unverified. | Earlier app manifest and capability inspection. | Private receipt `reports/codex-app.md` |
 | Cursor 3.32.10 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through the local plugin folder | All 13 local files matched the pin. Test copy retired. | All four skills listed in the picker. Hosts selected for the named test. | The corrected fresh task found Hosts through a bounded search and read its installed skill body. | Native loading through file reads in the named and corrected ordinary tasks | Native records show the expected reference path and full line count. Raw returned bytes unavailable. | Native local file reads | Exact disposable marker returned in all three tasks | unverified | 2026-11-30 03:03–03:19 UTC | Grok 4.7 selected after the Sonnet and Sol usage refusals. Existing hooks stayed in place. | Import settings and Claude transcript importer inspected on 3.31.15. | Private receipts `reports/cursor-native.md` and `cursor-native/ordinary-corrected-readback.json` |
-| Grok Bot 1.3.0 | macOS controller, personal account | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | 2026-11-30 UTC | Inspected personal views exposed no full-pack upload or established team destination. | Existing Superpowers listing and installed parser inspected. | Private receipt `reports/grok-native.md` |
-| Muse personal app 14.1 (com.meta.endo) | macOS controller. Linux VM operation unverified. | Local 14-file export from `8c2b9815aa184f86af90ef70206bb5a0c155b083` | unverified | unverified | unverified | unverified | unverified | unverified | Attachment picker opened and was canceled | unverified | 2026-11-30 UTC | Read-only VM preflight yielded no inspectable tool result. ZIP delivery unverified. | A 13.1 synthetic probe resolved by name and read its reference and one exact Mac file. | Private receipt `reports/muse-native.md` |
+| Grok Bot 1.3.0 | macOS controller, personal Bot cloud VM | Full 17-file Grok ZIP from `289ddbff53fe6f611353bf2a749e9598700bf68e` | Native full-package installer unavailable. Bot reported registering one bot-scoped Hosts adapter. | Bot reported resolving the adapter by name | unverified | Bot reported that the native skill tool loaded the adapter in a later turn | Bot reported reading the linked cleanup reference. Downloaded stage matched all 17 release files. | Native chat attachment and VM staging | Bot returned the expected preservation guidance | unverified | 2026-11-30 04:35–04:39 UTC | One Bot and one skill. Cross-Bot discovery, startup, VM replacement, update and removal unqualified. | Existing Superpowers listing and installed parser inspected. | Private receipts `native-zip-receipt.json`, `grok-readback-comparison.json` |
+| Muse personal app 14.1 (com.meta.endo) | macOS controller, personal Linux VM | Full 14-file Muse ZIP from `289ddbff53fe6f611353bf2a749e9598700bf68e` | Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. Test copy retained. | All four found in the named chat response | Hosts selected from ordinary wording | App responses reported loading Hosts in both fresh chats | Installed cleanup reference matched pinned bytes. Both app responses reported reading it. | Native attachment and VM file readback | Complete installed member set and hashes matched | unverified | 2026-11-30 04:27–04:32 UTC | Loader stdout and model identity unavailable in the UI. Update and removal unqualified. | A 13.1 synthetic probe and earlier 14.1 read-only preflight. | Private receipts `native-zip-receipt.json`, `muse-readback-comparison.json` |
 | Muse Code (candidate; version unknown) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Not a v1 target; no Muse Code manifest. Separate from personal Muse. | Primary docs and upstream manifest inspected; no Muse CLI found on the observed Mac PATH. | unverified |
 
 Target access records file or environment reads, program execution and app or
@@ -96,6 +97,53 @@ counts. An independent on-disk check matched all 13 files to the pinned commit.
 The same verified copy was restored for the corrected task and retired again
 afterward. After each retirement, a fresh picker showed no installed
 Groundskeeper options. The owned test chats were archived.
+
+### Current personal Muse ZIP use
+
+Muse 14.1 received the release ZIP through the native attachment picker.
+The app reported installing all four directories after checking for
+collisions. An independent comparison of the downloaded installed snapshot
+matched all 14 member paths, byte lengths and SHA-256 hashes, including the
+cleanup reference and Python helper. The fresh named response reported
+finding all four skills and loading Hosts. A separate ordinary-wording
+response selected Hosts, identified the bundled cleanup reference and
+accurately quoted its instruction to preserve entries when process visibility
+is incomplete. These loader observations come from app responses.
+
+A combined request returned the verification ZIP and a generic refusal before
+full helper readback in the chat. The separate guidance-only named and ordinary
+probes succeeded. The downloaded snapshot included the helper. It was never
+executed, and cleanup apply remains unqualified in this runtime. The test
+installation was left in the personal VM.
+
+### Current Grok Bot ZIP and Hosts adapter use
+
+Grok Bot 1.3.0 received the full ZIP in a personal Bot chat. The response
+reported 149,556 bytes and all 17 members. The expected digest was included
+in the prompt. A separately downloaded snapshot of the VM stage matched all
+17 exact member paths, byte lengths and SHA-256 hashes in the release.
+
+The selected personal Manage plugins and skills screen lacked the gated ZIP
+Add plugin control. Grok Bot described the native skill loader as using a
+service catalog and its skill editor as accepting a name, description and
+Markdown body. It reported that packaged plugin installation requires a
+marketplace listing ID. Copying the original files into a workspace leaves
+native registration to a separate supported tool.
+
+The Bot reported that the initial native lookup found no Hosts probe. It
+registered one bot-scoped adapter and reported loading it by name in a later
+turn. The response cited the staged Hosts instructions and cleanup reference
+and returned the expected guidance to preserve candidates when visibility is
+incomplete. In a reversible missing-source check, the Bot reported renaming
+the staged directory, loading the adapter and receiving a file-not-found
+error when it tried to read the original instructions. It reported the skill
+unavailable and restored the staged directory.
+
+The independent downloaded comparison covers the staged file contents.
+Tool use and restoration were reported by the Bot. One adapter and the
+staged pack remain in the test context. Ordinary-wording discovery, the
+other three skill registrations and persistence across a new VM remain
+unqualified. The helper was never executed.
 
 ### Hosted checks
 

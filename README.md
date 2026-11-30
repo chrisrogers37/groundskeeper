@@ -10,9 +10,12 @@ The 0.2.0 release candidate contains four canonical skills covering 18
 procedures, a guarded cleanup helper and a deterministic personal-Muse exporter.
 The [support record](docs/support.md) documents the Claude Code and Codex CLI
 manager lifecycles, native Claude CLI and Desktop Code invocation, and
-read-based skill loading in Codex CLI, Codex app and Cursor. App probes cover
-skill use and file reads. Live host operations and experimental surfaces are
-recorded separately by runtime.
+read-based skill loading in Codex CLI, Codex app and Cursor. Personal Muse
+reported installing the full ZIP in its Linux VM. The downloaded snapshot
+matched all 14 release files byte for byte. Grok Bot received the full ZIP
+and reported using one bot-scoped Hosts adapter with the original files. Its
+native full-package installer was unavailable in the tested session. The
+support record tracks live host operations separately.
 
 | Entry point | Scope |
 | --- | --- |
