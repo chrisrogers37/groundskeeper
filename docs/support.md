@@ -1,16 +1,16 @@
 # Native acceptance
 
-Groundskeeper 0.2.0 has a verified temporary Claude CLI load and separate
-cleanup test evidence from November 29, 2026 Eastern Time. Receipts below use
-UTC on November 30. Loading, discovery, file resolution and operation results
-remain separate; no persistent installation or export delivery was performed.
+Groundskeeper 0.2.0 has a verified temporary Claude CLI load, Claude Code and
+Codex CLI manager lifecycles, and separate cleanup test evidence. Each receipt
+names its tested source revision and scope. The test installations were removed.
+Export delivery remains unverified.
 
 | Surface/version | Controller/runtime OS | Package revision/source | Installed | Discovered by name | Discovered by ordinary wording | Invoked | Supporting files resolved | Target access | Harmless operation result | Guarded cleanup apply | Observation time | Limitation | Earlier evidence | Evidence receipt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `5ad97b0700a7eea3329c585ae229054f1e0307a3` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in a separate ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-30 01:22:36 UTC | No hook events observed. Other ordinary-wording routes and persistent installation unverified. | Earlier source receipts summarized below. | Private receipt `native-readback-final-verification.json` |
+| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `f26ba9632131e4dd811436ba483d4ee3aa0c5043`, isolated manager and temporary `--plugin-dir` | Installed, updated and removed in isolated user scope | All four skills in native manager and temporary load | Hosts skill in temporary load | Four named calls and separate ordinary-wording hosts call in temporary load | Installed cache matched source. Complete native Read matched source in both temporary runs. | Read and Skill in temporary load | Disposable marker read in both temporary runs | unverified | 2026-11-30 02:05 UTC | Isolated manager auth unavailable. Model invocation used the temporary load. | Prior temporary readback below. | Private receipts `reports/lifecycle.md`, `claude-temporary-current/verification.json` |
 | Claude Desktop Code 7.37095.0 | macOS (earlier observations) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Qualify the selected Desktop Code session independently. | Earlier session/account and Remote Control UI observations; no package invocation. | unverified |
-| Codex CLI 0.171.0-alpha.13 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | CLI and app each need their own evidence; neither is qualified. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
-| Codex app 26.1117.41037 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | CLI and app each need their own evidence; neither is qualified. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
+| Codex CLI 0.171.0-alpha.13.2 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `f26ba9632131e4dd811436ba483d4ee3aa0c5043` through a local Git checkout | Installed, updated and removed in the user manager | Four plugin-qualified names in model-free prompt input | unverified | No model call | Installed cache cleanup reference matched source bytes | unverified | unverified | unverified | 2026-11-30 02:00 UTC | Exact plugin and catalog removed. User configuration returned to its original bytes. | Upstream manifest and local capabilities only. | Private receipt `reports/lifecycle.md` |
+| Codex app 26.1117.41037 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Requires separate Codex app acceptance. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
 | Cursor 3.31.15 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Hookless acceptance, helper access and duplicate-source precedence untested. | Native import settings and Claude transcript importer inspected. Historical context only. | unverified |
 | Grok Bot 1.3.0 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | No upload authorized or performed; upload publishes to a team service. | Upstream Superpowers Connected with 14 skills; package parser inspected. | unverified |
 | Muse personal app 13.1 (com.meta.endo) | Linux runtime (synthetic probe) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Delivery and production pack untested; observed native Mac connection has no program runner. | One synthetic probe discovered by name, read its reference and one exact Mac file. Probe evidence only. | unverified |
@@ -24,7 +24,41 @@ Cleanup apply requires separate non-deleting probe qualification through the
 actual runtime. Verify bundled file resolution by comparing the complete bytes
 or hash of a read from the installed copy with the exact source commit.
 
-## Current verification, November 29, 2026 ET
+## Release candidate evidence
+
+The native CLI manager receipts pin the 0.2.0 payload to
+`f26ba9632131e4dd811436ba483d4ee3aa0c5043`. Subsequent documentation and CI
+changes retain that skill and helper payload. Both managers moved from a
+synthetic 0.1.9 fixture to the pinned 0.2.0 candidate, with one enabled record
+after repeating the initial install. The 0.2.0 installed cleanup reference in
+each cache matched SHA-256
+`0d71a089d60f6e40ff18b3107c21933550143968153dc15dfc01a1b94202bf71`.
+
+Claude used a fresh isolated configuration, a local archive and targeted native
+marketplace and plugin update commands. The Codex local catalog resolved its
+plugin source as Git. Installation succeeded from a Git checkout after the
+archive-only attempt refused. Repeating add after moving the local source path
+to the pinned candidate advanced the enabled version and reference bytes. Native
+removal cleared the test records in each manager. Codex also removed the plugin
+cache and restored the exact user config bytes. The receipt records the remaining
+empty Codex catalog directory and inactive Claude fixture caches.
+
+Two fresh restricted Claude Code processes loaded that same payload temporarily
+with `--plugin-dir` using `claude-sonnet-5-5`. The named run invoked all four
+skills. The ordinary disk and service wording invoked the hosts skill. Both
+read the complete bundled cleanup reference and disposable marker with exact
+byte parity. Only Read and Skill were available, with zero MCP servers and
+zero hook events. This observation covers the temporary load. Model invocation
+from the isolated installation remains unverified.
+
+Hosted CI on that commit passed all 11 jobs. With Python 3.15.2, the macOS 15.8.2
+arm64 suite recorded 161 passes and one Linux-only skip. The Ubuntu 24.04.5 x64
+suite recorded 156 passes and six platform or filesystem skips. The separate
+required native jobs passed seven macOS checks and two Linux checks, with zero
+skips. Those observations apply to the hosted runners. The ordinary Linux host
+refusal below still applies to its recorded runtime. [Hosted CI run](https://github.com/chrisrogers37/groundskeeper/actions/runs/46338129332)
+
+## Earlier verification, November 29, 2026 ET
 
 ### Temporary Claude CLI load and reference readback
 
@@ -37,8 +71,8 @@ both native readbacks matched. The private
 `native-readback-final-verification.json` receipt records the observations at
 2026-11-30 01:22:36.778023 and 01:22:36.778343 UTC, with no hook events.
 
-This source pins the qualified skill/helper payload. Later documentation-only
-receipt updates do not change it; any payload change requires fresh qualification.
+This source pins the earlier skill and helper payload for those receipts. A
+changed payload requires fresh qualification.
 A version label alone establishes no parity. This temporary load proves no cleanup
 execution, Desktop/Codex/Cursor/Grok/Muse acceptance or persistent install.
 
