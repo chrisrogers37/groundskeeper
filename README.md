@@ -9,9 +9,10 @@ selected app, target OS and available capabilities.
 The 0.2.0 release candidate contains four canonical skills covering 18
 procedures, a guarded cleanup helper and a deterministic personal-Muse exporter.
 The [support record](docs/support.md) documents the Claude Code and Codex CLI
-manager lifecycles, temporary Claude Code skill invocation, and the separate
-cleanup evidence for each tested runtime. Other app surfaces remain experimental
-until their native acceptance is recorded.
+manager lifecycles, native Claude CLI and Desktop Code invocation, and
+read-based skill loading in Codex CLI, Codex app and Cursor. App probes cover
+skill use and file reads. Live host operations and experimental surfaces are
+recorded separately by runtime.
 
 | Entry point | Scope |
 | --- | --- |

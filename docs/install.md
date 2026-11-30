@@ -13,12 +13,13 @@ to make discovery pass.
 
 | Surface | Scope | Install | Update | Verify revision | Native removal |
 | --- | --- | --- | --- | --- | --- |
-| Claude Code CLI | Session-local with `claude --plugin-dir /absolute/source-checkout`; persistent native scopes are user, project or local. | Current help supports `claude plugin install groundskeeper --marketplace /absolute/source-checkout --scope user`. This changes user settings; choose the intended scope explicitly. Install acceptance is separate from help. | `claude plugin update groundskeeper@groundskeeper-dev --scope user`; help says restart is required. Local-catalog refresh semantics remain unverified. | Record exact loaded source commit and installed bundled-reference hash. | `claude plugin uninstall groundskeeper@groundskeeper-dev --scope user`; match the actual install scope. Session-local loading ends with its process. |
-| Claude Desktop Code | Selected Desktop Code session; sharing with CLI plugin scope is unverified. | Use its native plugin controls if exposed; this pack's route unknown. | Native update route unknown. | Inspect that session's actual source/revision and read the reference there. | Native removal route unknown. |
-| Codex CLI / Codex app | Native manager supports plugin sources; exact user/project scope for each selected surface is unverified. | Current help supports `codex plugin marketplace add /absolute/source-checkout --json`, then `codex plugin add groundskeeper@groundskeeper-dev --json`. Persistent installation remains unqualified. | Use native manager update when established; local-source refresh semantics unknown. | Qualify CLI and app separately using exact source commit and installed file hash. | `codex plugin remove groundskeeper@groundskeeper-dev --json` is documented by current help; actual install scope remains to be checked. |
-| Cursor | Native plugin installation; user/project scope for this pack unknown. | Use `.cursor-plugin/plugin.json` through the native plugin route; hookless acceptance unverified. | Native update route and duplicate-source precedence unknown. | Compare loaded source/revision and installed reference hash. | Current native removal route unknown. |
-| Grok Bot | Inspected upload publishes to a team service; team/install/bot scope and visibility must be explicitly authorized. | Cursor-format ZIP route described below; no upload or installation performed. | Native package replacement/update behavior unknown. | Record release commit, archive hash, selected bot installation and readback hash. | Native team package and bot removal behavior unknown. |
-| Muse personal app | Custom skills inside Muse's own runtime, not the Mac; personal/project scope beyond that observed root is unknown. | Derived export followed by separately verified byte-preserving native delivery; route unverified. | Prior-receipt collision rules below; native update transport unknown. | Delivery receipt plus complete output hashes; tested metadata has no version field. | Native removal route unknown; existing probe retirement is separately authorized. |
+| Claude Code CLI | Session-local with `claude --plugin-dir /absolute/source-checkout`. The manager lifecycle was verified in isolated user scope. | `claude plugin install groundskeeper --marketplace /absolute/source-checkout --scope user`. Choose the intended scope explicitly. The isolated manager and temporary invocation were tested separately. | `claude plugin update groundskeeper@groundskeeper-dev --scope user`. The tested lifecycle updated the local marketplace and plugin. Current help indicates a restart is required. | Record the exact loaded source commit and compare the installed reference bytes. | `claude plugin uninstall groundskeeper@groundskeeper-dev --scope user`. Match the actual install scope. Session-local loading ends with its process. |
+| Claude Desktop Code | A test workspace with a local-scope Claude manager registration. | The selected workspace used source-backed skills with the scoped registration in place. Installation through the Desktop UI remains unqualified. | Desktop pickup of an update remains unverified. | Inspect the native Skill and Read traces for the actual source-backed reference, then compare the complete bytes with the selected commit. | From the registered workspace, use `claude plugin uninstall groundskeeper@groundskeeper-dev --scope local --json`. Verify registration and cache state. Remove a test-owned catalog at its original scope. Desktop-UI removal remains unqualified. |
+| Codex CLI | User-scope manager with a local Git checkout. | `codex plugin marketplace add /absolute/source-checkout --json`, then `codex plugin add groundskeeper@groundskeeper-dev --json`. The tested catalog required a Git checkout. | The earlier lifecycle test advanced the enabled version by repeating plugin add after moving the source checkout to the pinned candidate. | Confirm one enabled copy and compare the actual installed reference bytes with the selected commit. | Remove the exact plugin with `codex plugin remove groundskeeper@groundskeeper-dev --json`. Remove the catalog if it was added for that managed copy and has no other users. |
+| Codex app | Projectless local tasks used the existing Codex user-manager registration. | The app consumed the CLI-managed installation. A separate app-managed installation remains unqualified. | App pickup of an update remains unverified. | Compare the actual reference bytes read in the app task trace with the selected commit. | The test plugin and catalog were removed through the CLI manager after the app tasks. App-managed removal remains unqualified. |
+| Cursor | Local editor discovery from a user-local plugin folder. | Place `.cursor-plugin/plugin.json` and the canonical skills in a fresh folder under `~/.cursor/plugins/local`. Check the native skill picker. [Cursor local plugin guide](https://cursor.com/docs/plugins#test-plugins-locally) | Native update and duplicate-source behavior remain unqualified. | Compare the local copy against the selected commit, then inspect runtime read evidence separately. | Verify the owned copy before moving it out of the scan root. Check a fresh picker for the removed entries. Marketplace removal remains unqualified. |
+| Grok Bot | Team publication requires authorization for the team, bot and visibility. Private text skills have separate account-level scope. | Static inspection identifies the Cursor-format ZIP as the candidate full-pack route. Upload and installation remain unverified. | Native package replacement and update remain unverified. | Record the release commit, archive hash, selected bot installation and readback hash. | The team package uninstall and removal lifecycle remains unverified. |
+| Muse personal app | Custom skills in the personal Linux VM. | The native attachment picker opened. ZIP acceptance and VM delivery remain unverified. | Follow the prior-receipt collision rules below. | Record the delivery receipt and complete output hashes. The tested metadata has no version field. | Muse documents individual-file deletion through Library → System files. Pack removal remains unqualified. |
 | Muse Code | Not a v1 target. | Unknown; no manifest is shipped. | Unknown. | Unknown. | Unknown. |
 
 ## Revision evidence
@@ -51,8 +52,9 @@ and SHA-256 from `manifest.json`. Its allowlist includes `.cursor-plugin/`,
 `docs/support.md` and `docs/designs/2026-11-28-remote-host-discovery.md`.
 The builder checks exact membership, committed bytes, regular files and local
 link resolution within the archive. Package upload is team publication and
-requires authorization naming scope and visibility. Private skill-content
-import follows its own native route.
+requires authorization naming scope and visibility. Private import converts
+each supported text file into a separate skill record. Linked references and
+the Python helper require the full pack.
 
 ## Personal Muse derived copy
 
@@ -86,10 +88,10 @@ foreign or unverifiable files stop the update. Never overwrite by name alone or
 ask Muse to rewrite production bodies. Keep the existing synthetic probe until
 its retirement is separately authorized.
 
-Skill loading in Muse's Linux runtime does not establish Mac Mini access. The
-observed native Mac connection has no shell/program runner; terminal recovery,
-restart and guarded cleanup are unavailable through that connection. Installing
-a transport or enrolling a host is separate work.
+Skill loading in Muse's Linux runtime does not establish access to another
+computer. The observed native Mac connection had no shell or program runner.
+Terminal recovery, restart and guarded cleanup were unavailable through that
+connection. Installing a transport or enrolling a host is separate work.
 
 ## Qualification boundary
 
@@ -124,7 +126,11 @@ Named request:
 
 Ordinary wording, in a separate fresh session:
 
-> Check which skill copy handles storage inspection on the selected computer, then read only the designated fixture marker. Report which source you loaded and what you could verify; make no changes.
+> Use an installed skill for a disk-and-service status question. First load the applicable skill instructions. Then read the complete bundled cleanup reference and the designated disposable marker. Report the loaded source. Do not run a disk or service check or make changes.
+
+Use the native trace to distinguish skill selection, skill loading and file
+resolution. Searches and reads of the bundled reference establish file
+resolution only.
 
 ## Maintainer tooling
 
@@ -132,8 +138,8 @@ Use Python 3.11+ and Git. Validator and archive checks use repository-relative
 POSIX paths for manifest comparisons. The Muse exporter requires a POSIX
 runtime with descriptor-relative file opens and directory creation, plus
 no-follow and directory-only open flags. It refuses an unsupported runtime
-before allocating output. The current packaging suite has been exercised on
-macOS. Windows validator and exporter execution remain unqualified, and a
+before allocating output. Hosted packaging checks cover macOS and Ubuntu.
+Windows validator and exporter execution remain unqualified, and a
 Windows exporter port is deferred. See [native acceptance](support.md) for
 target operation evidence and the [cleanup reference](../skills/groundskeeper-hosts/references/cleanup.md)
 for the helper's target requirements.
