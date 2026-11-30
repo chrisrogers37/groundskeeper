@@ -12,10 +12,12 @@ The [support record](docs/support.md) documents the Claude Code and Codex CLI
 manager lifecycles, native Claude CLI and Desktop Code invocation, and
 read-based skill loading in Codex CLI, Codex app and Cursor. Personal Muse
 reported installing the full ZIP in its Linux VM. The downloaded snapshot
-matched all 14 release files byte for byte. Grok Bot received the full ZIP
-and reported using one bot-scoped Hosts adapter with the original files. Its
-native full-package installer was unavailable in the tested session. The
-support record tracks live host operations separately.
+matched all 14 release files byte for byte. In Grok Bot, four account-scoped
+private skills loaded the staged originals. Fresh Bots selected all four from
+ordinary wording. After a desktop restart, all four loaded again and the
+downloaded snapshot matched the full 17-file pack. Grok Bot ZIP plugin
+installation and cloud-computer replacement remain unverified. The support
+record tracks live host operations separately.
 
 | Entry point | Scope |
 | --- | --- |
