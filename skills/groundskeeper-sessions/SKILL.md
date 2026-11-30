@@ -24,13 +24,14 @@ Use [native session procedures](references/native-sessions.md) for each route, c
 
 ## Recovery checkpoint
 
-Before a change that could end the executing session, use an existing durable task artifact when available. Otherwise write a plain durable note at an explicitly identified location reachable by the recovery executor after disruption. Read back this required record; write `unknown` for an unobserved field and omit only inapplicable fields:
+Before a change that could end or disrupt a target session or the executor, use an existing durable task artifact when available. Otherwise write a plain durable note at an explicitly identified location reachable by the recovery executor after disruption. Read back this required record; write `unknown` for an unobserved field and omit only inapplicable fields:
 
 - Target host/user/OS/shell, selected app/surface and original owner (app, IDE, foreground terminal or supervisor), native ID, cwd/worktree, activity and meaningful title.
 - Observed pre-change account identity and requested account identity, each with its surface/profile, source and observation time; observed organization when relevant. Distinguish stored login from the account verified for a live process, which may remain unknown.
 - Nondefault profile/config home and how it is selected. Record relevant credential-source override names and presence only, never values or credential material.
 - Supported sign-in route and executor, including any user-only interaction; exact supported recovery command/control and who can execute it after disruption.
-- Prior viewer access as active, inactive, unknown or not applicable. Record its mapped session identity and title when known, and the user's requested restoration.
+- Existing authorized actions and explicit limits, including whether restoring the prior account is covered. Carry that authority forward without expanding it.
+- Prior Remote Control enabled state as on, off or unknown, with source and observation time. Separately record verified viewer access as active, inactive, unknown or not applicable, its mapped session identity/title when known, and requested restoration.
 - Relevant settings and permission mode only. Distinguish requested, configured and served model/effort where applicable.
 - Current goal, next step, pending actions, known or unknown receipts and relevant artifact pointers. Preserve unknown receipts without replay.
 
@@ -44,13 +45,17 @@ On failed sign-in or an identity mismatch, hold dependent recovery/work and repo
 
 Use the **Rename** check on the existing native session. Preserve the checkpointed meaningful title or the user's replacement. Derive a descriptive project/task title only when the user requested naming or a recorded preference covers it. Verify the local displayed title. If Rename is unavailable, report that result and preserve the session.
 
-Check a viewer only when requested or within scope to restore previously observed active access. Map the viewer entry to the native ID before verifying its title. An inactive or absent viewer stays off in recovery. Unknown prior access gives no authority to enable it. Local name readback completes CLI-only naming. Report viewer title, connection and available history separately when applicable.
+Restore observed prior Remote Control **on** when existing recovery authority covers preserving that state, even if viewer access was unverified. Prior **off** or **unknown** gives no authority to enable it; new exposure requires an explicit request. Preserve the recorded sharing limits. Verify restored enabled state separately from actual viewer access.
+
+Check a viewer when requested or within the authorized restoration scope. Map its entry to the native ID before verifying its title. Local name readback completes CLI-only naming. Report viewer title, connection and available history separately when applicable; absent readback remains unknown.
 
 ## Before session mutations
 
 Resolve the exact target and require normal input focus for text or Enter, or the intended native control for a structured action. A permission, consent or quota dialog and uncertain focus block input. Prefer a state-setting control. Use a toggle only when its observed current state is opposite the requested state.
 
 Prefer the original owner. To change owning surface, establish existing authorization, confirm the original stopped, and verify the destination route. Unknown activity blocks competing continuation. An empty background job list says nothing about an app, IDE or foreground owner.
+
+Inspect known shared-login impact within scope before relog/restart; preserve unrelated sessions and ask only if the effect exceeds existing authority. Never stop all provider processes, copy credentials or rewrite native databases/worktree leases.
 
 Passively reconcile unknown launch, resume, import, rename, toggle or send receipts. Repeat only after establishing non-execution or a supported idempotent route. A blank or unchanged screen proves no failure.
 

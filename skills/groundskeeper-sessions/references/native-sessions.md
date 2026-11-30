@@ -9,7 +9,7 @@ Use current native help/status/UI controls first. November 2026 help/version obs
 | Locate | Native session list/details; selected project metadata only when needed. Requires native read or bounded file read. | Host, application/surface, native ID and cwd/worktree; compare screenshot/title clues against candidates. | None. | State the matching provenance or remaining ambiguity. |
 | Inspect activity | Native status/details; Claude `claude agents --json`; bounded process/log observation. Requires native read or execution. | Join native ID to current process and workspace; a PID alone can be reused. | None. | Separate recorded message state, live process, current work and responsiveness; timestamp evidence. |
 | Recover terminal | Existing terminal/multiplexer inventory and installed attachment help. Requires terminal/UI access or execution. | Exact original process and pane/session. | Attach an existing process; do not silently restart it. | Observe the intended process/conversation in the attached terminal; otherwise attachment is unknown. |
-| Checkpoint | Existing durable task artifact, otherwise an identified durable note reachable after disruption. Requires write/readback. | The source native ID and workspace. | Write the canonical **Recovery checkpoint** in `groundskeeper-sessions`. | Read back its required fields and exact supported recovery route before disruption. |
+| Checkpoint | Existing durable task artifact, otherwise an identified durable note reachable after disruption. Requires write/readback. | The source native ID and workspace. | Write this skill's **Recovery checkpoint**. | Read back its required fields and exact supported recovery route before disruption. |
 | Rename | Selected native session's Rename control. Requires native/UI mutation and readback. | Exact local native ID; map any in-scope viewer entry to it before acting. | Restore the intended descriptive title on that existing session. | Read the displayed title from the same native session. Verify a mapped viewer title separately only when in scope. CLI syntax is unavailable until established from current help. |
 | Nudge | Normal native message input or a supported exact-target messaging route. Requires explicit send authority. | Exact conversation and confirmed normal input state. | One message. | Matching sent item/native receipt; unknown stays unknown. |
 | Restart/resume | Installed native exact-ID resume/control. Requires process or app control. | Source ID, original cwd/worktree, intended credential surface and settings. | Stop only the selected process if required; resume once after confirmed exit. | Same native ID/workspace, current process, account surface and configured settings; distinguish any fork/copy. |
@@ -39,11 +39,7 @@ Native background mode owns the surviving process. `claude attach <background-id
 
 Codex exact recovery uses its native session ID and supported workspace selection. `codex resume --last` is not an exact-ID substitute. Other applications' restart/attachment routes remain unknown until their current native controls are inspected.
 
-## Shared-login and self-recovery effects
-
-Inspect known active sessions sharing the credential within the selected scope. Report observed or unknown impact before changing it. Ask only if the effect exceeds existing authority. Never stop all provider processes. If the executor or user's access path may disappear, externalize the checkpoint and exact recovery steps first. Do not copy authentication material or rewrite native databases/worktree leases.
-
-Use `groundskeeper-sessions` **Recovery checkpoint** and **Finish reconfiguration** for the prior/requested identity, launch-context and failure contracts. Stored login and the account verified for a live process are separate observations.
+Use this skill's **Recovery checkpoint**, **Before session mutations** and **Finish reconfiguration** for shared-login impact, prior/requested identity, launch context, recorded authority and completion checks.
 
 ## Titles after recovery
 

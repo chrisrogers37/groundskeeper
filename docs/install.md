@@ -41,13 +41,15 @@ After a complete release is pinned, use existing `git archive` with exactly thes
 paths; no new packager or `docs` glob is needed:
 
 ```sh
-git archive --format=zip --output=/absolute/output/groundskeeper.zip <release-commit> \
+git --no-replace-objects archive --format=zip --output=/absolute/output/groundskeeper.zip <release-commit> \
   .cursor-plugin skills README.md LICENSE UPSTREAM.md docs/install.md docs/support.md \
   docs/designs/2026-11-28-remote-host-discovery.md
 ```
 
-Record the release commit and archive SHA-256, inspect the listing against that
-allowlist, reject every symlink, and compare files with the committed bytes.
+Record the release commit and archive SHA-256. Compare the listing with
+`git --no-replace-objects ls-tree -r --name-only <release-commit> -- <same-allowlist-paths>`,
+reject every symlink, and compare each file with
+`git --no-replace-objects show <release-commit>:<path>`.
 Extract into a fresh disposable directory, then run
 `python3 scripts/validate_pack.py --archive-root /absolute/extracted-archive`
 from the release checkout. This checks local Markdown link targets using the
@@ -100,12 +102,20 @@ and a reference read/hash comparison. For the session-local Claude CLI route,
 point `--plugin-dir` at the selected source checkout and record that source.
 Persistent installations require their own readback. Record the execution host
 and surface.
-Named invocation and ordinary wording are separate tests. Cleanup readiness also
-requires the [non-deleting qualification recipe](../skills/groundskeeper-hosts/references/cleanup.md#non-deleting-runtime-qualification)
-against disposable test data and an independent same-user process outside the
-helper's process tree and invocation ancestry. Read back the actual helper bytes
-against the selected source commit before target execution. Do not change accounts,
-restart live sessions, send nudges or delete real data as acceptance probes.
+Named invocation and ordinary wording are separate tests; these harmless observations
+do not qualify cleanup apply. Do not change accounts, restart live sessions, send
+nudges or delete real data as acceptance probes.
+
+Cleanup readiness requires the [non-deleting qualification recipe](../skills/groundskeeper-hosts/references/cleanup.md#non-deleting-runtime-qualification).
+Before target execution, read back the actual helper bytes against the selected
+source commit. Use disposable data in the intended runtime and an independent
+same-user process outside the helper's process tree and invocation ancestry;
+require positive held-file and held-cwd activity and visibility observations,
+not merely recent-file refusal. Use no `--apply` during qualification. A local
+Python test does not establish another app's visibility, and a private PID
+namespace cannot establish visibility outside itself. A stable appropriate host
+process view is required; unavailable execution or visibility leaves apply
+unavailable. Do not disable sandbox or permission controls.
 
 ## Harmless qualification requests
 
@@ -119,17 +129,6 @@ Named request:
 Ordinary wording, in a separate fresh session:
 
 > Check which skill copy handles storage inspection on the selected computer, then read only the designated fixture marker. Report which source you loaded and what you could verify; make no changes.
-
-These requests do not qualify cleanup apply. Follow the linked recipe through
-the intended runtime: preview with both `--control-pid` and `--control-path`,
-first for a held file and then for a held cwd. Require positive complete
-`apply_visibility` observations and explicit entry activity evidence; recent-file
-refusal alone proves no holder visibility. Use no `--apply` during qualification.
-A direct local Python test does not establish another app's visibility. A
-private PID namespace cannot establish visibility outside itself; a stable
-appropriate host process view is required. If execution or visibility is
-unavailable, apply remains unavailable. Do not disable sandbox or permission
-controls.
 
 ## Maintainer tooling
 

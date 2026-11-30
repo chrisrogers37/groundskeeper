@@ -693,18 +693,28 @@ class ActualSourcePackagingTests(unittest.TestCase):
         allowlist = [".cursor-plugin", "skills", "README.md", "LICENSE", "UPSTREAM.md", "docs/install.md", "docs/support.md"]
         design = "docs/designs/2026-11-28-remote-host-discovery.md"
         allowlist.append(design)
+        original = (self.root / "README.md").read_bytes()
+        replacement = self.base / "replacement.txt"
+        replacement.write_bytes(b"Replacement content must not be archived.\n")
+        original_id = self.git("--no-replace-objects", "rev-parse", self.revision + ":README.md").decode().strip()
+        replacement_id = self.git("hash-object", "-w", str(replacement)).decode().strip()
+        self.git("replace", original_id, replacement_id)
+        self.assertEqual(self.git("status", "--porcelain=v1", "--untracked-files=all"), b"")
+        self.assertEqual(self.git("show", self.revision + ":README.md"), replacement.read_bytes())
+
         archive = self.base / "groundskeeper.zip"
         extracted = self.base / "extracted"
-        self.git("archive", "--format=zip", "--output=" + str(archive), self.revision, *allowlist)
-        expected = self.git("ls-tree", "-r", "--name-only", self.revision, "--", *allowlist).decode().splitlines()
+        self.git("--no-replace-objects", "archive", "--format=zip", "--output=" + str(archive), self.revision, *allowlist)
+        expected = self.git("--no-replace-objects", "ls-tree", "-r", "--name-only", self.revision, "--", *allowlist).decode().splitlines()
         with zipfile.ZipFile(archive) as package:
             files = [entry for entry in package.infolist() if not entry.is_dir()]
             self.assertEqual({entry.filename for entry in files}, set(expected))
+            self.assertEqual(package.read("README.md"), original)
             for entry in files:
                 self.assertFalse(entry.filename.startswith("/"))
                 self.assertNotIn("..", Path(entry.filename).parts)
                 self.assertFalse(stat.S_ISLNK(entry.external_attr >> 16))
-                self.assertEqual(package.read(entry), self.git("show", self.revision + ":" + entry.filename))
+                self.assertEqual(package.read(entry), self.git("--no-replace-objects", "show", self.revision + ":" + entry.filename))
             package.extractall(extracted)
         command = [sys.executable, str(VALIDATOR), "--archive-root", str(extracted)]
         result = subprocess.run(command, capture_output=True, text=True)

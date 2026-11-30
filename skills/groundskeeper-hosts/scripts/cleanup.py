@@ -227,10 +227,10 @@ class OSProbes:
 
     def activity(self, path: Path, link_only: bool = False) -> Observation:
         # ps may escape non-ASCII bytes even when its output decodes cleanly
-        # (observed on Darwin with LC_CTYPE=C). No locale/rendering claim is
-        # made for these names on either OS; absence cannot establish disuse.
-        if not path.name.isascii():
-            return Observation(False, reason='non-ASCII entry name: process command rendering unverified')
+        # (observed on Darwin with LC_CTYPE=C). Nonprintable characters also
+        # lack a rendering guarantee; absence cannot establish disuse.
+        if not (path.name.isascii() and path.name.isprintable()):
+            return Observation(False, reason='non-ASCII or nonprintable entry name: process command rendering unverified')
         # A selected link gets process-text checks only, never a target lsof
         # traversal. Top-level links receive metadata/activity preview only.
         opened = Observation(True, []) if link_only else self.lsof(['+D', str(path)])
@@ -628,6 +628,7 @@ def scan_entry(root_fd: int, name: str, protected_ids: set[tuple], attributes=No
             raise CleanupError('mount or device boundary')
         if not stat.S_ISDIR(before.st_mode) and before.st_nlink > 1:
             raise CleanupError('hard-linked object')
+        restricted_flags(before)
         if stat.S_ISLNK(before.st_mode):
             if platform.system() == 'Darwin':
                 # O_SYMLINK opens the link itself; O_NOFOLLOW conflicts with
@@ -643,7 +644,6 @@ def scan_entry(root_fd: int, name: str, protected_ids: set[tuple], attributes=No
                     os.close(fd)
             return
         if stat.S_ISREG(before.st_mode):
-            restricted_flags(before)
             if attributes or platform.system() == 'Darwin':
                 fd = os.open(child, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent_fd)
                 try:

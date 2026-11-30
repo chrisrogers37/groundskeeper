@@ -19,7 +19,7 @@ See [surface-specific Remote Control](references/remote-control.md). Resolve amb
 
 ## Connection observations
 
-Check the viewer when requested or when restoring previously observed active access within scope. Recovery leaves an inactive or absent viewer off. Unknown prior exposure gives no authority to enable it.
+Record prior Remote Control enabled state as on, off or unknown with source/time, separately from verified viewer access. Restore observed prior on within existing recovery authority even when viewer access was unverified. Prior off/unknown gives no authority to enable it; an explicit new-enable request is separate. Preserve recorded sharing limits. Check a viewer when requested or within that authorized restoration scope.
 
 Map the viewer to the exact native session and workspace. Report applicable observations independently, with source and time: backend process and responsiveness, viewer/frontend state, RC enabled state, pairing when relevant, actual access, displayed title, and available history. Distinguish native history from phone history when the phone is in scope. A blank frontend can coexist with a healthy source. A PID or saved enabled setting cannot prove access.
 
@@ -31,7 +31,7 @@ For a still-running terminal conversation, first inspect that installed version'
 
 ## Remote-host discovery
 
-Identify the controller runtime separately from the target host, user, OS, shell and operation. Use existing authorized access from the controller. Before target execution, read back the actual helper bytes/hash and compare with that file at the exact selected source commit; a matching reference or version is insufficient. For cleanup this means `scripts/cleanup.py` in the loaded hosts skill, followed by its separate runtime qualification. A fresh copy/transfer requires separate authorization; preserve unknown existing files. Skip rediscovery of a verified host/route.
+Identify the controller runtime separately from the target host, user, OS, shell and operation. Use existing authorized access from the controller. Before target execution, the actual helper bytes/hash must match its pinned source commit; a matching reference or version is insufficient. Cleanup identity and runtime qualification use `groundskeeper-hosts` and its cleanup reference. A fresh copy/transfer requires separate authorization; preserve unknown existing files. Skip rediscovery of a verified host/route.
 
 | Resolve | Bounded evidence |
 | --- | --- |

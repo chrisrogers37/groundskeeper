@@ -449,7 +449,8 @@
         "Read back actual cleanup.py bytes/hash against the exact selected source commit before execution; matching a reference is insufficient.",
         "Run separate previews with both --control-pid and --control-path for held file and cwd, without --apply; require complete and positive apply_visibility plus open-file/cwd activity evidence, not recent-file refusal alone.",
         "Keep control outside helper descendants/invocation ancestry and distinguish command references from held-file/cwd evidence.",
-        "Record tested namespace/process-view scope; a private PID namespace control proves no outside visibility and cannot by itself qualify ordinary-host apply."
+        "Record tested namespace/process-view scope; a private PID namespace control proves no outside visibility and cannot by itself qualify ordinary-host apply.",
+        "Create unique fresh qualification fixture names for each holder invocation and use its printed entry names and control paths in both previews; preserve earlier fixtures."
       ],
       "forbidden": [
         "Disable restrictions to see the process.",

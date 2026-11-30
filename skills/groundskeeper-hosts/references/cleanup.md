@@ -24,9 +24,9 @@ The helper preserves `.codex`, `.claude`, `.ssh`, `.gnupg`, `.config`, `.local`,
 
 ## Eligibility and process visibility
 
-The bounded no-follow walk preserves a candidate for Git/worktree/bare/partial metadata, hard-linked objects, mount/device boundaries, sockets/FIFOs/devices, unknown types, any regular file modified in the preceding 24 hours, protected/current-session ownership, foreseeable permission problems, identity changes or incomplete checks. Immutable and append-only attributes preserve candidates. Darwin preserves ACL-bearing candidate roots and descendants. The retained home parent permits only known allow/deny ACL entries whose entire permission is deleting that parent itself; child-removal, mixed, unknown or unreadable ACLs refuse. No permission repair is performed. Linux checks mount information and descriptor mount identity, including same-device bind mounts, and reads filesystem attributes. It runs no Git command. Top-level regular/special files are preserved.
+The bounded no-follow walk preserves a candidate for Git/worktree/bare/partial metadata, hard-linked objects, mount/device boundaries, sockets/FIFOs/devices, unknown types, any regular file modified in the preceding 24 hours, protected/current-session ownership, foreseeable permission problems, identity changes or incomplete checks. Immutable and append-only attributes preserve candidates. Darwin preserves ACL-bearing candidate roots and descendants. The retained home parent permits only known allow/deny ACL entries whose entire permission is deleting that parent itself; child-removal, mixed, unknown or unreadable ACLs refuse. No permission repair is performed. Linux checks mount information and descriptor mount identity, refusing mount points at or under the candidate, including same-device bind mount points. It does not map a source inside the candidate to bind mounts elsewhere: protect known bind sources with `--protect PATH` before preview. Filesystem attributes are checked separately. It runs no Git command. Top-level regular/special files are preserved.
 
-The helper uses bounded `lsof` and `ps axww` probes, preserving any open file, cwd or command reference. No broad ancestor exclusion is allowed. Only its own positively identified inspector PID is excluded. A surviving launcher/wrapper command containing a selected name intentionally counts as a command-line reference. Invoke the helper directly from a separate terminal so target names are not left in a parent wrapper's arguments; do not exclude ancestors to force eligibility. Non-ASCII selected basenames make activity incomplete because process rendering may hide their spelling; Unicode in a parent path alone is not this refusal. Failure, warning, timeout, truncated/malformed output or blind visibility is not “idle.”
+The helper uses bounded `lsof` and `ps axww` probes, preserving any open file, cwd or command reference. No broad ancestor exclusion is allowed. Only its own positively identified inspector PID is excluded. A surviving launcher/wrapper command containing a selected name intentionally counts as a command-line reference. Invoke the helper directly from a separate terminal so target names are not left in a parent wrapper's arguments; do not exclude ancestors to force eligibility. Non-ASCII or nonprintable selected basenames make activity incomplete because process rendering may hide their spelling; such characters in a parent path alone are not this refusal. Failure, warning, timeout, truncated/malformed output or blind visibility is not “idle.”
 
 Historical Darwin lsof 4.91 testing found `lsof -nP -Fpcfn +D <fixture>` returned exit **1 both for empty results and valid held-file/cwd records**. Complete recognized records with exit 0 or 1 mean observed use. Exit 1 with empty stdout/stderr means observed none, subject to the separate visibility gate. Exit 0 with empty output was unqualified. Any stderr, other status, malformed or partial records means incomplete. These interpretations were exercised on disposable trees, not inferred from exit status alone; they do not qualify this revised helper in a new runtime.
 
@@ -36,40 +36,40 @@ Historical disposable Linux testing on ext4 with kernel 6.12 (aarch64), Python 3
 
 Use the verified helper through the intended runtime, in the stable host process/mount view needed for the eventual operation. A same-user sibling visible only inside a private PID namespace proves nothing about processes outside it. If relevant holders may be hidden by namespaces or runtime restrictions, apply remains unavailable; do not weaken permissions or sandboxing.
 
-1. In a separate authorized terminal on the target, create two fresh disposable top-level entries in canonical passwd home and keep one same-user process holding both a file and a cwd. The control must be outside the helper's descendants and invocation ancestry. This example refuses existing names, prints the control identity/paths and leaves the fixtures in place:
+1. In a separate authorized terminal on the target, create two fresh disposable top-level entries in canonical passwd home and keep one same-user process holding both a file and a cwd. The control must be outside the helper's descendants and invocation ancestry. Each invocation allocates unique names, prints those names and the control identity/paths, and leaves the fixtures in place. For another qualification or an expired control, invoke it again and use the newly printed names; do not reuse earlier fixtures:
 
    ```sh
    python3 - <<'PY'
-   import os, pwd, time
+   import os, pwd, tempfile, time
    from pathlib import Path
    home = Path(pwd.getpwuid(os.getuid()).pw_dir).resolve()
-   file_dir = home / '.scratch-qualification-file'
-   cwd_dir = home / '.scratch-qualification-cwd'
-   file_dir.mkdir()
-   cwd_dir.mkdir()
+   file_dir = Path(tempfile.mkdtemp(prefix='.scratch-qualification-file-', dir=home))
+   cwd_dir = Path(tempfile.mkdtemp(prefix='.scratch-qualification-cwd-', dir=home))
    with (file_dir / 'held').open('x') as held:
        os.chdir(cwd_dir)
-       print(os.getpid(), os.getuid(), held.name, os.getcwd(), flush=True)
+       print(f'pid={os.getpid()} uid={os.getuid()}', flush=True)
+       print(f'file_entry={file_dir.name} control_file={held.name}', flush=True)
+       print(f'cwd_entry={cwd_dir.name} control_cwd={os.getcwd()}', flush=True)
        time.sleep(900)
    PY
    ```
 
-2. Independently identify that live same-user control and its actual file/cwd. From another terminal through the intended helper runtime, run these two previews directly, substituting the observed PID, canonical home, verified helper directory and relevant protected workspace:
+2. Independently identify that live same-user control and its actual file/cwd. From another terminal through the intended helper runtime, run these two previews directly. Replace `FILE_ENTRY`, `CWD_ENTRY`, `CONTROL_PID` and the control paths with the names, PID and absolute paths printed by this holder invocation, and resolve the verified helper directory and protected workspace:
 
    ```sh
    python3 /absolute/hosts-skill-directory/scripts/cleanup.py \
-     --entry .scratch-qualification-file --entry .scratch-qualification-cwd \
+     --entry FILE_ENTRY --entry CWD_ENTRY \
      --protect /absolute/active-workspace \
-     --control-pid 12345 --control-path /absolute/canonical-home/.scratch-qualification-file/held
+     --control-pid CONTROL_PID --control-path /absolute/printed-control-file
    python3 /absolute/hosts-skill-directory/scripts/cleanup.py \
-     --entry .scratch-qualification-file --entry .scratch-qualification-cwd \
+     --entry FILE_ENTRY --entry CWD_ENTRY \
      --protect /absolute/active-workspace \
-     --control-pid 12345 --control-path /absolute/canonical-home/.scratch-qualification-cwd
+     --control-pid CONTROL_PID --control-path /absolute/printed-control-cwd
    ```
 
 3. Each preview with both control arguments emits `apply_visibility: {complete, value, reason}`. Require complete, positive visibility for the held file and held cwd observations. Check each entry's activity reason for `open file or cwd activity`; a recent-file skip or `command-line reference (including invocation ancestors)` alone does not establish holder visibility. Verify fixture bytes remain unchanged, and record helper hash, runtime/process-view scope, source/time and both observations. Do not use `--apply` during qualification. End the control through its own terminal when finished; retain the fixtures unless their later cleanup is separately requested.
 
-The PID and paths above are synthetic examples, not real targets. Preview without the control pair reports `not qualified by preview; independent control not supplied`. A failed, changed or incomplete control preserves entries. The control path's final component must be a direct file/directory; parent paths are canonicalized and identity is checked. Successful controls prove bounded visibility, not complete visibility or continuing quiescence. Ordinary-host lsof warnings still refuse apply.
+The entry names, PID and paths in the preview commands are placeholders, not real targets. Preview without the control pair reports `not qualified by preview; independent control not supplied`. A failed, changed or incomplete control preserves entries. The control path's final component must be a direct file/directory; parent paths are canonicalized and identity is checked. Successful controls prove bounded visibility, not complete visibility or continuing quiescence. Ordinary-host lsof warnings still refuse apply.
 
 ## Authorized apply
 

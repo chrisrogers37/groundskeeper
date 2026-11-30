@@ -120,6 +120,7 @@ class CleanupTests(unittest.TestCase):
 
     def test_filesystem_case_and_unicode_aliases_protect_by_identity(self):
         import unicodedata
+        exercised = 0
         for name, alias_name in [('MiXeD', 'mixed'), ('caf\u00e9', unicodedata.normalize('NFD', 'caf\u00e9'))]:
             selected = self.tree(name)
             alias = self.root / alias_name
@@ -131,6 +132,9 @@ class CleanupTests(unittest.TestCase):
             result = self.apply([exact], {alias})
             self.assertEqual(result.entries[0].status, 'skipped')
             self.assertTrue(selected.exists())
+            exercised += 1
+        if not exercised:
+            self.skipTest('fixture filesystem exposes neither case nor Unicode normalization aliases')
 
     def test_known_protected_symlink_referent_is_preserved(self):
         target = self.tree()
@@ -160,11 +164,15 @@ class CleanupTests(unittest.TestCase):
                 self.assertIn('protected filesystem identity', result.entries[0].reason)
                 self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
 
-    def run_cli(self, arguments):
+    def run_cli(self, arguments, bound_instances=None):
         import pwd
         output, errors = io.StringIO(), io.StringIO()
         account = SimpleNamespace(pw_dir=str(self.root), pw_name='fixture')
-        with mock.patch.object(pwd, 'getpwuid', return_value=account), mock.patch.object(cleanup.OSProbes, 'bind', return_value=self.probes), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+        def bind(instance):
+            if bound_instances is not None:
+                bound_instances.append(instance)
+            return self.probes
+        with mock.patch.object(pwd, 'getpwuid', return_value=account), mock.patch.object(cleanup.OSProbes, 'bind', autospec=True, side_effect=bind), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
             status = cleanup.main(arguments)
         decoder, objects, rest = json.JSONDecoder(), [], output.getvalue().strip()
         while rest:
@@ -175,10 +183,14 @@ class CleanupTests(unittest.TestCase):
 
     def test_cli_preview_with_control_observes_without_deleting(self):
         target = self.tree()
+        bound_instances = []
         self.probes.visibility = lambda: cleanup.Observation(True, True, 'fixture control observed')
         with mock.patch.object(cleanup, 'remove_directory', side_effect=AssertionError('preview deleted')):
-            status, output, errors = self.run_cli(['--entry', target.name, '--control-pid', '123', '--control-path', str(self.sentinel)])
+            status, output, errors = self.run_cli(['--entry', target.name, '--control-pid', '123', '--control-path', str(self.sentinel)], bound_instances)
         self.assertEqual((status, errors), (0, ''))
+        self.assertEqual(len(bound_instances), 1)
+        self.assertEqual(bound_instances[0].control_pid, 123)
+        self.assertEqual(bound_instances[0].control_path, self.sentinel)
         self.assertEqual(output[-1]['apply_visibility'], {'complete': True, 'value': True, 'reason': 'fixture control observed'})
         self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
 
@@ -541,6 +553,32 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result.entries[0].status, 'deleted')
         self.assertFalse(target.exists())
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'native Darwin symlink flags')
+    def test_native_restricted_descendant_symlink_flags_preserve_sibling_bytes(self):
+        target = self.tree()
+        link = target / 'link'; link.symlink_to(self.sentinel)
+        original_flags = link.lstat().st_flags
+        for flag, mask in [('uchg', stat.UF_IMMUTABLE), ('uappnd', stat.UF_APPEND)]:
+            with self.subTest(flag=flag):
+                subprocess.run(['/usr/bin/chflags', '-h', flag, str(link)], check=True, capture_output=True)
+                try:
+                    self.assertTrue(link.lstat().st_flags & mask)
+                    # Confirm the native prohibition without touching any
+                    # sibling or referent; a failure leaves the link intact.
+                    with self.assertRaises(PermissionError):
+                        link.unlink()
+                    with mock.patch.object(cleanup, 'remove_directory', side_effect=AssertionError('flagged link reached remover')):
+                        inspection = self.inspect([target.name])
+                        self.assertTrue(any('flags prevent removal' in reason for reason in inspection.entries[0].reasons))
+                        result = cleanup.apply_inspection(inspection, self.probes)
+                        self.assertEqual(result.entries[0].status, 'skipped')
+                    self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+                    self.assertTrue(link.is_symlink())
+                    self.assert_sentinel()
+                finally:
+                    # Restore only this test-owned symlink for teardown.
+                    subprocess.run(['/usr/bin/chflags', '-h', format(original_flags, 'o'), str(link)], check=True, capture_output=True)
+
     @unittest.skipUnless(sys.platform == 'darwin', 'Darwin symlink descriptor safety')
     def test_symlink_acl_open_cannot_block_on_concurrent_fifo_replacement(self):
         target = self.tree()
@@ -587,6 +625,37 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(second.exists())
         self.assertTrue(all(row.status == 'skipped' for row in result.entries))
         self.assertTrue(result.entries[1].reason.startswith('not attempted: stopped after a: '))
+
+    def test_stale_file_moved_into_nested_directory_after_preview_is_preserved(self):
+        target = self.tree()
+        nested = target / 'nested'; nested.mkdir()
+        incoming = self.base / 'incoming'
+        incoming.write_bytes(b'stale incoming bytes')
+        os.utime(incoming, ns=(self.now - 2 * cleanup.DAY_NS,) * 2)
+        inspection = self.inspect([target.name])
+        self.assertEqual(inspection.entries[0].reasons, [])
+        incoming = incoming.rename(nested / 'incoming')
+        result = cleanup.apply_inspection(inspection, self.probes)
+        self.assertEqual(result.entries[0].status, 'skipped')
+        self.assertEqual(result.entries[0].reason, 'entry identity or contents changed')
+        self.assertEqual(incoming.read_bytes(), b'stale incoming bytes')
+        self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+
+    def test_protected_symlink_retargeted_into_candidate_after_preview_preserves(self):
+        target = self.tree()
+        nested = target / 'nested'; nested.mkdir()
+        guard = self.root / '.codex'
+        guard.symlink_to(self.outside, target_is_directory=True)
+        inspection = self.inspect([target.name])
+        self.assertEqual(inspection.entries[0].reasons, [])
+        guard.unlink()
+        guard.symlink_to(nested, target_is_directory=True)
+        result = cleanup.apply_inspection(inspection, self.probes)
+        self.assertEqual(result.entries[0].status, 'skipped')
+        self.assertEqual(result.entries[0].reason, 'protected identity changed')
+        self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+        self.assertTrue(nested.is_dir())
+        self.assertEqual(guard.resolve(), nested)
 
     def test_stopped_entries_keep_their_own_preview_reasons(self):
         first, second = self.tree('a'), self.tree('b')
@@ -807,6 +876,19 @@ class ProbeTests(unittest.TestCase):
         self.assertFalse(observation.complete)
         self.assertIn('non-ASCII', observation.reason)
 
+    def test_nonprintable_ascii_basename_activity_is_unknown(self):
+        probes = cleanup.OSProbes()
+        with mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, {})), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [])):
+            for character in ['\t', '\n', '\r', '\x1b', '\x7f']:
+                with self.subTest(character=repr(character)):
+                    observation = probes.activity(Path('/tmp/name' + character + 'suffix'))
+                    self.assertFalse(observation.complete)
+                    self.assertIn('nonprintable', observation.reason)
+            # Only the selected basename needs literal command rendering.
+            observation = probes.activity(Path('/tmp/café\n/printable-name'))
+            self.assertTrue(observation.complete)
+            self.assertFalse(observation.value)
+
     def test_shell_operator_boundaries_preserve_command_references(self):
         for delimiter in ['&&', '|', '||', '&', '<', '>', '`', ';']:
             with self.subTest(delimiter=delimiter):
@@ -938,6 +1020,33 @@ class ProbeTests(unittest.TestCase):
         with mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [])), mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)):
             self.assertTrue(probes.activity(Path('/tmp/target')).value)
 
+    def test_lsof_holder_activity_needs_no_command_reference(self):
+        probes = cleanup.OSProbes()
+        path = Path('/fixture/held-directory')
+        rows = {20: cleanup.Process(20, 1, 1000, 'own', 'inspector'), 30: cleanup.Process(30, 1, 1000, 'other', 'holder')}
+        for descriptor in ['cwd', '3']:
+            with self.subTest(descriptor=descriptor), mock.patch.object(cleanup.os, 'getpid', return_value=20), mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [(30, descriptor, str(path))])):
+                observation = probes.activity(path)
+                self.assertTrue(observation.complete)
+                self.assertTrue(observation.value)
+                self.assertEqual(observation.reason, 'open file or cwd activity')
+
+    def test_independent_control_requires_matching_lsof_pid_and_canonical_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp).resolve() / 'control'; path.write_bytes(b'control')
+            rows = {1: cleanup.Process(1, 0, 0, 'boot', 'init'), 20: cleanup.Process(20, 1, 1000, 'own', 'inspector'), 30: cleanup.Process(30, 1, 1000, 'other', 'holder')}
+            for records in [[], [(31, '3', str(path))], [(30, '3', str(path.with_name('other')))]]:
+                probes = cleanup.OSProbes(30, path)
+                with self.subTest(records=records), mock.patch.object(cleanup.os, 'getpid', return_value=20), mock.patch.object(cleanup.os, 'getuid', return_value=1000), mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, records)):
+                    result = probes.visibility()
+                    self.assertFalse(result.complete)
+                    self.assertFalse(result.value)
+                    self.assertEqual(result.reason, 'control not seen by lsof at canonical control path')
+                    with mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [(30, '3', str(path))])):
+                        visible = probes.visibility()
+                        self.assertTrue(visible.complete)
+                        self.assertTrue(visible.value)
+
     def test_changed_control_file_cannot_reuse_previous_visibility(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp).resolve() / 'control'; path.write_bytes(b'control')
@@ -1023,9 +1132,11 @@ class ProbeTests(unittest.TestCase):
             quiet = base / ('quiet-' + base.name); quiet.mkdir()
             held = base / ('held-' + base.name); held.mkdir()
             file = held / 'file'; file.write_text('fixture')
-            holder_code = "import os,sys,time; f=open(sys.argv[1]); os.chdir(sys.argv[2]); print('ready',flush=True); time.sleep(60)"
-            holder = subprocess.Popen([sys.executable, '-c', holder_code, str(file), str(held)], stdout=subprocess.PIPE, text=True)
+            holder_code = "import json,os,sys,time; paths=json.load(sys.stdin); f=open(paths[0]); os.chdir(paths[1]); print('ready',flush=True); time.sleep(60)"
+            holder = subprocess.Popen([sys.executable, '-c', holder_code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
             try:
+                holder.stdin.write(json.dumps([str(file), str(held)]))
+                holder.stdin.close()
                 self.assertEqual(holder.stdout.readline().strip(), 'ready')
                 code = """import importlib.util,json,pathlib,sys
 s=importlib.util.spec_from_file_location('bound_cleanup',sys.argv[1]); m=importlib.util.module_from_spec(s); sys.modules[s.name]=m; s.loader.exec_module(m)
@@ -1043,6 +1154,7 @@ print(json.dumps({'visibility':[v.complete,v.value,v.reason],'quiet':[q.complete
                     self.fail('native control visible but helper did not qualify it: ' + str(data))
                 self.assertEqual(data['quiet'][:2], [True, False], data)
                 self.assertEqual(data['held'][:2], [True, True], data)
+                self.assertEqual(data['held'][2], 'open file or cwd activity', data)
                 self.assertTrue(data['raw'][0], data)
                 self.assertTrue(any(p == holder.pid and fd == 'cwd' and name == str(held) for p, fd, name in data['raw'][1]), data)
                 self.assertTrue(any(p == holder.pid and fd.isdecimal() and name == str(file) for p, fd, name in data['raw'][1]), data)
