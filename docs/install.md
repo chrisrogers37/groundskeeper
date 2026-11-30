@@ -85,9 +85,16 @@ records. Verify every pointer and repeat fresh-Bot checks before retiring the
 previous stage. For removal, record the installed IDs and remove only those
 four owned user-scope records, then confirm fresh Bots no longer discover
 them. Retire their pinned directory only once no other record needs it.
-Update and removal remain unqualified. Cloud-computer replacement is a
-separate persistence check. The [support record](support.md) records the
-observed lifecycle.
+Update and removal remain unqualified.
+
+Cloud Reset affects every Bot on the account. With explicit authorization,
+checkpoint the Bots and verify off-computer backups before a single Reset
+attempt. Once the app reconnects, record the cloud computer identity and
+compare the skills and staged files with the backups before making changes.
+If the computer is unavailable or successive reads identify different
+computers, preserve both observations and stop after that attempt. Leave the
+cloud files, skill records and backups intact until the target is verified.
+See the [support record](support.md) for the observed lifecycle.
 
 ### Gated Grok Bot ZIP plugin picker
 

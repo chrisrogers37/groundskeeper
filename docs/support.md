@@ -14,7 +14,7 @@ The rows identify the source revision and scope of each observation.
 | Codex CLI 0.171.0-alpha.13.2 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through a local Git checkout | Installed and removed through the user manager | All four installed skill bodies read in a fresh named turn | Installed Hosts skill read in a fresh ordinary-wording turn | Native skill loading through file reads in both turns | Complete installed cleanup reference read matched source bytes in both turns | Local command reads in a read-only sandbox | Disposable marker read in both turns | unverified | 2026-11-30 02:32 UTC | Local probes only. | Install, update and removal lifecycle at source `f26ba9632131e4dd811436ba483d4ee3aa0c5043`. | Private receipt `reports/codex-cli.md` |
 | Codex app 26.1120.50957 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through the shared Codex user-manager registration | Consumed the CLI-managed installation | All four installed skill bodies read in a fresh named task | Installed Hosts skill read in a fresh ordinary-wording task | Native skill loading through file reads in both tasks | Complete installed cleanup reference read matched source bytes in both tasks | Projectless local tasks with command reads | Disposable marker hash matched in both tasks | unverified | 2026-11-30 02:35 UTC | App-managed lifecycle and cloud or remote access unverified. | Earlier app manifest and capability inspection. | Private receipt `reports/codex-app.md` |
 | Cursor 3.32.10 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through the local plugin folder | All 13 local files matched the pin. Test copy retired. | All four skills listed in the picker. Hosts selected for the named test. | The corrected fresh task found Hosts through a bounded search and read its installed skill body. | Native loading through file reads in the named and corrected ordinary tasks | Native records show the expected reference path and full line count. Raw returned bytes unavailable. | Native local file reads | Exact disposable marker returned in all three tasks | unverified | 2026-11-30 03:03–03:19 UTC | Grok 4.7 selected after the Sonnet and Sol usage refusals. Existing hooks stayed in place. | Import settings and Claude transcript importer inspected on 3.31.15. | Private receipts `reports/cursor-native.md` and `cursor-native/ordinary-corrected-readback.json` |
-| Grok Bot 1.3.0 | macOS controller, personal cloud computer shared by the account's Bots | Full 17-file ZIP from `ec9ace6014ca8935835f9e138c11703d447b7169` | Four native user-scope private skill records linked to pinned originals in `/workspace` | All four before and after a client restart | One correct selection per skill in four separate fresh Bots | Native app responses reported loading all four adapters and originals | App responses reported reading all bundled references. Post-restart download matched all 17 originals and four unchanged adapters. | Native private skills, chat attachment and cloud workspace reads | All four reported unavailable when their original files were temporarily absent | unverified | 2026-11-30 UTC | Native ZIP plugin installer unavailable. Cloud-computer replacement, update and removal unqualified. | Earlier one-Bot Hosts adapter probe. | Private receipts `full-pack-receipt.json`, `native-registration-receipt.json`, `installed-readback-comparison.json`, `post-restart-readback-comparison.json` |
+| Grok Bot 1.3.0 | macOS controller, personal cloud computer shared by the account's Bots | Full 17-file ZIP from `ec9ace6014ca8935835f9e138c11703d447b7169` | Four native user-scope private skill records linked to pinned originals in `/workspace` | All four before and after a client restart | One correct selection per skill in four separate fresh Bots | Native app responses reported loading all four adapters and originals | App responses reported reading all bundled references. Post-restart download matched all 17 originals and four unchanged adapters. | Native private skills, chat attachment and cloud workspace reads | All four reported unavailable when their original files were temporarily absent | unverified | 2026-11-30 UTC | Native ZIP plugin installer unavailable. One cloud Reset produced conflicting computer observations. Replacement persistence, update and removal unqualified. | Earlier one-Bot Hosts adapter probe. | Private receipts `full-pack-receipt.json`, `native-registration-receipt.json`, `installed-readback-comparison.json`, `post-restart-readback-comparison.json` |
 | Muse personal app 14.1 (com.meta.endo) | macOS controller, personal Linux VM | Full 14-file Muse ZIP from `289ddbff53fe6f611353bf2a749e9598700bf68e` | Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. Test copy retained. | All four found in the named chat response | Hosts selected from ordinary wording | App responses reported loading Hosts in both fresh chats | Installed cleanup reference matched pinned bytes. Both app responses reported reading it. | Native attachment and VM file readback | Complete installed member set and hashes matched | unverified | 2026-11-30 04:27–04:32 UTC | Loader stdout and model identity unavailable in the UI. Update and removal unqualified. | A 13.1 synthetic probe and earlier 14.1 read-only preflight. | Private receipts `native-zip-receipt.json`, `muse-readback-comparison.json` |
 | Muse Code (candidate; version unknown) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Not a v1 target; no Muse Code manifest. Separate from personal Muse. | Primary docs and upstream manifest inspected; no Muse CLI found on the observed Mac PATH. | unverified |
 
@@ -143,13 +143,31 @@ confirmed all 17 original files were restored byte for byte and all four
 adapters were unchanged. The reported cloud boot ID and hostname stayed the
 same, so this establishes persistence across a client restart.
 
-Cloud replacement remains unqualified. The cloud computer was already current
-and exposed only the shared-account Reset action. Reset rebuilds from the last
-saved data, interrupts work and removes installed apps and packages. Recent
-unsynced changes may be lost. No reset was performed. Release remains held
-pending cloud-computer persistence. Adapter update and removal are unqualified.
-The cleanup helper was read and hashed. No helper or live operation was
-executed. [Cloud computer lifecycle](https://docs.x.ai/grok-bot/computer-and-apps#update-recover-or-reset-the-computer)
+On November 30 one authorized shared-account Reset was attempted after
+independent verification of off-computer backups for all 17 Bot checkpoint
+notes and 157 work files. Startup stalled at 50%. Access was available after quitting and reopening
+the desktop app. At 14:21 UTC the default Shell reported a new
+cloud boot with the checkpoint notes and staged release absent. At 14:28 and
+14:31 UTC the same exposed Shell, with no computer selector, reported the
+original boot with all 17 notes readable and all 17 release files matching
+expected hashes. All 17 Bots reported their own native saved memory available.
+No files were restored and no skill records were changed. The conflicting
+computer observations remain unresolved. Private receipts include
+`reset-progress.json` and `post-reset-observation.json`.
+
+At 14:39 UTC a fresh Bot reported loading all four native skills. One Shell
+process reported the original boot identity before and after checking the
+files. An independent comparison of the downloaded ZIP matched 191 files byte
+for byte, covering all 17 release files, all 17 checkpoint notes and 157
+selected work files. The four native adapter files sit beneath a symlinked
+directory and were excluded from the export. Their evidence from this check
+covers native loading only. See the private receipt
+`current-state-check/independent-comparison.json`.
+
+Cloud-computer replacement persistence remains unqualified, and the release
+is held. Reset can interrupt work, remove installed apps and packages, and
+lose recent unsynced changes. Adapter update and removal remain unqualified.
+The cleanup helper was read and hashed without execution. [Cloud computer lifecycle](https://docs.x.ai/grok-bot/computer-and-apps#update-recover-or-reset-the-computer)
 
 The earlier one-Bot, bot-scoped Hosts probe used the `289ddbff53fe6f611353bf2a749e9598700bf68e`
 ZIP. Its staged snapshot matched all 17 files and the Bot reported the expected
