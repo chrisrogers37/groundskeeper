@@ -59,6 +59,45 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(message, result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def verify_delivery(self, *, tag="v0.2.0-rc.2", revision=None):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/verify_release.py"), "--rev",
+             revision or self.revision, "--tag", tag, str(self.output)],
+            capture_output=True, text=True, check=False,
+        )
+
+    def test_delivery_accepts_exact_builder_outputs(self):
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.verify_delivery()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_delivery_rejects_wrong_commit_or_tag(self):
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for tag, revision in (("v0.2.0-rc.2", "0" * 40),
+                              ("v0.2.1", self.revision),
+                              ("v0.2.0-rc.2\nextra", self.revision)):
+            with self.subTest(tag=tag, revision=revision):
+                result = self.verify_delivery(tag=tag, revision=revision)
+                self.assertEqual(result.returncode, 1, result.stderr)
+
+    def test_delivery_rejects_changed_files(self):
+        result = self.build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name, contents in (("groundskeeper-0.2.0-muse.zip", b"substituted"),
+                               ("SHA256SUMS", b""), ("extra.zip", b"unexpected")):
+            with self.subTest(name=name):
+                path = self.output / name
+                original = path.read_bytes() if path.exists() else None
+                path.write_bytes(contents)
+                result = self.verify_delivery()
+                self.assertEqual(result.returncode, 1, result.stderr)
+                if original is None:
+                    path.unlink()
+                else:
+                    path.write_bytes(original)
+
     def test_reproducible_archives_exact_members_and_manifest(self):
         write(self.source / "ignored/private.txt", "Must stay outside all archives.\n")
         other = self.base / "other-release"

@@ -14,8 +14,8 @@ The rows identify the source revision and scope of each observation.
 | Codex CLI 0.171.0-alpha.13.2 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through a local Git checkout | Installed and removed through the user manager | All four installed skill bodies read in a fresh named turn | Installed Hosts skill read in a fresh ordinary-wording turn | Native skill loading through file reads in both turns | Complete installed cleanup reference read matched source bytes in both turns | Local command reads in a read-only sandbox | Disposable marker read in both turns | unverified | 2026-11-30 02:32 UTC | Local probes only. | Install, update and removal lifecycle at source `f26ba9632131e4dd811436ba483d4ee3aa0c5043`. | Private receipt `reports/codex-cli.md` |
 | Codex app 26.1120.50957 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through the shared Codex user-manager registration | Consumed the CLI-managed installation | All four installed skill bodies read in a fresh named task | Installed Hosts skill read in a fresh ordinary-wording task | Native skill loading through file reads in both tasks | Complete installed cleanup reference read matched source bytes in both tasks | Projectless local tasks with command reads | Disposable marker hash matched in both tasks | unverified | 2026-11-30 02:35 UTC | App-managed lifecycle and cloud or remote access unverified. | Earlier app manifest and capability inspection. | Private receipt `reports/codex-app.md` |
 | Cursor 3.32.10 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `8c2b9815aa184f86af90ef70206bb5a0c155b083` through the local plugin folder | All 13 local files matched the pin. Test copy retired. | All four skills listed in the picker. Hosts selected for the named test. | The corrected fresh task found Hosts through a bounded search and read its installed skill body. | Native loading through file reads in the named and corrected ordinary tasks | Native records show the expected reference path and full line count. Raw returned bytes unavailable. | Native local file reads | Exact disposable marker returned in all three tasks | unverified | 2026-11-30 03:03–03:19 UTC | Grok 4.7 selected after the Sonnet and Sol usage refusals. Existing hooks stayed in place. | Import settings and Claude transcript importer inspected on 3.31.15. | Private receipts `reports/cursor-native.md` and `cursor-native/ordinary-corrected-readback.json` |
-| Grok Bot 1.3.0 | macOS controller, personal cloud computer shared by the account's Bots | Full 17-file ZIP from `ec9ace6014ca8935835f9e138c11703d447b7169` | Four native user-scope private skill records linked to pinned originals in `/workspace` | All four before and after a client restart and in 18 personal Bots | One correct selection per skill in four separate fresh Bots | Native app responses reported loading all four adapters and originals | App responses reported reading all bundled references. Post-restart download matched all 17 originals and four unchanged adapters. | Native private skills, chat attachment and cloud workspace reads | All four reported unavailable when their original files were temporarily absent | unverified | 2026-11-30 UTC | Native ZIP plugin installer unavailable. One cloud Reset produced conflicting computer observations. Replacement persistence, update and removal unqualified. | Earlier one-Bot Hosts adapter probe. | Private receipts `full-pack-receipt.json`, `native-registration-receipt.json`, `installed-readback-comparison.json`, `post-restart-readback-comparison.json` |
-| Muse personal app 14.1 (com.meta.endo) | macOS controller, personal Linux VM | Full 14-file Muse ZIP from `289ddbff53fe6f611353bf2a749e9598700bf68e` | Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. Test copy retained. | All four found in the named chat response | Hosts selected from ordinary wording | App responses reported loading Hosts in both fresh chats | Installed cleanup reference matched pinned bytes. Both app responses reported reading it. | Native attachment and VM file readback | Complete installed member set and hashes matched | unverified | 2026-11-30 04:27–04:32 UTC | Loader stdout and model identity unavailable in the UI. Update and removal unqualified. | A 13.1 synthetic probe and earlier 14.1 read-only preflight. | Private receipts `native-zip-receipt.json`, `muse-readback-comparison.json` |
+| Grok Bot 1.3.0 | macOS controller, personal cloud computer shared by the account's Bots | Full 17-file ZIP from `ec9ace6014ca8935835f9e138c11703d447b7169` | Four native user-scope private skill records linked to pinned originals in `/workspace` | All four before and after a client restart and in 18 personal Bots | One correct selection per skill in four separate fresh Bots | Native app responses reported loading all four adapters and originals | App responses reported reading all bundled references. Post-restart download matched all 17 originals and four unchanged adapters. | Native private skills, chat attachment and cloud workspace reads | All four reported unavailable when their original files were temporarily absent | unverified | 2026-11-30 UTC | Native ZIP plugin installer unavailable. One cloud Reset produced conflicting computer observations. Replacement persistence unqualified. Disposable lifecycle evidence below. | Earlier one-Bot Hosts adapter probe. | Private receipts `full-pack-receipt.json`, `native-registration-receipt.json`, `installed-readback-comparison.json`, `post-restart-readback-comparison.json` |
+| Muse personal app 14.1 (com.meta.endo) | macOS controller, personal Linux VM | Full 14-file Muse ZIP from `289ddbff53fe6f611353bf2a749e9598700bf68e` | Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. Test copy retained. | All four found in the named chat response | Hosts selected from ordinary wording | App responses reported loading Hosts in both fresh chats | Installed cleanup reference matched pinned bytes. Both app responses reported reading it. | Native attachment and VM file readback | Complete installed member set and hashes matched | unverified | 2026-11-30 04:27–04:32 UTC | Loader stdout and model identity unavailable in the UI. Disposable update and removal evidence below. | A 13.1 synthetic probe and earlier 14.1 read-only preflight. | Private receipts `native-zip-receipt.json`, `muse-readback-comparison.json` |
 | Muse Code (candidate; version unknown) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Not a v1 target; no Muse Code manifest. Separate from personal Muse. | Primary docs and upstream manifest inspected; no Muse CLI found on the observed Mac PATH. | unverified |
 
 Target access records file or environment reads, program execution and app or
@@ -193,14 +193,65 @@ Cloud-computer replacement and filesystem wipe behavior remain unknown and
 are accepted limits of the current qualification. Reset can interrupt work,
 remove installed apps and packages, and lose recent unsynced changes. Recovery
 uses the pinned archive and any surviving verified records. The acquisition
-test covered the currently reachable computer. Adapter update and removal
-remain unqualified. The cleanup helper was read and hashed without execution.
+test covered the currently reachable computer. The disposable lifecycle checks
+below cover adapter update and removal. The cleanup helper was read and hashed
+without execution.
 [Cloud computer lifecycle](https://docs.x.ai/grok-bot/computer-and-apps#update-recover-or-reset-the-computer)
 
 The earlier one-Bot, bot-scoped Hosts probe used the `289ddbff53fe6f611353bf2a749e9598700bf68e`
 ZIP. Its staged snapshot matched all 17 files and the Bot reported the expected
 Hosts reference read and missing-source response. The four user-scope skills
 supersede that proof of concept.
+
+### Disposable Grok Bot and Muse lifecycle checks
+
+On November 30, separate test names kept the canonical installations available.
+The Grok test created four native user-scope pointer records, verified them in
+a newly created Bot, and updated the same four IDs from the verified
+`ec9ace6014ca8935835f9e138c11703d447b7169` package to a local build of
+`d98c4ad67940bf8188ed65b361273e6e65977c87`. Only packaged documentation changed
+between those revisions; the canonical skill and helper bytes did not change.
+An independent download matched all 17 new-stage files and the four updated
+wrapper hashes. A second new Bot loaded all four new pins and markers, with a
+canonical skill as a positive control.
+
+One immediate native load after a successful edit returned the old pointer.
+Read-only reconciliation returned the new body without repeating the write.
+The observation establishes that native loading can lag; its observed delay
+is not a guaranteed refresh interval. Native deletion subsequently removed
+the four exact test IDs. A third new Bot found none of the test names by native
+load or search, while all four canonical skills loaded. Source stages and
+canonical records were preserved.
+Receipts include `update-receipt.json`, its count correction, and
+`update-snapshot.zip`. Filesystem folder counts describe the synced mirror,
+not a complete service-record inventory.
+
+Muse received two locally built 14-file fixture ZIPs derived from the accepted
+release. Fixture folder and metadata names, descriptions and sibling references
+were adjusted before hashing; each of the four skill bodies carried an A or B
+marker. Supporting reference and helper files retained their release bytes.
+Independent downloaded snapshots matched all 14 installed files before and
+after update. Fresh chats discovered all four names and read A, then B, with
+the canonical Hosts skill as a positive control.
+
+An extra owned conflict file caused the Muse update preflight to refuse while
+all 14 installed A files remained unchanged. After separately retiring that
+fixture, the app moved the receipt-matched A directories to recoverable Trash
+and copied verified B files into the absent destinations. Removal then moved
+only the four receipt-matched B directories to recoverable Trash. Downloaded
+receipts recorded each Trash ID and matching baseline/final inventories of
+the 22 canonical and unrelated probe files. Staging and recovery copies remain
+available. Another fresh chat found no test names through native skill search
+and found all four canonical skills as positive controls. Receipts include
+the A and B snapshots, `conflict_gate_record.json`
+and `receipt_removal.json`.
+
+These observations qualify the tested native-record and custom-directory
+routes using disposable names. They do not establish marketplace lifecycle,
+cloud replacement, helper execution, or interruption recovery in the live
+apps. Native calls and discovery results are app-reported; downloaded file
+comparisons are independent. Partial-outcome recovery also has bounded guide
+application checks, without injected failures in live service mutations.
 
 ### Hosted checks
 

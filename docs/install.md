@@ -18,8 +18,8 @@ to make discovery pass.
 | Codex CLI | User-scope manager with a local Git checkout. | `codex plugin marketplace add /absolute/source-checkout --json`, then `codex plugin add groundskeeper@groundskeeper-dev --json`. The tested catalog required a Git checkout. | The earlier lifecycle test advanced the enabled version by repeating plugin add after moving the source checkout to the pinned candidate. | Confirm one enabled copy and compare the actual installed reference bytes with the selected commit. | Remove the exact plugin with `codex plugin remove groundskeeper@groundskeeper-dev --json`. Remove the catalog if it was added for that managed copy and has no other users. |
 | Codex app | Projectless local tasks used the existing Codex user-manager registration. | The app consumed the CLI-managed installation. A separate app-managed installation remains unqualified. | App pickup of an update remains unverified. | Compare the actual reference bytes read in the app task trace with the selected commit. | The test plugin and catalog were removed through the CLI manager after the app tasks. App-managed removal remains unqualified. |
 | Cursor | Local editor discovery from a user-local plugin folder. | Place `.cursor-plugin/plugin.json` and the canonical skills in a fresh folder under `~/.cursor/plugins/local`. Check the native skill picker. [Cursor local plugin guide](https://cursor.com/docs/plugins#test-plugins-locally) | Native update and duplicate-source behavior remain unqualified. | Compare the local copy against the selected commit, then inspect runtime read evidence separately. | Verify the owned copy before moving it out of the scan root. Check a fresh picker for the removed entries. Marketplace removal remains unqualified. |
-| Grok Bot (personal private skills) | Four user-scope records and one pinned release in the account’s shared cloud workspace. | Verify the selected GitHub release or attached ZIP, then stage the originals and reuse or register the four private skills using the [Grok Bot steps](#grok-bot-private-skill-installation). | Stage and verify the next commit before updating the exact four owned records. Update remains unqualified. | Compare all downloaded staged members and check native skill loading in fresh Bots. | Remove only the recorded user-scope entries. Verify removal before retiring their staged release. Removal remains unqualified. |
-| Muse personal app | Custom skills in the personal Linux VM. | Attach the full Muse ZIP and install the original files into absent custom-skill destinations. Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. | Follow the prior-receipt collision rules below. Update remains unqualified. | Download a snapshot from the installed paths and compare the complete member set, byte lengths and hashes. The tested metadata has no version field. | Muse documents individual-file deletion through Library → System files. Pack removal remains unqualified. |
+| Grok Bot (personal private skills) | Four user-scope records and one pinned release in the account’s shared cloud workspace. | Verify the selected GitHub release or attached ZIP, then stage the originals and reuse or register the four private skills using the [Grok Bot steps](#grok-bot-private-skill-installation). | Stage and verify the next commit before updating the exact four owned records. Disposable four-record update verified; see the lifecycle steps below. | Compare all downloaded staged members and check native skill loading in fresh Bots. | Remove only the recorded user-scope entries. Verify removal before retiring their staged release. Disposable native removal verified; preserve shared stages. |
+| Muse personal app | Custom skills in the personal Linux VM. | Attach the full Muse ZIP and install the original files into absent custom-skill destinations. Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. | Use the receipt-matched custom-directory route below; verified with four disposable fixtures. | Download a snapshot from the installed paths and compare the complete member set, byte lengths and hashes. The tested metadata has no version field. | Use recoverable Trash for the four receipt-matched custom directories, then verify fresh discovery; tested with disposable fixtures. |
 | Muse Code | Not a v1 target. | Unknown; no manifest is shipped. | Unknown. | Unknown. | Unknown. |
 
 ## Revision evidence
@@ -131,13 +131,30 @@ release assets.
    verification results; no file rewrite is required. The user can retain the receipt,
    verified ZIP and manifest off the cloud computer. [Private skill library](https://docs.x.ai/grok-bot/skills-routines-and-automations#save-a-skill)
 
-For an update, verify the new release at a new pinned path, read back the
-previous four record IDs and bodies, and update only those owned `user`
-records. Verify every pointer and repeat fresh-Bot checks before retiring the
-previous stage. For removal, record the installed IDs and remove only those
-four owned user-scope records, then confirm fresh Bots no longer discover
-them. Retire their pinned directory only once no other record needs it.
-Update and removal remain unqualified.
+### Grok Bot update and removal
+
+The user-scope library is shared across the account. To test alongside a live
+install, use distinct disposable names and verified test stages. Record each
+test ID at creation and confirm it differs from the live IDs before editing.
+
+- **Update.** Verify the new release at a new pinned path before changing a
+  pointer. Match the four exact owned IDs, scope and bodies to the receipt.
+  Use native `UpdateSkill` with action `write`, the exact ID, the same name and
+  description, scope `user`, and the new pinned body. Use native `Skill(name)` to
+  read back each body. Synced workflow files are read-only mirrors for this
+  procedure. Both the catalog and native loading can lag after a successful
+  save. Reconcile through bounded read-only reloads without repeating the write.
+- **Remove.** Match the exact owned IDs, scope and bodies to the receipt.
+  Use native `UpdateSkill` with action `delete` and each exact ID. Confirm each
+  name fails to load and is absent from search in a fresh Bot with the relevant
+  library enabled. Confirm an unrelated known-good skill still loads there.
+- **Reconcile and retire.** Record each observed result by ID. If an operation
+  is partial or its result is unknown, retain both stages and read back each
+  affected native record before retrying any change. After update, use a fresh
+  Bot to load all four names and verify their new pins and reference bytes.
+  For an isolated test, also load an existing live skill as a positive control.
+  Inventory shared consumers separately before retiring either stage. Preserve
+  a stage while any record may still need it.
 
 Cloud Reset affects every Bot on the account. With explicit authorization,
 checkpoint the Bots and verify off-computer backups before a single Reset
@@ -193,11 +210,32 @@ strips leading frontmatter, maps only exact backticked sibling names and copies
 supporting files byte for byte. Its receipt records the source revision and
 output hashes. The export is a local copy for separate delivery.
 
-Record partial or unknown delivery as such. An update can replace only a
-prior output whose complete file set and hashes match this pack's earlier
-delivery receipt. Changed, extra, foreign or unverifiable files stop the
-update. Keep the original file bytes and preserve any existing synthetic
-probe until its retirement is separately authorized.
+### Personal Muse update and removal
+
+For isolated testing alongside an installed pack, build fixture ZIPs with
+distinct synthetic names. Match folder names to metadata names, update sibling
+references before hashing, and use neutral descriptions to avoid routing
+ordinary requests to fixtures.
+
+- Before update or removal, compare every intended directory's complete
+  member set, byte lengths and hashes with its prior delivery receipt. Stop
+  before mutation if any member is changed, extra, foreign or unverifiable.
+  Preserve unrelated directories and probes.
+- For an update, stage and verify the new ZIP. Move only the receipt-matched
+  old directories to a recoverable location outside discovery, then copy into
+  the now-absent destinations. Compare the installed snapshot with the new ZIP.
+  In a fresh chat, use native `skill_search` and load the actual skill bodies
+  to confirm discovery and the new revision.
+- For removal, use Muse's recoverable Trash for the exact receipt-matched
+  directories. In a fresh chat, confirm all four names are absent from native
+  `skill_search` and an unrelated known-good skill is still discoverable.
+- Keep a receipt for each folder's original path, verified inventory and
+  observed outcome, including any recovery location. If a step is partial or
+  unknown, read back the relevant paths and reconcile the receipts before
+  retrying. Record a folder as complete when its full inventory and hashes
+  match the intended new release, resume copying only when its destination is
+  confirmed absent and its recovery source is verified, and stop for changed,
+  partial or unknown destinations.
 
 Skill loading in Muse's Linux runtime does not establish access to another
 computer. The observed native Mac connection had no shell or program runner.
@@ -205,6 +243,9 @@ Terminal recovery, restart and guarded cleanup were unavailable through that
 connection. Installing a transport or enrolling a host is separate work.
 
 ## Qualification boundary
+
+For Grok Bot or Muse, a failed known-good discovery control leaves absence
+inconclusive, so retain the staging and recovery copies.
 
 Use the actual loaded Groundskeeper skill for a harmless, authorized observation
 and a reference read/hash comparison. For the session-local Claude CLI route,

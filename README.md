@@ -6,7 +6,7 @@ session recovery and handoff across systems, connection discovery and repair,
 and resource inspection on the target machine. Operations depend on the
 selected app, target OS and available capabilities.
 
-The 0.2.0 release candidate contains four canonical skills covering 18
+The 0.2.0 package contains four canonical skills covering 18
 procedures, a guarded cleanup helper and a deterministic personal-Muse exporter.
 The [support record](docs/support.md) documents the Claude Code and Codex CLI
 manager lifecycles, native Claude CLI and Desktop Code invocation, and
@@ -17,7 +17,9 @@ private skills loaded the staged originals. Fresh Bots selected all four from
 ordinary wording. After a desktop restart, all four loaded again and the
 downloaded snapshot matched the full 17-file pack. Grok Bot ZIP plugin
 installation and cloud-computer replacement remain unverified. The support
-record tracks live host operations separately.
+record tracks live host operations separately. Disposable four-skill tests cover
+Grok native-record updates/removal and Muse custom-directory updates/removal,
+including collision refusal and fresh-session discovery.
 
 | Entry point | Scope |
 | --- | --- |
@@ -33,8 +35,8 @@ unknown eligibility also preserves the target. Cleanup apply has a separate
 acceptance gate and no substitute deletion backend.
 
 See [installation and managed copies](docs/install.md), [native acceptance](docs/support.md)
-and [upstream attribution](UPSTREAM.md). The release candidate is intended for
-private distribution.
+and [upstream attribution](UPSTREAM.md). The package is intended for private distribution.
+Maintainers can [draft a release from verified CI artifacts](https://github.com/chrisrogers37/groundskeeper/blob/main/docs/release.md#draft-a-release-from-ci).
 
 To install or recover Groundskeeper in Grok Bot, give the selected Bot the
 [private skill install guide](docs/install.md#grok-bot-private-skill-installation)
