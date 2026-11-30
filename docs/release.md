@@ -7,9 +7,9 @@ a release directory name that does not exist.
 
 ```sh
 revision=REPLACE_WITH_FULL_COMMIT_SHA
-python3 scripts/validate_pack.py
-python3 scripts/checks.py
-python3 scripts/build_release.py --rev "$revision" --output /absolute/new-release-directory
+python3 scripts/validate_pack.py &&
+python3 scripts/checks.py &&
+python3 scripts/build_release.py --rev "$revision" --output /absolute/new-release-directory &&
 (cd /absolute/new-release-directory && shasum -a 256 -c SHA256SUMS)
 ```
 
