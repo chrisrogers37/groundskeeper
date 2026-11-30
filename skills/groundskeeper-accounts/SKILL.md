@@ -1,6 +1,6 @@
 ---
 name: groundskeeper-accounts
-description: Use when checking which account an agent app, CLI, website or browser extension uses, checking its quota or reset time, switching an existing login, or signing an extension into an authorized account.
+description: Use when checking which account an agent app, CLI, website or browser extension uses, checking its quota or reset time, relogging an app or CLI, switching an existing login, or signing an extension into an authorized account.
 ---
 
 # Groundskeeper Accounts
@@ -16,19 +16,19 @@ Operate the selected installed surface. Application OAuth development is outside
 | A3 | Relog/switch: selected surface's native account picker or supported sign-out/sign-in flow. | Account control for the exact surface and requested existing account, plus current shared-credential impact evidence. | Changes authentication on that surface; verify its identity afterward. Recovery and other surfaces are separate results. |
 | A4 | Authenticate extension: named extension's own sign-in control in the selected browser profile. | Extension UI and authorized account selection; personal consent may require the user. | Changes extension authentication; read back its account inside the extension. Browser-profile login and bridge connectivity prove neither. |
 
-For disruptive relogging, use `groundskeeper-sessions` **Recovery checkpoint**, then **Restart/resume** only when requested. For session recovery, preserve the meaningful local title or the user's replacement on the same native session. Check a mapped viewer entry only when the user requested viewer access or the recovery scope includes previously observed exposure. A local-only recovery completes with local readback. Unknown prior exposure gives no authority to enable it. Bridge and Remote Control checks use `groundskeeper-connections`.
+For disruptive relogging, use `groundskeeper-sessions` **Recovery checkpoint** and **Finish reconfiguration** as the canonical record and completion contract. Use **Restart/resume** only within existing authority. Preserve the same native session, history, workspace and meaningful title. Check a mapped viewer only when requested or restoring previously observed active access within scope; unknown prior exposure gives no authority to enable it. Bridge and Remote Control checks use `groundskeeper-connections`.
 
 ## Before a change
 
 Refresh action-critical identity/activity and inspect known sessions sharing the credential within the requested scope. State observed or unknown impact; preserve unrelated work. Ask only if the impact exceeds existing authorization. Never kill all provider processes or copy credentials.
 
-If the executor or access path may disappear, first load `groundskeeper-sessions` **Recovery checkpoint**. Establish the exact supported recovery command/control for this session, write it with the host, account, owner, native ID, workspace and applicable requested settings in the checkpoint. Read it back from a location the recovery executor can reach, and tell the user where it is. A generic “resume after login” is insufficient. If the exact route cannot be established, hold sign-out and report that missing prerequisite. Preserve pending actions and unknown receipts. Do not replay them after login.
+If the executor or access path may disappear, first complete and read back the canonical checkpoint. Retain observed prior and requested identities, nondefault profile/config home, credential-source override names/presence only, and the supported sign-in and recovery routes/executors. Prefer an existing durable artifact; otherwise use an identified durable note reachable after disruption and tell the user where it is. An unresolved recovery route or unreadable checkpoint holds sign-out. Preserve pending actions and unknown receipts without replay.
 
-Use an already authorized existing account without another approval. Hand off only a step that requires the user's own interaction; afterward resume same-surface verification. An automatic browser login must still be checked against the requested identity.
+Use an already authorized existing account without another approval. Hand off only a step that requires the user's own interaction; afterward resume same-surface verification. Check automatic browser login against the requested identity. On failure or mismatch, hold dependent recovery/work and report; restoring the prior account requires existing authority and a supported route. Report stored login separately from the account verified for an already-running session. Credential hot-reload and unobserved live identity remain unknown; do not infer a required restart.
 
 ## Reporting limits
 
-For every quota report include `usage; window; reset; observation source; observation time`, writing unknown for each missing field, including an unavailable timestamp. Historical observations remain historical. A passed reset does not establish current capacity. At a quota dialog report its text, choices and reset; select nothing. Never submit a prompt to measure quota, buy capacity or switch to API billing as an implicit recovery step.
+For every quota report include one row per window: `surface/profile; account; usage; window; reset label/date/timezone; observation source; observation time`, writing unknown for each missing field. Historical observations remain historical. A passed reset does not establish current capacity. At a quota dialog report its text, choices and reset; select nothing. Never submit a prompt to measure quota, buy capacity or switch to API billing as an implicit recovery step.
 
 A permission or safety denial stops that action. An unclear refusal remains unresolved; do not bypass it through another tool or lower-level files. A documented capability gap permits an independently authorized native route; report that route's result, without claiming the unavailable integration worked.
 

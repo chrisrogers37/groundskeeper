@@ -14,7 +14,9 @@ A separate recovery observed an exact background session come back with its orig
 
 ## Claude terminal sessions
 
-Use the session skill's **Restart/resume** procedure, routed from this skill's entry point, when restart is authorized. Its **Exact Claude recovery** reference distinguishes an existing background job (reuse saved options) from a conversation with no background job (explicit launch options), and requires empty stdin. In Claude Code 2.1.332, overriding an existing job's flags created a copy; inherited script input became a chat message. Neither is an acceptable passive recovery.
+If the exact terminal conversation is still running, first inspect its installed version's native in-session connection/status control for a supported in-place restore. Confirm current state, target and effect before acting. This reference supplies no universal terminal restore command. An unavailable control leaves restoration unresolved; it does not authorize restarting work.
+
+When restart is within existing authority, use the session skill's **Restart/resume** procedure, routed from this skill's entry point, and **Exact Claude recovery** in its `references/native-sessions.md` for the canonical ownership, saved-options and empty-stdin procedure.
 
 Live recovery retained the same conversation ID and original workspace; native logs reported RC active under the selected account. Verify those outcomes again for the current target. Requested/configured model and effort do not prove the served model. Background recovery does not prove terminal attachment or phone access; both remain unverified until observed.
 

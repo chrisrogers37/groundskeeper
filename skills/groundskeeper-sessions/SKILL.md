@@ -24,17 +24,23 @@ Use [native session procedures](references/native-sessions.md) for each route, c
 
 ## Recovery checkpoint
 
-Before a change that could end the executing session, write and read back this record in an existing task artifact:
+Before a change that could end the executing session, use an existing durable task artifact when available. Otherwise write a plain durable note at an explicitly identified location reachable by the recovery executor after disruption. Read back this required record; write `unknown` for an unobserved field and omit only inapplicable fields:
 
 - Target host/user/OS/shell, selected app/surface and original owner (app, IDE, foreground terminal or supervisor), native ID, cwd/worktree, activity and meaningful title.
-- Requested account identity/surface and observed organization when relevant. Store no credentials.
+- Observed pre-change account identity and requested account identity, each with its surface/profile, source and observation time; observed organization when relevant. Distinguish stored login from the account verified for a live process, which may remain unknown.
+- Nondefault profile/config home and how it is selected. Record relevant credential-source override names and presence only, never values or credential material.
+- Supported sign-in route and executor, including any user-only interaction; exact supported recovery command/control and who can execute it after disruption.
 - Prior viewer access as active, inactive, unknown or not applicable. Record its mapped session identity and title when known, and the user's requested restoration.
 - Relevant settings and permission mode only. Distinguish requested, configured and served model/effort where applicable.
-- Pending actions, known or unknown receipts, exact supported recovery route and relevant artifact pointers.
+- Current goal, next step, pending actions, known or unknown receipts and relevant artifact pointers. Preserve unknown receipts without replay.
 
-Read it back from a location reachable by the recovery executor and tell the user where it is before disruption. Preserve original history and workspace. An observation needs no checkpoint.
+Tell the user the reachable location before disruption. Hold the disruptive change if the checkpoint cannot be read back or the exact recovery route is unresolved. Preserve original history and workspace; no checkpoint registry is needed. An observation needs no checkpoint.
 
 ## Finish reconfiguration
+
+Report the outcome against the checkpoint: requested versus observed identity for the selected surface/profile; stored login and verified live-process account separately; same native ID, original workspace and history; relevant requested/configured/served settings; remaining unknowns and pending receipts. A stored login change does not establish that an existing process picked it up. Inspect current native behavior before deciding whether a restart is required, and perform it only within existing authority.
+
+On failed sign-in or an identity mismatch, hold dependent recovery/work and report the requested and observed identities, failed step and reachable checkpoint. Restore the prior account only when existing authority covers that action and its supported route is established. Never replay an unknown action receipt as recovery.
 
 Use the **Rename** check on the existing native session. Preserve the checkpointed meaningful title or the user's replacement. Derive a descriptive project/task title only when the user requested naming or a recorded preference covers it. Verify the local displayed title. If Rename is unavailable, report that result and preserve the session.
 

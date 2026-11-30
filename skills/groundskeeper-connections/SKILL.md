@@ -1,6 +1,6 @@
 ---
 name: groundskeeper-connections
-description: Use when Remote Control disconnects or needs its status checked, an authenticated assistant extension has a disconnected bridge, or a requested remote computer or session needs discovery or access through existing SSH or another authorized connection.
+description: Use when Remote Control disconnects, needs its status checked, or is requested to be enabled or restored, an authenticated assistant extension has a disconnected bridge, or a requested remote computer or session needs discovery or access through existing SSH or another authorized connection.
 ---
 
 # Groundskeeper Connections
@@ -27,9 +27,11 @@ Status uses passive observations. Do not send a diagnostic message or start/pair
 
 Before changing state, confirm the exact target and normal control focus. An unrelated dialog or uncertain focus blocks input. Prefer an explicit state-setting control. Use a toggle only if the observed current state is opposite the requested state. A timed-out mutation requires passive reconciliation. Wait for evidence of non-execution or a supported idempotent route before retrying. Reloading a viewer through a supported read-only control is separate from toggling exposure.
 
+For a still-running terminal conversation, first inspect that installed version's supported in-session connection/status control for an in-place restore. Establish its actual effect before use. If no such route is established, report the gap; consider **Restart/resume** only when separately within existing authority. Do not infer a terminal command from a Desktop toggle.
+
 ## Remote-host discovery
 
-Identify the controller runtime separately from the target host, user, OS, shell and operation. Use existing authorized access from the controller. Target execution of a bundled helper requires a verified copy on that target. Skip rediscovery of a verified host/route.
+Identify the controller runtime separately from the target host, user, OS, shell and operation. Use existing authorized access from the controller. Before target execution, read back the actual helper bytes/hash and compare with that file at the exact selected source commit; a matching reference or version is insufficient. For cleanup this means `scripts/cleanup.py` in the loaded hosts skill, followed by its separate runtime qualification. A fresh copy/transfer requires separate authorization; preserve unknown existing files. Skip rediscovery of a verified host/route.
 
 | Resolve | Bounded evidence |
 | --- | --- |
@@ -45,4 +47,4 @@ Example: a Linux workstation's app declares a CLI outside PATH. Its help and exa
 
 A missing alias does not prove the host is unreachable. If bounded existing observations leave the target/route unresolved, ask for the smallest missing fact. Do not guess addresses, scan the network, install a service, enroll a host or create a tunnel.
 
-See [native access observations](references/native-access.md) for surface-specific limits. A permission or safety denial stops the action. An unclear refusal remains unresolved. An independently authorized native route can address a verified capability gap.
+See [personal Muse native access observations](references/native-access.md) for that inspected route's limits. A permission or safety denial stops the action. An unclear refusal remains unresolved. An independently authorized native route can address a verified capability gap.

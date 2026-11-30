@@ -1,5 +1,9 @@
 # Remote-host discovery for Mini Ops
 
+Historical design and evidence for the Mini Ops source named below. Names,
+capability premises and outcomes describe that revision; current Groundskeeper
+guidance and acceptance are recorded separately in [support](../support.md).
+
 Status: Remote-host discovery implemented locally. Installation and release remain separate.
 
 ## Decision

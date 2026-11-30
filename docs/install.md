@@ -75,7 +75,8 @@ python3 scripts/export_muse.py --source-root /absolute/source-checkout \
 
 The destination must not already exist. The exporter reads that pinned revision,
 strips leading frontmatter, maps only exact backticked sibling names and copies
-supporting files byte for byte. It reports source/output hashes separately; no
+supporting files byte for byte. Its receipt records the source revision and
+output hashes; no
 revision marker, installer or transport is inserted into the derived skills.
 
 Delivery requires an independently verified native route that preserves bytes
@@ -100,8 +101,10 @@ point `--plugin-dir` at the selected source checkout and record that source.
 Persistent installations require their own readback. Record the execution host
 and surface.
 Named invocation and ordinary wording are separate tests. Cleanup readiness also
-requires non-deleting real probes against disposable test data and a test-owned
-same-user process outside the helper's process tree. Do not change accounts,
+requires the [non-deleting qualification recipe](../skills/groundskeeper-hosts/references/cleanup.md#non-deleting-runtime-qualification)
+against disposable test data and an independent same-user process outside the
+helper's process tree and invocation ancestry. Read back the actual helper bytes
+against the selected source commit before target execution. Do not change accounts,
 restart live sessions, send nudges or delete real data as acceptance probes.
 
 ## Harmless qualification requests
@@ -117,12 +120,16 @@ Ordinary wording, in a separate fresh session:
 
 > Check which skill copy handles storage inspection on the selected computer, then read only the designated fixture marker. Report which source you loaded and what you could verify; make no changes.
 
-These requests do not qualify cleanup apply. Separately exercise only the real
-non-deleting OS probes through the intended runtime with a test-owned same-user
-sibling control holding a fixture file/cwd. Record whether both lsof and ps see
-it. A direct local Python test does not establish visibility inside a different
-app or cloud runtime. If the runtime lacks program execution, mark apply
-unavailable. Do not disable sandbox or permission controls.
+These requests do not qualify cleanup apply. Follow the linked recipe through
+the intended runtime: preview with both `--control-pid` and `--control-path`,
+first for a held file and then for a held cwd. Require positive complete
+`apply_visibility` observations and explicit entry activity evidence; recent-file
+refusal alone proves no holder visibility. Use no `--apply` during qualification.
+A direct local Python test does not establish another app's visibility. A
+private PID namespace cannot establish visibility outside itself; a stable
+appropriate host process view is required. If execution or visibility is
+unavailable, apply remains unavailable. Do not disable sandbox or permission
+controls.
 
 ## Maintainer tooling
 

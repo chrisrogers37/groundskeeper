@@ -1,7 +1,9 @@
 # Native acceptance
 
-Groundskeeper 0.2.0 has a qualified temporary Claude CLI load and a
-separately tested Linux cleanup runtime. The table separates
+Earlier Groundskeeper 0.2.0 source revisions had a temporary Claude CLI load and
+separate Linux cleanup tests. Those receipts are historical: the revised skills
+and helper require fresh qualification before any current acceptance claim.
+The table separates
 discovery, invocation, supporting-file resolution and operation outcomes by
 controller surface and runtime. Record the exact app version and source commit
 for each observation. A temporary process load and a persistent installation
@@ -9,7 +11,7 @@ have separate results.
 
 | Surface/version | Controller/runtime OS | Package revision/source | Installed | Discovered by name | Discovered by ordinary wording | Invoked | Supporting files resolved | Target access | Harmless operation result | Guarded cleanup apply | Observation time | Limitation | Earlier evidence | Evidence receipt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `9e78204136084bb9cc317a00c46b142fb3a3ca5b` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in the ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-29 23:23:29 UTC | No MCP or hook events observed. Other ordinary-wording routes unverified. | Historical CLI row below. | Private receipt `native-readback-final-fix-verification.json` |
+| Claude Code CLI 2.1.332, Sonnet 5.5 (historical) | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `9e78204136084bb9cc317a00c46b142fb3a3ca5b` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in the ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-29 23:23:29 UTC | No MCP or hook events observed. Other ordinary-wording routes unverified. Later payload changes require fresh qualification. | Earlier historical CLI row below. | Private receipt `native-readback-final-fix-verification.json` |
 | Historical Claude Code CLI 2.1.332 | macOS | Historical source 73df424b8d1e663d2fb887f8e59f60abb0b1095d, local implementation worktree via plugin-dir (Mini Ops 0.1.0) | Temporary process load only | All four names observed | unverified | Four native Skill calls succeeded | Full cleanup reference readback matches that commit | Read capability only; execution/app control untested | Designated fixture marker read | unavailable: runtime probes unqualified | 2026-11-25 23:24 UTC | Existing clauDNA hooks executed despite optional disable settings; ordinary test held. Later source edits require requalification. | Upstream installation is separate. | Private build receipt native-claude-named-b736a744.json and native-claude-readback-verification.json |
 | Claude Desktop Code 7.37095.0 | macOS (earlier observations) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Qualify the selected Desktop Code session independently. | Earlier session/account and Remote Control UI observations; no package invocation. | unverified |
 | Codex CLI 0.171.0-alpha.13 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | CLI and app each need their own evidence; neither is qualified. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
@@ -27,7 +29,7 @@ Cleanup apply requires separate non-deleting probe qualification through the
 actual runtime. Verify bundled file resolution by comparing the complete bytes
 or hash of a read from the installed copy with the exact source commit.
 
-## Groundskeeper 0.2.0 qualification
+## Historical Groundskeeper 0.2.0 qualification
 
 ### Session-local Claude CLI load
 
@@ -42,7 +44,7 @@ matching the exact source commit. The receipt recorded the named and ordinary
 observations at 2026-11-29 23:23:29.259479 UTC and 23:23:29.271645 UTC,
 respectively.
 
-The qualified artifact source is
+The artifact source exercised by this receipt was
 `9e78204136084bb9cc317a00c46b142fb3a3ca5b`. The earlier
 `native-readback-verification.json` receipt covered
 `57686c00d697f4894585276f9b3dba42b6490153`. The native package payload at
@@ -59,7 +61,7 @@ read-only native commands. The private `qualification-context.json` receipt
 was recorded at 23:03:35.729305 UTC, with the command observation in the parent
 session.
 
-A separate SSH-driven native Python run qualified the helper from the same
+A separate SSH-driven native Python run exercised the helper from the same
 artifact source on Linux 6.12.75 aarch64, Python 3.11.2, lsof 4.95.0 and local
 ext4. The private `linux-native-final-fix.json` receipt was recorded at
 2026-11-29 23:23:30.448176 UTC. Remote hash readback matched the source bytes
@@ -78,13 +80,18 @@ apply. Apply deleted the stale fixture and preserved the entry with a held
 file and cwd, the recent entry and both same-device file and directory mount
 entries. The outside sentinel retained its bytes and mode. Native ext4
 GETFLAGS reads were exercised. Setting actual immutable or append-only flags
-was unrun because it required privilege. Deterministic tests exercised refusal
-with those flag values.
+was unrun because it required privilege. At that historical revision, injected
+tests exercised a BSD `st_flags` value and unavailable Linux attribute reads;
+they did not exercise Linux immutable/append-only ioctl values. Those results
+must not be described as native flag-setting acceptance.
 
-Linux cleanup requires the existing runtime qualification gate and a stable
-local ext4 mount namespace. This run qualifies the tested Python and SSH
-runtime and fixture conditions. Installed Codex, Grok Bot, Muse and desktop
-app acceptance remain unverified, as do Windows deletion and export.
+Linux cleanup requires the runtime qualification gate and a stable local ext4
+mount/process view. This historical run exercised only the recorded isolated
+fixture conditions. Visibility inside its private PID namespace establishes no
+visibility of possible holders outside it, and does not qualify ordinary-host
+apply or the revised helper. Installed Codex, Grok Bot, Muse and desktop app
+acceptance remain unverified. Windows deletion is unsupported and refused;
+Windows exporter execution remains unqualified.
 
 ### Managed copy inventory
 

@@ -92,8 +92,11 @@ class CleanupTests(unittest.TestCase):
         self.tree('.cf-old')
         self.tree('other')
         self.assertEqual(cleanup.select_names(self.root, [], '.cf-'), ['.cf-old'])
-        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
-            self.assertNotEqual(cleanup.main(['--prefix', '.cf-', '--apply']), 0)
+        errors = io.StringIO()
+        import pwd
+        with mock.patch.object(pwd, 'getpwuid', side_effect=AssertionError('real home lookup')), mock.patch.object(cleanup, 'runtime_supported', return_value=True), mock.patch.object(cleanup.os, 'scandir', side_effect=AssertionError('real home enumeration')), contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cleanup.main(['--prefix', '.cf-', '--apply']), 2)
+        self.assertIn('apply requires explicit --entry', errors.getvalue())
 
     def test_frozen_explicit_selection_does_not_delete_later_prefix_match(self):
         first = self.tree('.cf-old')
@@ -143,8 +146,112 @@ class CleanupTests(unittest.TestCase):
 
     def test_cwd_inside_selected_tree_survives(self):
         target = self.tree()
-        with mock.patch.object(cleanup.Path, 'cwd', return_value=target):
+        nested = target / 'nested'; nested.mkdir()
+        with mock.patch.object(cleanup.Path, 'cwd', return_value=nested):
             self.preserved('scratch', 'protect')
+
+    def test_existing_bracketed_nested_protection_and_cwd_are_literal(self):
+        target = self.tree()
+        nested = target / 'project [old]'; nested.mkdir()
+        for protected, cwd in [({nested}, self.base), (set(), nested)]:
+            with self.subTest(protected=protected), mock.patch.object(cleanup.Path, 'cwd', return_value=cwd):
+                result = self.apply(['scratch'], protected)
+                self.assertEqual(result.entries[0].status, 'skipped')
+                self.assertIn('protected filesystem identity', result.entries[0].reason)
+                self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+
+    def run_cli(self, arguments):
+        import pwd
+        output, errors = io.StringIO(), io.StringIO()
+        account = SimpleNamespace(pw_dir=str(self.root), pw_name='fixture')
+        with mock.patch.object(pwd, 'getpwuid', return_value=account), mock.patch.object(cleanup.OSProbes, 'bind', return_value=self.probes), contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+            status = cleanup.main(arguments)
+        decoder, objects, rest = json.JSONDecoder(), [], output.getvalue().strip()
+        while rest:
+            value, end = decoder.raw_decode(rest)
+            objects.append(value)
+            rest = rest[end:].lstrip()
+        return status, objects, errors.getvalue()
+
+    def test_cli_preview_with_control_observes_without_deleting(self):
+        target = self.tree()
+        self.probes.visibility = lambda: cleanup.Observation(True, True, 'fixture control observed')
+        with mock.patch.object(cleanup, 'remove_directory', side_effect=AssertionError('preview deleted')):
+            status, output, errors = self.run_cli(['--entry', target.name, '--control-pid', '123', '--control-path', str(self.sentinel)])
+        self.assertEqual((status, errors), (0, ''))
+        self.assertEqual(output[-1]['apply_visibility'], {'complete': True, 'value': True, 'reason': 'fixture control observed'})
+        self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+
+    def test_cli_explicit_apply_removes_only_eligible_selection(self):
+        eligible, protected = self.tree('eligible'), self.tree('protected')
+        nested = protected / 'nested'; nested.mkdir()
+        status, output, errors = self.run_cli(['--entry', protected.name, '--protect', str(nested), '--apply'])
+        self.assertEqual((status, errors), (1, ''))
+        self.assertIn('protected filesystem identity', output[-1]['entries'][0]['reason'])
+        self.assertTrue(protected.exists())
+        status, output, errors = self.run_cli(['--entry', eligible.name, '--apply'])
+        self.assertEqual((status, errors), (0, ''))
+        self.assertEqual(output[-1]['entries'][0]['status'], 'deleted')
+        self.assertFalse(eligible.exists())
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'native Darwin ACL enforcement')
+    def test_native_darwin_acl_presence_preserves_candidates_and_descendants(self):
+        target = self.tree()
+        nested = target / 'nested'; nested.mkdir()
+        sibling = nested / 'sibling'; sibling.write_bytes(b'sibling survives')
+        os.utime(sibling, ns=(self.now - 2 * cleanup.DAY_NS,) * 2)
+        link = target / 'link'; link.symlink_to(self.sentinel)
+        for subject in [target, nested, target / 'old.txt', link]:
+            with self.subTest(subject=subject.relative_to(self.base)):
+                subprocess.run(['/bin/chmod', '-h', '+a', 'everyone deny delete', str(subject)], check=True, capture_output=True)
+                try:
+                    with mock.patch.object(cleanup, 'remove_directory', side_effect=AssertionError('ACL reached remover')):
+                        inspection = self.inspect([target.name])
+                        self.assertTrue(any('ACL' in reason for reason in inspection.entries[0].reasons))
+                        result = cleanup.apply_inspection(inspection, self.probes)
+                        self.assertEqual(result.entries[0].status, 'skipped')
+                    self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+                    self.assertEqual(sibling.read_bytes(), b'sibling survives')
+                finally:
+                    subprocess.run(['/bin/chmod', '-h', '-N', str(subject)], check=True, capture_output=True)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'native Darwin parent ACL boundary')
+    def test_native_parent_delete_only_acl_allows_children_but_other_masks_refuse(self):
+        target = self.tree()
+        for permissions in ['delete_child', 'delete,delete_child', 'delete,writeattr']:
+            with self.subTest(permissions=permissions):
+                subprocess.run(['/bin/chmod', '+a', 'everyone deny ' + permissions, str(self.root)], check=True, capture_output=True)
+                try:
+                    with self.assertRaisesRegex(cleanup.CleanupError, 'ACL'):
+                        self.inspect([target.name])
+                    self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+                finally:
+                    subprocess.run(['/bin/chmod', '-N', str(self.root)], check=True, capture_output=True)
+        subprocess.run(['/bin/chmod', '+a', 'everyone deny delete', str(self.root)], check=True, capture_output=True)
+        try:
+            result = self.apply([target.name])
+            self.assertEqual(result.entries[0].status, 'deleted')
+            self.assertFalse(target.exists())
+        finally:
+            subprocess.run(['/bin/chmod', '-N', str(self.root)], check=True, capture_output=True)
+
+    def test_unknown_darwin_acl_preserves_every_candidate_object(self):
+        target = self.tree()
+        link = target / 'link'; link.symlink_to(self.sentinel)
+        for subject in [self.root, target, target / 'old.txt', link]:
+            denied = subject.lstat().st_ino
+            def unknown(fd, **kwargs):
+                if os.fstat(fd).st_ino == denied:
+                    raise cleanup.CleanupError('Darwin ACL inspection unavailable')
+            with self.subTest(subject=subject.name), mock.patch.object(cleanup.platform, 'system', return_value='Darwin'), mock.patch.object(cleanup, 'darwin_acl', side_effect=unknown), mock.patch.object(cleanup, 'remove_directory', side_effect=AssertionError('unknown ACL reached remover')):
+                if subject == self.root:
+                    with self.assertRaisesRegex(cleanup.CleanupError, 'ACL'):
+                        self.inspect([target.name])
+                else:
+                    inspection = self.inspect([target.name])
+                    self.assertTrue(any('ACL' in reason for reason in inspection.entries[0].reasons))
+                    self.assertEqual(cleanup.apply_inspection(inspection, self.probes).entries[0].status, 'skipped')
+            self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
 
     def test_missing_or_nonliteral_protection_aborts_before_candidate_probes(self):
         self.tree()
@@ -434,6 +541,22 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(result.entries[0].status, 'deleted')
         self.assertFalse(target.exists())
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'Darwin symlink descriptor safety')
+    def test_symlink_acl_open_cannot_block_on_concurrent_fifo_replacement(self):
+        target = self.tree()
+        link = target / 'link'; link.symlink_to(self.sentinel)
+        native_open = os.open
+        def replace_at_open(path, flags, *args, **kwargs):
+            if path == link.name:
+                link.unlink()
+                os.mkfifo(link)
+                self.assertTrue(flags & os.O_NONBLOCK, 'substituted FIFO could block inspection')
+            return native_open(path, flags, *args, **kwargs)
+        with mock.patch.object(cleanup.os, 'open', side_effect=replace_at_open):
+            inspection = self.inspect([target.name])
+        self.assertIn('symlink changed during inspection', inspection.entries[0].reasons)
+        self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+
     def test_replaced_target_before_apply_aborts_remaining_entries(self):
         first = self.tree('a')
         later = self.tree('b')
@@ -463,6 +586,57 @@ class CleanupTests(unittest.TestCase):
         self.assertTrue(first.exists())
         self.assertTrue(second.exists())
         self.assertTrue(all(row.status == 'skipped' for row in result.entries))
+        self.assertTrue(result.entries[1].reason.startswith('not attempted: stopped after a: '))
+
+    def test_stopped_entries_keep_their_own_preview_reasons(self):
+        first, second = self.tree('a'), self.tree('b')
+        (second / 'recent').write_text('new')
+        inspection = self.inspect(['a', 'b'])
+        (first / 'late').write_text('new')
+        result = cleanup.apply_inspection(inspection, self.probes)
+        self.assertIn('not attempted: stopped after a:', result.entries[1].reason)
+        self.assertIn('recent regular file', result.entries[1].reason)
+
+    def test_final_inspection_failure_reason_precedes_incomplete_tree_comparison(self):
+        target = self.tree()
+        inspection = self.inspect([target.name])
+        with mock.patch.object(self.probes, 'boundary', side_effect=cleanup.CleanupError('mount inventory unavailable')):
+            result = cleanup.apply_inspection(inspection, self.probes)
+        self.assertEqual(result.entries[0].status, 'skipped')
+        self.assertIn('mount inventory unavailable', result.entries[0].reason)
+        self.assertNotIn('contents changed', result.entries[0].reason)
+
+    def test_target_open_failure_before_rmtree_is_skipped_not_partial(self):
+        target = self.tree()
+        inspection = self.inspect([target.name])
+        native_open = os.open
+        calls = 0
+        def denied_at_removal(path, flags, *args, **kwargs):
+            nonlocal calls
+            if path == target.name:
+                calls += 1
+                if calls == 2:
+                    raise PermissionError(13, 'fixture pre-removal open denied')
+            return native_open(path, flags, *args, **kwargs)
+        with mock.patch.object(cleanup.os, 'open', side_effect=denied_at_removal), mock.patch.object(cleanup, 'runtime_supported', return_value=True):
+            result = cleanup.apply_inspection(inspection, self.probes)
+        self.assertEqual(result.entries[0].status, 'skipped')
+        self.assertEqual((target / 'old.txt').read_bytes(), b'old scratch')
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Darwin unlinked-directory link count')
+    def test_unrelated_home_entry_disappearance_after_removal_rescans_once(self):
+        target = self.tree()
+        transient = self.root / 'vanishing'; transient.write_text('unrelated')
+        native_stat = os.stat
+        def vanished(path, *args, **kwargs):
+            if path == transient.name and not target.exists():
+                transient.unlink()
+                raise FileNotFoundError(2, 'unrelated home churn')
+            return native_stat(path, *args, **kwargs)
+        with mock.patch.object(cleanup.os, 'stat', side_effect=vanished), mock.patch.object(cleanup, 'runtime_supported', return_value=True):
+            result = self.apply([target.name])
+        self.assertEqual(result.entries[0].status, 'deleted')
+        self.assertFalse(target.exists())
 
     def test_home_git_added_between_deletions_preserves_remaining_entry(self):
         self.tree('a')
@@ -515,7 +689,7 @@ class CleanupTests(unittest.TestCase):
             return original(name, **kwargs)
         with mock.patch.object(cleanup.shutil, 'rmtree', side_effect=swapped):
             result = self.apply(['a', 'b'])
-        self.assertIn(result.entries[0].status, ['failed', 'partial'])
+        self.assertEqual(result.entries[0].status, 'partial')
         self.assertTrue(second.exists())
         self.assertTrue(target.is_symlink())
 
@@ -607,6 +781,83 @@ class CleanupTests(unittest.TestCase):
 
 
 class ProbeTests(unittest.TestCase):
+    def test_darwin_acl_native_errors_cannot_establish_absence(self):
+        import ctypes
+        import errno
+        # Only Darwin's observed ENOENT absence result is accepted. Failures
+        # remain unknown even when the descriptor itself is valid.
+        with tempfile.TemporaryFile() as stream:
+            for error in [errno.ENOENT, errno.EACCES, errno.EINVAL, errno.EIO, 0]:
+                library = SimpleNamespace(acl_get_fd_np=mock.Mock(return_value=None), acl_free=mock.Mock())
+                with self.subTest(error=error), mock.patch.object(cleanup.platform, 'system', return_value='Darwin'), mock.patch.object(ctypes, 'CDLL', return_value=library), mock.patch.object(ctypes, 'get_errno', return_value=error):
+                    if error == errno.ENOENT:
+                        cleanup.darwin_acl(stream.fileno())
+                    else:
+                        with self.assertRaisesRegex(cleanup.CleanupError, 'ACL inspection unavailable'):
+                            cleanup.darwin_acl(stream.fileno())
+            with mock.patch.object(cleanup.platform, 'system', return_value='Darwin'), mock.patch.object(ctypes, 'CDLL', side_effect=OSError('native API unavailable')):
+                with self.assertRaisesRegex(cleanup.CleanupError, 'ACL inspection unavailable'):
+                    cleanup.darwin_acl(stream.fileno())
+
+    def test_non_ascii_activity_is_unknown_when_process_rendering_is_ambiguous(self):
+        probes = cleanup.OSProbes()
+        row = cleanup.Process(123, 1, os.getuid(), 'start', r'tool /tmp/caf\M-C\M-)')
+        with mock.patch.dict(os.environ, {'LC_ALL': 'C'}), mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, {123: row})), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [])):
+            observation = probes.activity(Path('/tmp/café'))
+        self.assertFalse(observation.complete)
+        self.assertIn('non-ASCII', observation.reason)
+
+    def test_shell_operator_boundaries_preserve_command_references(self):
+        for delimiter in ['&&', '|', '||', '&', '<', '>', '`', ';']:
+            with self.subTest(delimiter=delimiter):
+                self.assertTrue(cleanup.command_references('cd .scratch-a' + delimiter + 'other', Path('/tmp/.scratch-a')))
+        self.assertFalse(cleanup.command_references('tool .scratch-ab', Path('/tmp/.scratch-a')))
+
+    def test_linux_namespace_root_names_preserve_mount_safety(self):
+        root = b'10 1 8:1 / / rw - ext4 /dev/example rw\n'
+        ns = b'11 10 0:4 net:[4026531840] /run/netns/example rw - nsfs nsfs rw\n'
+        cleanup.linux_mount_scope(root + ns, Path('/home/work'), 10)
+        for bad in [ns.replace(b'/run/netns/example', b'relative'), ns.replace(b'/run/netns/example', b'/home/work/nested'), ns.replace(b'11 10', b'11 99'), ns.replace(b'nsfs nsfs', b'ext4 /dev/example')]:
+            with self.subTest(bad=bad), self.assertRaises(cleanup.CleanupError):
+                cleanup.linux_mount_scope(root + bad, Path('/home/work'), 10)
+
+    def test_linux_ioctl_flags_and_mount_mismatch_refuse(self):
+        import fcntl
+        probes = cleanup.OSProbes()
+        probes.home_mount_id = 9
+        for value in [0, 0x10, 0x20]:
+            def ioctl(fd, request, flags, mutate):
+                self.assertTrue(mutate)
+                flags[0] = value
+            with self.subTest(value=value), mock.patch.object(cleanup, 'descriptor_mount_id', return_value=9), mock.patch.object(fcntl, 'ioctl', side_effect=ioctl):
+                if value:
+                    with self.assertRaisesRegex(cleanup.CleanupError, 'immutable or append-only'):
+                        probes.attributes(123)
+                else:
+                    probes.attributes(123)
+        with mock.patch.object(cleanup, 'descriptor_mount_id', return_value=9), mock.patch.object(fcntl, 'ioctl', side_effect=OSError('denied')):
+            with self.assertRaisesRegex(cleanup.CleanupError, 'attributes unavailable'):
+                probes.attributes(123)
+        with mock.patch.object(cleanup, 'descriptor_mount_id', return_value=10), mock.patch.object(fcntl, 'ioctl', side_effect=AssertionError('cross-mount ioctl')):
+            with self.assertRaisesRegex(cleanup.CleanupError, 'mount boundary'):
+                probes.attributes(123)
+
+    def test_bind_preserves_linux_boundary_and_attributes_gates(self):
+        for linux in [True, False]:
+            probes = cleanup.OSProbes()
+            probes.linux = linux
+            bound = probes.bind()
+            if linux:
+                with mock.patch.object(cleanup, 'bounded_read', return_value=b'malformed inventory'), mock.patch.object(cleanup, 'descriptor_mount_id', return_value=9):
+                    with self.assertRaisesRegex(cleanup.CleanupError, 'mount inventory'):
+                        bound.boundary(Path('/fixture'), 123)
+                with mock.patch.object(cleanup, 'descriptor_mount_id', return_value=10):
+                    with self.assertRaisesRegex(cleanup.CleanupError, 'mount boundary'):
+                        bound.attributes(123)
+            else:
+                self.assertIsNone(bound.boundary)
+                self.assertIsNone(bound.attributes)
+
     def test_signed_uid_and_other_identity_columns(self):
         p = cleanup.OSProbes()
         foreign_pid = os.getpid() + 1
@@ -618,7 +869,7 @@ class ProbeTests(unittest.TestCase):
                 self.assertEqual(p.processes().complete, valid)
                 if valid:
                     self.assertEqual(p.processes().value[foreign_pid].uid, -2)
-                    self.assertTrue(p.activity(Path('/tmp/café'), True).value)
+                    self.assertFalse(p.activity(Path('/tmp/café'), True).complete)
                     self.assertFalse(p.activity(Path('/tmp/quiet'), True).value)
 
     def test_time_locale_preserves_character_locale(self):
@@ -657,6 +908,14 @@ class ProbeTests(unittest.TestCase):
             p = cleanup.OSProbes(root=path)
             fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
             try:
+                mount_id = cleanup.descriptor_mount_id(fd)
+                inventory = cleanup.bounded_read('/proc/self/mountinfo', 4 * 1024 * 1024)
+                matching = [row for row in inventory.splitlines() if row.split(b' ', 1)[0] == str(mount_id).encode()]
+                self.assertEqual(len(matching), 1, 'fixture mount identity missing or ambiguous')
+                fields = matching[0].split()
+                filesystem = fields[fields.index(b'-') + 1]
+                if filesystem != b'ext4':
+                    self.skipTest('positively identified fixture filesystem: ' + filesystem.decode('ascii'))
                 p.boundary(path / 'example', fd)
                 p.attributes(fd)
             finally:
@@ -681,7 +940,7 @@ class ProbeTests(unittest.TestCase):
 
     def test_changed_control_file_cannot_reuse_previous_visibility(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'control'; path.write_bytes(b'control')
+            path = Path(tmp).resolve() / 'control'; path.write_bytes(b'control')
             own, parent, other = os.getpid(), os.getppid(), os.getpid() + 1000000
             rows = {own: cleanup.Process(own, parent, os.getuid(), 'own-start', 'helper'), parent: cleanup.Process(parent, 1, os.getuid(), 'parent-start', 'parent'), 1: cleanup.Process(1, 0, 0, 'boot', 'launchd'), other: cleanup.Process(other, 1, os.getuid(), 'control-start', 'other')}
             probes = cleanup.OSProbes(other, path)
@@ -712,6 +971,7 @@ class ProbeTests(unittest.TestCase):
                 kwargs = {'side_effect': response} if isinstance(response, Exception) else {'return_value': response}
                 with mock.patch.object(cleanup.subprocess, 'run', **kwargs):
                     self.assertFalse(probes.activity(Path('/disposable-not-enumerated')).complete)
+                    self.assertFalse(probes.processes().complete)
 
     def test_self_ancestor_and_descendant_controls_cannot_prove_visibility(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -721,8 +981,26 @@ class ProbeTests(unittest.TestCase):
             for pid, ppid, uid in [(current, os.getppid(), os.getuid()), (os.getppid(), 1, os.getuid()), (current + 1000000, current, os.getuid()), (current + 1000000, 1, os.getuid() + 1), (current + 1000000, 1, -2)]:
                 rows = {current: cleanup.Process(current, os.getppid(), os.getuid(), 'start', 'helper'), os.getppid(): cleanup.Process(os.getppid(), 1, os.getuid(), 'start', 'parent'), 1: cleanup.Process(1, 0, 0, 'start', 'launchd'), pid: cleanup.Process(pid, ppid, uid, 'start', 'control')}
                 probes = cleanup.OSProbes(pid, path)
-                with mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)):
-                    self.assertFalse(probes.visibility().value)
+                with mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [(pid, '3', str(path))])):
+                    result = probes.visibility()
+                    self.assertFalse(result.value)
+                    self.assertIn('ownership' if uid != os.getuid() else 'invocation ancestry', result.reason)
+
+    def test_control_canonicalizes_parent_alias_and_reports_path_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            real = base / 'real'; real.mkdir()
+            path = real / 'control'; path.write_text('fixture')
+            alias = base / 'alias'; alias.symlink_to(real, target_is_directory=True)
+            own, other = os.getpid(), os.getpid() + 1000000
+            rows = {own: cleanup.Process(own, 1, os.getuid(), 'own', 'helper'), 1: cleanup.Process(1, 0, 0, 'boot', 'init'), other: cleanup.Process(other, 1, os.getuid(), 'control', 'holder')}
+            probes = cleanup.OSProbes(other, alias / 'control')
+            with mock.patch.object(probes, 'processes', return_value=cleanup.Observation(True, rows)), mock.patch.object(probes, 'lsof', return_value=cleanup.Observation(True, [(other, '3', str(path))])):
+                self.assertTrue(probes.visibility().value)
+                probes.control_path = Path('relative')
+                self.assertIn('absolute', probes.visibility().reason)
+                probes.control_path = alias
+                self.assertIn('direct file or directory', probes.visibility().reason)
 
     @unittest.skipUnless(sys.platform in ('darwin', 'linux'), 'native Unix probes unavailable')
     def test_real_quiet_open_cwd_recent_and_independent_positive_control(self):

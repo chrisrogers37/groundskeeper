@@ -14,11 +14,14 @@ import sys
 import unicodedata
 from urllib.parse import unquote, urlsplit
 
+# Load only this exporter's bundled validator, never code from the selected source.
+_specification = importlib.util.spec_from_file_location('_groundskeeper_pack_validator', Path(__file__).with_name('validate_pack.py'))
+_validator = importlib.util.module_from_spec(_specification)
+_specification.loader.exec_module(_validator)
+
 SKILLS = {
-    'groundskeeper-accounts': ('groundskeeper_accounts', 'Groundskeeper Accounts'),
-    'groundskeeper-sessions': ('groundskeeper_sessions', 'Groundskeeper Sessions'),
-    'groundskeeper-connections': ('groundskeeper_connections', 'Groundskeeper Connections'),
-    'groundskeeper-hosts': ('groundskeeper_hosts', 'Groundskeeper Hosts'),
+    domain: (domain.replace('-', '_'), domain.replace('-', ' ').title())
+    for domain in _validator.PROCEDURES
 }
 
 
@@ -34,7 +37,7 @@ def git(root: Path, *arguments: str) -> bytes:
     environment = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
     try:
         result = subprocess.run(
-            ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-C', str(root), *arguments],
+            ['git', '--no-replace-objects', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-C', str(root), *arguments],
             capture_output=True, env=environment, timeout=30, check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -64,17 +67,10 @@ def portable_path(path: str):
 
 
 def validate_source(root: Path):
-    # Use this exporter's bundled, read-only validator, never executable code
-    # from the selected source checkout.
-    specification = importlib.util.spec_from_file_location('_groundskeeper_pack_validator', Path(__file__).with_name('validate_pack.py'))
-    validator = importlib.util.module_from_spec(specification)
-    specification.loader.exec_module(validator)
-    if SKILLS.keys() != validator.PROCEDURES.keys():
-        raise ExportError('exporter and validator canonical skill IDs disagree')
-    errors = validator.validate(root)
+    errors = _validator.validate(root)
     if errors:
         raise ExportError('canonical packaging validation failed: ' + '; '.join(errors))
-    return validator.LEGACY_ID
+    return _validator.LEGACY_ID
 
 
 def committed_skills(root: Path, revision: str) -> dict[str, bytes]:
@@ -167,10 +163,7 @@ def validate_output(files: dict[str, bytes], legacy_id: re.Pattern):
                 raise ExportError('unmapped sibling ID in exported body or supporting text')
         if not path.endswith('.md'):
             continue
-        links = re.findall(r'\[[^\]]*\]\(([^)]+)\)', text)
-        links += re.findall(r'^\s*\[[^\]]+\]:\s*(\S+)', text, re.MULTILINE)
-        for raw in links:
-            target = raw[1:raw.index('>')] if raw.startswith('<') and '>' in raw else raw.split()[0]
+        for target in _validator.markdown_targets(text):
             parsed = urlsplit(target)
             if parsed.scheme in ('http', 'https', 'mailto'):
                 continue

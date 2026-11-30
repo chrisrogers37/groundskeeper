@@ -42,6 +42,10 @@ class CleanupError(Exception):
     pass
 
 
+class PartialDeletion(CleanupError):
+    """Recursive removal was entered; some original bytes may be gone."""
+
+
 @dataclass
 class Observation:
     complete: bool
@@ -89,7 +93,7 @@ def command_references(command: str, path: Path) -> bool:
     # released its script FD. False positives are preferable to missed use.
     # Reject longer filename components sharing only a prefix. No process text
     # is included in the returned evidence.
-    end = r'(?=$|[\s/\x22\x27:,;)\]}])'
+    end = r'(?=$|[\s/\x22\x27:,;)\]}&|<>`])'
     component = r'(?<![\w.\-])' + re.escape(path.name) + end
     return re.search(component, command) is not None
 
@@ -222,6 +226,11 @@ class OSProbes:
         return Observation(True, rows)
 
     def activity(self, path: Path, link_only: bool = False) -> Observation:
+        # ps may escape non-ASCII bytes even when its output decodes cleanly
+        # (observed on Darwin with LC_CTYPE=C). No locale/rendering claim is
+        # made for these names on either OS; absence cannot establish disuse.
+        if not path.name.isascii():
+            return Observation(False, reason='non-ASCII entry name: process command rendering unverified')
         # A selected link gets process-text checks only, never a target lsof
         # traversal. Top-level links receive metadata/activity preview only.
         opened = Observation(True, []) if link_only else self.lsof(['+D', str(path)])
@@ -233,10 +242,12 @@ class OSProbes:
         own_pid = os.getpid()
         # Only this positively identified inspector is excluded. Ancestors,
         # sibling agents, and all other processes retain their evidence.
-        use = any(pid != own_pid for pid, _, _ in opened.value)
-        use = use or any(p.pid != own_pid and command_references(p.command, path)
-                         for p in processes.value.values())
-        return Observation(True, use)
+        if any(pid != own_pid for pid, _, _ in opened.value):
+            return Observation(True, True, 'open file or cwd activity')
+        if any(p.pid != own_pid and command_references(p.command, path)
+               for p in processes.value.values()):
+            return Observation(True, True, 'command-line reference (including invocation ancestors)')
+        return Observation(True, False)
 
     def visibility(self) -> Observation:
         if not self.control_pid or self.control_pid <= 0 or self.control_path is None:
@@ -266,12 +277,19 @@ class OSProbes:
             before = path.lstat()
             if not (stat.S_ISDIR(before.st_mode) or stat.S_ISREG(before.st_mode)):
                 raise CleanupError('control path must be a direct file or directory')
+            # Canonicalize parents (e.g. Darwin /tmp -> /private/tmp) only
+            # after refusing a final symlink, and bind the resolved identity.
+            path = path.resolve(strict=True)
+            if identity(path.lstat()) != identity(before):
+                raise CleanupError('control path changed during canonicalization')
             opened = self.lsof(['-a', '-p', str(control_pid), str(path)])
             if not opened.complete:
                 return Observation(False, False, opened.reason)
             if not any(pid == control_pid and name == str(path) for pid, _, name in opened.value):
-                return Observation(False, False, 'control not seen by lsof')
+                return Observation(False, False, 'control not seen by lsof at canonical control path')
             after = path.lstat()
+            if identity(self.control_path.lstat()) != identity(after):
+                raise CleanupError('control path changed during observation')
             current = self.processes()
             if not current.complete or current.value.get(control_pid) != control:
                 return Observation(False, False, 'control changed or process recheck incomplete')
@@ -280,8 +298,10 @@ class OSProbes:
                 return Observation(False, False, 'control identity changed')
             self.control_identity = token
             return Observation(True, True, 'same-user independent control observed; visibility is not complete quiescence')
-        except (OSError, CleanupError):
-            return Observation(False, False, 'control path or process ancestry incomplete')
+        except CleanupError as exc:
+            return Observation(False, False, str(exc))
+        except OSError:
+            return Observation(False, False, 'control path unavailable or cannot be identified')
 
     def bind(self) -> ProbeSet:
         return ProbeSet(self.size, self.modified_time, recent_files, self.activity, self.visibility, self.selected_volume,
@@ -316,7 +336,9 @@ def linux_mount_scope(data: bytes, candidate: Path, home_id: int):
             if (len(fields) != separator + 4 or not all(fields)
                     or not all(re.fullmatch(rb'[0-9]+', n) for n in fields[:2])
                     or not re.fullmatch(rb'[0-9]+:[0-9]+', fields[2])
-                    or not all(x.startswith(b'/') for x in fields[3:5])
+                    or not fields[4].startswith(b'/')
+                    or not (fields[3].startswith(b'/') or
+                            (fields[separator + 1] == b'nsfs' and re.fullmatch(rb'[a-z][a-z0-9_]*:\[[0-9]+\]', fields[3])))
                     or any(re.search(rb'\\(?!040|011|012|134)', path) for path in fields[3:5])):
                 raise ValueError
             point = re.sub(rb'\\(040|011|012|134)', lambda m: bytes([int(m[1], 8)]), fields[4])
@@ -440,7 +462,7 @@ def deadline_check(deadline: float):
         raise CleanupError('filesystem walk timeout')
 
 
-def directory_permission(fd: int):
+def directory_permission(fd: int, *, parent_only: bool = False):
     metadata = os.fstat(fd)
     mode = metadata.st_mode
     if mode & stat.S_ISVTX and metadata.st_uid != os.geteuid():
@@ -452,6 +474,72 @@ def directory_permission(fd: int):
     if os.fstatvfs(fd).f_flag & getattr(os, 'ST_RDONLY', 1):
         raise CleanupError('read-only directory permission')
     restricted_flags(metadata)
+    darwin_acl(fd, parent_only=parent_only)
+
+
+def darwin_acl(fd: int, *, parent_only: bool = False):
+    """Refuse candidate ACLs, with one retained-parent-only exception.
+
+    Darwin acl_get_fd_np returns NULL/ENOENT for an absent extended ACL,
+    including on an O_SYMLINK descriptor. Every other result is presence or
+    unknown. A normal home ACL denying deletion of home itself cannot deny
+    removal of its children. On that retained parent only, permit known ACEs
+    whose entire permission mask is ACL_DELETE (not ACL_DELETE_CHILD). No
+    principal evaluation, broad permission evaluation, or repair is done.
+    The caller retains and verifies the no-follow object descriptor.
+    """
+    if platform.system() != 'Darwin':
+        return
+    import ctypes
+    try:
+        native = ctypes.CDLL(None, use_errno=True)
+        get_acl = native.acl_get_fd_np
+        get_acl.argtypes = [ctypes.c_int, ctypes.c_int]
+        get_acl.restype = ctypes.c_void_p
+        free_acl = native.acl_free
+        free_acl.argtypes = [ctypes.c_void_p]
+        free_acl.restype = ctypes.c_int
+        os.fstat(fd)
+        ctypes.set_errno(0)
+        acl = get_acl(fd, 0x100)  # ACL_TYPE_EXTENDED from Darwin sys/acl.h.
+        error = ctypes.get_errno()
+        if acl:
+            try:
+                if not parent_only:
+                    raise CleanupError('Darwin ACL present; eligibility unavailable without permission repair')
+                native.acl_valid.argtypes = [ctypes.c_void_p]
+                native.acl_valid.restype = ctypes.c_int
+                native.acl_get_entry.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(ctypes.c_void_p)]
+                native.acl_get_entry.restype = ctypes.c_int
+                native.acl_get_permset_mask_np.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64)]
+                native.acl_get_permset_mask_np.restype = ctypes.c_int
+                native.acl_get_tag_type.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+                native.acl_get_tag_type.restype = ctypes.c_int
+                if native.acl_valid(acl) != 0:
+                    raise CleanupError('Darwin parent ACL inspection unavailable')
+                # Darwin sys/acl.h permits at most 169 entries. Require a
+                # valid entry and explicit exhaustion; never truncate an ACL.
+                for index in range(170):
+                    entry = ctypes.c_void_p()
+                    ctypes.set_errno(0)
+                    result = native.acl_get_entry(acl, 0 if index == 0 else -1, ctypes.byref(entry))
+                    if result == -1 and ctypes.get_errno() == errno.EINVAL and index:
+                        return
+                    if result != 0 or not entry.value:
+                        raise CleanupError('Darwin parent ACL inspection unavailable')
+                    mask, tag = ctypes.c_uint64(), ctypes.c_int()
+                    if (native.acl_get_permset_mask_np(entry, ctypes.byref(mask)) != 0
+                            or native.acl_get_tag_type(entry, ctypes.byref(tag)) != 0):
+                        raise CleanupError('Darwin parent ACL inspection unavailable')
+                    if mask.value != 0x10 or tag.value not in (1, 2):
+                        raise CleanupError('Darwin parent ACL may affect child removal; eligibility unavailable')
+                raise CleanupError('Darwin parent ACL exceeds inspection bound')
+            finally:
+                free_acl(acl)
+        if error != errno.ENOENT:
+            raise CleanupError('Darwin ACL inspection unavailable')
+    except (AttributeError, OSError) as exc:
+        raise CleanupError('Darwin ACL inspection unavailable') from exc
 
 
 def restricted_flags(metadata):
@@ -497,7 +585,7 @@ def home_gate(root_fd: int) -> list[str]:
 def protected_identities(root: Path, protected: set[Path]) -> set[tuple]:
     identities = set()
     for path in [Path.cwd(), *sorted(protected)]:
-        if any(char in str(path) for char in ('*', '?', '[', '\x00')):
+        if '\x00' in str(path):
             raise CleanupError('protect path is ambiguous or nonliteral')
         try:
             identities.add(identity(path.stat()))
@@ -541,15 +629,29 @@ def scan_entry(root_fd: int, name: str, protected_ids: set[tuple], attributes=No
         if not stat.S_ISDIR(before.st_mode) and before.st_nlink > 1:
             raise CleanupError('hard-linked object')
         if stat.S_ISLNK(before.st_mode):
+            if platform.system() == 'Darwin':
+                # O_SYMLINK opens the link itself; O_NOFOLLOW conflicts with
+                # it on Darwin. Never replace this with an ordinary open.
+                if not hasattr(os, 'O_SYMLINK'):
+                    raise CleanupError('Darwin symlink ACL inspection unavailable')
+                fd = os.open(child, os.O_RDONLY | os.O_SYMLINK | os.O_NONBLOCK, dir_fd=parent_fd)
+                try:
+                    if fingerprint(os.fstat(fd)) != fingerprint(before):
+                        raise CleanupError('symlink changed during inspection')
+                    darwin_acl(fd)
+                finally:
+                    os.close(fd)
             return
         if stat.S_ISREG(before.st_mode):
             restricted_flags(before)
-            if attributes:
+            if attributes or platform.system() == 'Darwin':
                 fd = os.open(child, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent_fd)
                 try:
                     if fingerprint(os.fstat(fd)) != fingerprint(before):
                         raise CleanupError('file changed during inspection')
-                    attributes(fd)
+                    darwin_acl(fd)
+                    if attributes:
+                        attributes(fd)
                 finally:
                     os.close(fd)
             # The newest timestamp suffices for the inclusive recent-file
@@ -642,7 +744,7 @@ def inspect_candidates(root: Path, names: list[str], protected: set[Path], probe
         available = set(directory_names(fd, time.monotonic() + WALK_SECONDS))
         if any(name not in available for name in names):
             raise CleanupError('entry does not exactly match the home listing')
-        directory_permission(fd)
+        directory_permission(fd, parent_only=True)
         inspection.before = probes.selected_volume()
         inspection.home_reasons = home_gate(fd)
         inspection.entries = [inspect_entry(inspection, name, probes, now_ns) for name in names]
@@ -662,6 +764,7 @@ def remove_directory(root_fd: int, name: str, expected: tuple):
     Concurrent mutation is still not a transaction or race-free guarantee.
     """
     target_fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=root_fd)
+    deletion_started = False
     try:
         if fingerprint(os.fstat(target_fd)) != expected:
             raise CleanupError('selected directory changed before deletion')
@@ -673,6 +776,7 @@ def remove_directory(root_fd: int, name: str, expected: tuple):
                 return
             raise error
         # onerror is public and available on the supported Python 3.11+ range.
+        deletion_started = True
         shutil.rmtree('.', dir_fd=target_fd, onerror=terminal_dot_removal)
         if identity(os.stat(name, dir_fd=root_fd, follow_symlinks=False)) != expected[:3]:
             raise CleanupError('selected name changed during deletion; original contents may be partially deleted')
@@ -685,11 +789,27 @@ def remove_directory(root_fd: int, name: str, expected: tuple):
             home_id = identity(os.fstat(root_fd))
             if identity(os.stat('..', dir_fd=target_fd, follow_symlinks=False)) != home_id:
                 raise CleanupError('original directory moved outside home during removal; possible partial deletion')
-            for child in directory_names(root_fd, time.monotonic() + WALK_SECONDS):
-                if identity(os.stat(child, dir_fd=root_fd, follow_symlinks=False)) == expected[:3]:
-                    raise CleanupError('original directory remains linked after removal; possible partial deletion or final name replacement')
+            deadline = time.monotonic() + WALK_SECONDS
+            for attempt in range(2):
+                try:
+                    for child in directory_names(root_fd, deadline):
+                        deadline_check(deadline)
+                        if identity(os.stat(child, dir_fd=root_fd, follow_symlinks=False)) == expected[:3]:
+                            raise CleanupError('original directory remains linked after removal; possible partial deletion or final name replacement')
+                    break
+                except FileNotFoundError:
+                    # Unrelated home entries may vanish. Rebuild the complete
+                    # name set once, without dropping a potentially renamed
+                    # original or extending the deadline.
+                    if attempt:
+                        raise
             if identity(os.stat('..', dir_fd=target_fd, follow_symlinks=False)) != home_id:
                 raise CleanupError('original directory parent changed after removal; possible partial deletion')
+    except (OSError, CleanupError) as exc:
+        if deletion_started:
+            reason = str(exc) if isinstance(exc, CleanupError) else 'deletion failed; possible partial deletion; no repair or retry'
+            raise PartialDeletion(reason) from exc
+        raise
     finally:
         os.close(target_fd)
 
@@ -711,17 +831,16 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
         if reasons:
             abort = '; '.join(reasons)
     for original in inspection.entries:
-        reason = abort or '; '.join(original.reasons)
+        reason = '; '.join([*([abort] if abort else []), *original.reasons])
         if original.kind == 'symlink':
             reason = reason or SYMLINK_UNAVAILABLE
         if not reason:
-            deletion_started = False
             try:
                 if not root_matches(inspection):
                     raise CleanupError('home identity changed')
                 if protected_identities(inspection.root, inspection.protected) != inspection.protected_ids:
                     raise CleanupError('protected identity changed')
-                directory_permission(inspection.root_fd)
+                directory_permission(inspection.root_fd, parent_only=True)
                 home_reasons = home_gate(inspection.root_fd)
                 if home_reasons:
                     raise CleanupError('; '.join(home_reasons))
@@ -729,10 +848,10 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
                 if not visible.complete or not visible.value:
                     raise CleanupError(visible.reason or 'process visibility unverified')
                 final = inspect_entry(inspection, original.name, probes, time.time_ns())
-                if final.tree != original.tree:
-                    raise CleanupError('entry identity or contents changed')
                 if final.reasons:
                     raise CleanupError('; '.join(final.reasons))
+                if final.tree != original.tree:
+                    raise CleanupError('entry identity or contents changed')
                 visible = probes.visibility()
                 if not visible.complete or not visible.value:
                     raise CleanupError(visible.reason or 'final process visibility unverified')
@@ -742,23 +861,21 @@ def apply_inspection(inspection: Inspection, probes: ProbeSet) -> CleanupResult:
                     raise CleanupError('entry identity changed before deletion')
                 if probes.boundary:
                     probes.boundary(inspection.root / original.name, inspection.root_fd)
-                deletion_started = True
                 remove_directory(inspection.root_fd, original.name, original.tree[original.name])
                 results.append(EntryResult(original.name, 'deleted', original.original_size))
                 if not root_matches(inspection):
-                    abort = 'home identity changed during deletion; remaining entries preserved'
+                    abort = f'not attempted: stopped after {original.name}: home identity changed during deletion'
+                continue
+            except PartialDeletion as exc:
+                reason = str(exc)
+                abort = f'not attempted: stopped after {original.name}: {reason}'
+                results.append(EntryResult(original.name, 'partial', original.original_size, reason))
                 continue
             except CleanupError as exc:
-                reason = abort = str(exc)
-                if deletion_started:
-                    results.append(EntryResult(original.name, 'partial', original.original_size, reason))
-                    continue
+                reason = str(exc)
             except OSError as exc:
-                if deletion_started:
-                    results.append(EntryResult(original.name, 'partial', original.original_size, 'deletion failed; possible partial deletion; no repair or retry'))
-                    abort = 'previous deletion failed; remaining entries preserved'
-                    continue
-                reason = abort = f'filesystem preflight failed: {exc.strerror or type(exc).__name__}'
+                reason = f'filesystem preflight failed: {exc.strerror or type(exc).__name__}'
+            abort = f'not attempted: stopped after {original.name}: {reason}'
         results.append(EntryResult(original.name, 'skipped', original.original_size, reason))
     return CleanupResult(results, before, probes.selected_volume())
 
@@ -796,7 +913,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = apply_inspection(inspection, probes)
                 print(json.dumps(asdict(result), indent=2))
                 return 0 if all(e.status == 'deleted' for e in result.entries) and result.after.complete else 1
-            print(json.dumps({'selected_volume_after': asdict(probes.selected_volume()), 'apply_visibility': 'not qualified by preview'}))
+            visibility = asdict(probes.visibility()) if args.control_pid else 'not qualified by preview; independent control not supplied'
+            print(json.dumps({'selected_volume_after': asdict(probes.selected_volume()), 'apply_visibility': visibility}))
             return 0
         finally:
             inspection.close()

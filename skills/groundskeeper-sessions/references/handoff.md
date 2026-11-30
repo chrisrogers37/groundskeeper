@@ -4,7 +4,7 @@
 2. Inspect bounded native provenance for a destination already associated with that source.
 3. Establish what the native route actually does. Outcomes include native resume, native import, fork, new conversation with a context note, or unavailable. Reading a transcript or changing a listing/archive state alone establishes no continuation.
 4. Perform the requested operation once, after exact-target and normal-input/control checks. Reconcile any unknown receipt passively before another attempt. Verify destination host, app, account, native ID, workspace and history actually available there, as applicable.
-5. If native continuation is unavailable, report the observed capability gap. A note-only option starts a new conversation with a new identity and no imported-history claim. Send the note only when the user instructed it. Include necessary pending actions, uncertain receipts and artifact pointers. Preserve source originals and provenance.
+5. If native continuation is unavailable, report the observed capability gap. A note-only option starts a new conversation with a new identity and no imported-history claim. Send the note only when the user instructed it. Required note fields are source host/surface/native ID, original workspace, current goal, next step, pending actions, known or unknown receipts, and relevant artifact pointers. Mark unknown receipts explicitly for passive reconciliation without replay. Preserve source originals and provenance.
 
 Do not create another import when the intended native destination already exists. A live source may still be writing; establish which continuation is intended without silently stopping it or starting competing work.
 

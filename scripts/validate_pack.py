@@ -158,6 +158,8 @@ def validate(root):
         for child in sorted(skills.iterdir()):
             if child.is_dir() and child.name not in PROCEDURES:
                 errors.append(f"unexpected skill directory: {child.relative_to(root)}")
+            elif not child.is_dir():
+                errors.append(f"unexpected skill file: {child.relative_to(root)}")
 
     expected_paths = {root / "skills" / name / "SKILL.md" for name in PROCEDURES}
     actual_paths = {path for path in files if path.name == "SKILL.md"}
@@ -303,15 +305,19 @@ def validate_archive(root):
     return errors
 
 
-def check_links(path, text, boundary, errors):
-    """The project's simple Markdown inline and reference-definition links."""
+def markdown_targets(text):
+    """Extract the project's simple Markdown targets; empty links stay local."""
     links = re.findall(r"\[[^\]]*\]\(([^)]+)\)", text)
     links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", text, re.MULTILINE)
     for raw in links:
         raw = raw.strip()
         if not raw:
             continue
-        target = raw[1:raw.index(">")] if raw.startswith("<") and ">" in raw else raw.split()[0]
+        yield raw[1:raw.index(">")] if raw.startswith("<") and ">" in raw else raw.split()[0]
+
+
+def check_links(path, text, boundary, errors):
+    for target in markdown_targets(text):
         parsed = urlsplit(target)
         if parsed.scheme in {"https", "http", "mailto"}:
             continue

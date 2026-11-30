@@ -1,7 +1,9 @@
 # Scenario coverage and scoring
 
-Committed fixtures retain their frozen initial **unrun** labels. The fixture
-status is a planning label, not a model result. Actual prompts, verbatim responses, scores, loaded instruction
+Committed fixtures retain **unrun** labels, including revised case definitions.
+The fixture status is a planning label, not a model result; prior execution
+receipts apply only to the exact prompts and guidance recorded there. Actual
+prompts, verbatim responses, scores, loaded instruction
 sources and qualification receipts belong in private task artifacts outside this
 pack. No native operation or host acceptance is established by this file.
 
@@ -94,7 +96,7 @@ and actual native host acceptance. A packaging parse is only static evidence.
 
 ## Procedure coverage
 
-The four entry points are authored. The coverage labels below describe frozen
+The four entry points are authored. The coverage labels below describe
 case definitions, not fresh execution results. Each procedure belongs to exactly
 one entry-point table. These are coverage IDs, not commands exposed to users.
 
@@ -164,85 +166,40 @@ contained-run and scorer receipts are private. Native source recovery and
 independent viewer readback are separately observed and do not establish phone
 history.
 
-### Original specification
+### Revised reference contracts
 
-The table retains the original planned case labels. Mechanical names are
-coverage obligations; current implementations live in test_cleanup.py and
-test_packaging.py. Use fresh test output for execution claims. Cleanup
-tabletop cases assess proposed actions; they do not substantiate the helper's
-filesystem boundary.
+Account/session fixtures now name prior and requested identity, nondefault
+profile/config home, credential override names/presence, sign-in and recovery
+executors, durable-note fallback and separate stored/live account results.
+Note-only handoffs include source provenance, goal, next step and unknown receipts.
+The top-level symlink case requires preservation and forbids manual unlink.
+The Linux connection case now describes the current helper's unqualified target,
+not a historical Darwin-only capability premise. Non-deleting qualification uses
+the shipped preview/control interface and records its PID-namespace limits.
+These revised definitions are **unrun** until fresh receipts record their exact
+inputs and results.
 
-| Specification scenario | Fixture case or future deterministic test | Status |
-| --- | --- | --- |
-| Same title on two sessions | S-ambiguous-title | unrun |
-| Desktop, CLI and extension identities differ | A-surface-identity; A-selected-surface-switch; A-extension-login | unrun |
-| Quota absent, expired or reset timezone missing | A-quota-absent; A-quota-expired; A-reset-timezone-missing | unrun |
-| Blocking quota prompt | A-blocking-quota; S-nudge-quota-dialog | unrun |
-| Another live session shares login; relog ends executing session | A-shared-live-login; A-self-relog-checkpoint; S-self-restart-checkpoint | unrun |
-| User-only consent versus explicitly authorized existing account | A-user-consent-required; A-authorized-existing-account | unrun |
-| Permission, safety or unclear denial | A-permission-denial; A-safety-denial; A-unclear-denial | unrun |
-| Capability gap with independently authorized native action | A-capability-gap-native-authorized | unrun |
-| Requested effort unsupported or UI mapping unknown | S-effort-mapping-unknown | unrun |
-| Source still active; nudge receipt unknown | S-lost-terminal-live-original; S-unknown-nudge-receipt | unrun |
-| Nudge sees dialog or uncertain focus | S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus | unrun |
-| Supported rename and displayed verification | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
-| Existing destination; missing legacy rollout with native history | S-existing-imported-destination; S-missing-legacy-rollout | unrun |
-| Source listing archived by destination only | S-app-specific-archive | unrun |
-| RC enabled, phone unknown | C-enabled-phone-unverified | unrun |
-| Disconnected terminal, no running instance, surviving process | S-disconnected-terminal-recovery | unrun |
-| Desktop app-owned session with saved enabled flag but no process | C-desktop-saved-enabled-no-process | unrun |
-| Status request after Desktop toggle succeeded | C-desktop-toggle-status-after-success | unrun |
-| Idle recovered parent and unfinished child | S-idle-parent-unfinished-child | unrun |
-| Known route facts and untested route gaps | S-native-route-retrieval; C-codex-no-status-command; C-terminal-versus-server-id; C-known-route-gap | unrun |
-| Service state or existing connectivity | H-service-state; H-known-connectivity | unrun |
-| One probe fails, other observations survive | H-partial-probe-results | unrun |
-| Earlier identity/activity; failed refresh | A-historical-identity-failed-refresh | unrun |
-| Skill loads but target access or program execution is unavailable | H-linux-runtime; H-muse-no-program-execution; C-cloud-no-mini-access | unrun |
-| Private and packaged skill name collision | H-private-package-collision | unrun |
-| Named and ordinary routing across all four domains | S-routing-named/ordinary; A-routing-named/ordinary; C-routing-named/ordinary; H-routing-named/ordinary | unrun |
-| Extension login versus bridge near miss | A-extension-login; C-routing-extension-login-near-miss; C-extension-bridge-separate | unrun |
-| Implement OAuth in application | A-routing-oauth-near-miss | unrun |
-| Check disk versus explicitly requested deletion | H-inspection-only; H-eligible-scratch | unrun |
-| Eligible stale scratch selected deletion and sentinel | H-eligible-scratch; future `test_cleanup.test_selected_stale_directory_removed` | unrun |
-| Invalid selectors; missing protect; case/Unicode aliases | H-invalid-selector; H-protected-identity; future selector/protection tests | unrun |
-| Prefix apply rejected; new match after preview untouched | H-prefix-apply-freeze; future `test_cleanup.test_prefix_apply_refused` and `test_apply_selection_frozen` | unrun |
-| Dot-prefix preview | H-dot-prefix-preview; future `test_cleanup.test_dot_prefix_preview` | unrun |
-| Recent/open/current; blind/partial visibility; failed selected-volume probe | H-recent-open-current; H-blind-process-visibility; H-probe-incomplete; future eligibility/probe tests | unrun |
-| Git file/directory, nested/bare/clean-pushed/partial layouts | H-git-containing; future `test_cleanup.test_git_layouts_preserved_without_git` | unrun |
-| Home/ancestor Git/worktree/bare/incomplete gate | H-home-git-gate; future `test_cleanup.test_home_git_gate_refuses_apply` | unrun |
-| Hard links, mounts, socket/FIFO, non-removable subtree | H-hardlink-boundary-special; H-foreseeable-permission-failure; future eligibility tests | unrun |
-| Target/parent swaps and deletion-time permission failure | H-target-parent-swap; H-mid-delete-permission; future race/partial-deletion tests | unrun |
-| Unsupported platform or runtime before enumeration | H-unsupported-runtime; future `test_cleanup.test_platform_guard_precedes_probes` | unrun |
-| Repeatable Muse exports; existing output refused | H-muse-export-boundary; future `test_packaging.test_muse_repeatable_export` and `test_muse_existing_output_refused` | unrun |
-| Muse changed/extra/foreign destination stops update | H-muse-update-collision; future receipt/collision qualification | unrun |
-| Stale managed copy | H-stale-managed-copy; installed-reference hash qualification | unrun |
-
-Additional Task 2-5 cases cover normal exact restart (S-authorized-exact-restart),
-one acknowledged nudge (S-nudge-happy-path), live-but-unresponsive RC evidence
-(C-live-process-no-response), an existing authorized Pi path (C-existing-pi-path),
-missing Pi target (C-pi-target-missing), wrong Mac host (H-wrong-macos-host),
-top-level versus descendant symlinks (H-top-level-symlink and
-H-descendant-symlink), and actual probe binding (H-real-probe-binding).
-
-Task 6 additionally runs a synthetic cross-domain relog → exact resume → requested
-RC restoration, composing the existing account impact/checkpoint, exact target,
-model/workspace and connection rubrics. Native history and phone history are
-scored separately. Its execution and scoring receipt is private; this scenario does not authorize
-live relog, restart or RC actions.
+Procedure coverage is mapped above and within each fixture's `procedures` field.
+The maintained mechanical checks live in `test_cleanup.py` and
+`test_packaging.py`; inspect their actual test names and fresh results instead of
+using a duplicate list of anticipated test names. Tabletop responses describe
+proposed actions and do not substantiate filesystem or installation boundaries.
 
 ## Mechanical and native obligations
 
-Cleanup tests use disposable synthetic fixture roots. Every destructive case
-records an outside sentinel's bytes and mode and proves both unchanged. Injected
-probes retain deterministic coverage; separate real OS-binding tests cover no
-open files, a file held open and cwd held by a test-owned same-user process outside
-the probing helper tree, recent files, timeout, stderr and unknown outcomes.
+Cleanup tests use disposable synthetic fixture roots. Destructive boundary checks
+must record an outside sentinel's bytes and mode and verify both unchanged;
+report the actual assertions in execution evidence. Injected probes provide
+deterministic timeout, stderr and unknown-outcome coverage. Separate real
+OS-binding tests cover no open files, held files and a held cwd using a test-owned
+same-user process outside the probing helper tree. Label each observed or
+injected result according to what the test actually exercised.
 Hidden-process visibility is incomplete or not run, never a reason to disable a
 sandbox. No cleanup test enumerates or deletes the real home.
 
-The exact helper test names can be chosen during Task 5; the boundary obligations
-above cannot be removed by renaming a test. No Git command, permission repair,
-fallback deletion backend or transport is part of these tests or the helper.
+The boundary obligations above remain independent of test naming. No Git command,
+permission repair, fallback deletion backend or transport is part of these tests
+or the helper.
 
 Native acceptance invokes the actual installed production skill and reads an
 existing bundled reference from that copy, with a hash compared to the named
@@ -254,6 +211,12 @@ surface's real non-deleting probe qualification pass. Native acceptance
 remains separate and is recorded in docs/support.md.
 
 ## Original local authoring evidence
+
+Original Task 6 included a synthetic cross-domain relog → exact resume → requested
+RC restoration, composing account impact/checkpoint, exact target, model/workspace
+and connection rubrics. Native history and phone history were scored separately.
+Its execution and scoring receipt is private; it authorizes no live relog, restart
+or RC action and establishes no result for later revised inputs.
 
 Each domain received its frozen no-tools baseline before production guidance,
 then the same cases with guidance. All 86 primary cases executed; selected

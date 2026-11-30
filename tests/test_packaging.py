@@ -154,6 +154,10 @@ class PackagingTests(unittest.TestCase):
         write(self.root / "skills/mini-host/references/orphan.md", "Orphaned supporting file.\n")
         self.rejected("unexpected skill directory")
 
+    def test_file_directly_under_canonical_skills_tree_is_rejected(self):
+        write(self.root / "skills/notes.md", "Unowned supporting file.\n")
+        self.rejected("unexpected skill file: skills/notes.md")
+
     def test_legacy_skill_token_is_rejected_even_in_backticks(self):
         entry = self.root / "skills" / next(iter(DOMAINS)) / "SKILL.md"
         write(entry, entry.read_text() + "See `mini-sessions` for a checkpoint.\n")
@@ -448,6 +452,58 @@ class MuseExportTests(unittest.TestCase):
         values = {key: json.loads(value.strip()) for key, value in (line.split(":", 1) for line in metadata)}
         self.assertEqual(values, {"name": "groundskeeper_hosts", "title": "Groundskeeper Hosts", "description": description, "category": "Learning and customization", "include_in_prompt": False})
 
+    def test_blob_replacement_cannot_change_pinned_export_bytes(self):
+        relative = "skills/groundskeeper-hosts/references/unicode.txt"
+        original = "Fixture caf\u00e9 \u2014 unchanged.\n".encode()
+        replacement = self.base / "replacement.txt"
+        replacement.write_bytes(b"Replacement content must not be exported.\n")
+        original_id = self.git("rev-parse", self.revision + ":" + relative).decode().strip()
+        replacement_id = self.git("hash-object", "-w", str(replacement)).decode().strip()
+        self.git("replace", original_id, replacement_id)
+        self.assertEqual(self.git("status", "--porcelain=v1", "--untracked-files=all"), b"")
+        self.assertEqual(self.git("cat-file", "blob", original_id), replacement.read_bytes())
+
+        result = self.run_export()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["source_revision"], self.revision)
+        self.assertEqual((self.output / "groundskeeper_hosts/references/unicode.txt").read_bytes(), original)
+        self.assertEqual(self.git("status", "--porcelain=v1", "--untracked-files=all"), b"")
+
+    def test_simple_markdown_targets_validate_and_export_unchanged(self):
+        reference = self.root / "skills/groundskeeper-hosts/references/example.md"
+        for index, body in enumerate([
+            "[Empty]() [Whitespace]( ) [Fragment](#section)\n",
+            "[Angle]( <unicode.txt> )\n",
+            '[Titled]( <unicode.txt> "Fixture title")\n',
+            '[Reference][target]\n[target]: <unicode.txt> "Fixture title"\n',
+        ]):
+            with self.subTest(body=body):
+                write(reference, body)
+                self.revision = self.commit()
+                validation = subprocess.run([sys.executable, str(VALIDATOR), "--root", str(self.root)],
+                                            capture_output=True, text=True)
+                self.assertEqual(validation.returncode, 0, validation.stdout + validation.stderr)
+                output = self.base / f"links-{index}"
+                result = self.run_export(output=output)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual((output / "groundskeeper_hosts/references/example.md").read_bytes(), body.encode())
+
+    def test_whitespace_angle_links_retain_source_and_committed_output_boundaries(self):
+        reference = self.root / "skills/groundskeeper-hosts/references/example.md"
+        for target in ("../../../README.md", "%2Ftmp/elsewhere", "../missing.md"):
+            with self.subTest(target=target):
+                write(reference, f"[Invalid]( <{target}> )\n")
+                self.revision = self.commit()
+                self.rejected()
+        write(self.root / ".gitignore", "skills/groundskeeper-hosts/references/ignored.md\n")
+        write(reference, "[Ignored]( <ignored.md> )\n")
+        self.revision = self.commit()
+        write(reference.parent / "ignored.md", "Present only in the worktree.\n")
+        validation = subprocess.run([sys.executable, str(VALIDATOR), "--root", str(self.root)],
+                                    capture_output=True, text=True)
+        self.assertEqual(validation.returncode, 0, validation.stdout + validation.stderr)
+        self.rejected()
+
     def test_existing_directory_file_and_dangling_output_link_are_never_changed(self):
         for kind in ["directory", "file", "link"]:
             with self.subTest(kind=kind):
@@ -548,16 +604,24 @@ class MuseExportTests(unittest.TestCase):
                 exporter.export_muse(self.base / "absent-source", self.output, self.revision)
         self.assertFalse(self.output.exists())
 
-    def test_inconsistent_domain_map_refuses_before_writes(self):
-        specification = importlib.util.spec_from_file_location("fixture_exporter", EXPORTER)
-        exporter = importlib.util.module_from_spec(specification)
-        specification.loader.exec_module(exporter)
-        wrong_skills = dict(exporter.SKILLS)
-        wrong_skills["groundskeeper-other"] = wrong_skills.pop("groundskeeper-hosts")
-        with mock.patch.object(exporter, "SKILLS", wrong_skills):
-            with self.assertRaisesRegex(exporter.ExportError, "canonical skill IDs disagree"):
-                exporter.export_muse(self.root, self.output, self.revision)
-        self.assertFalse(self.output.exists())
+    def test_muse_metadata_preserves_public_names_and_titles(self):
+        result = self.run_export()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for name, title in [
+            ("groundskeeper_accounts", "Groundskeeper Accounts"),
+            ("groundskeeper_sessions", "Groundskeeper Sessions"),
+            ("groundskeeper_connections", "Groundskeeper Connections"),
+            ("groundskeeper_hosts", "Groundskeeper Hosts"),
+        ]:
+            with self.subTest(name=name):
+                metadata = (self.output / name / "skill.yaml").read_text().splitlines()
+                values = {key: json.loads(value.strip()) for key, value in
+                          (line.split(":", 1) for line in metadata)}
+                self.assertEqual(values, {
+                    "name": name, "title": title,
+                    "description": "Use when testing a synthetic fixture.",
+                    "category": "Learning and customization", "include_in_prompt": False,
+                })
 
     def test_readback_mismatch_is_partial_failure_not_success(self):
         specification = importlib.util.spec_from_file_location("fixture_exporter", EXPORTER)
