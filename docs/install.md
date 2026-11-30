@@ -18,7 +18,7 @@ to make discovery pass.
 | Codex CLI | User-scope manager with a local Git checkout. | `codex plugin marketplace add /absolute/source-checkout --json`, then `codex plugin add groundskeeper@groundskeeper-dev --json`. The tested catalog required a Git checkout. | The earlier lifecycle test advanced the enabled version by repeating plugin add after moving the source checkout to the pinned candidate. | Confirm one enabled copy and compare the actual installed reference bytes with the selected commit. | Remove the exact plugin with `codex plugin remove groundskeeper@groundskeeper-dev --json`. Remove the catalog if it was added for that managed copy and has no other users. |
 | Codex app | Projectless local tasks used the existing Codex user-manager registration. | The app consumed the CLI-managed installation. A separate app-managed installation remains unqualified. | App pickup of an update remains unverified. | Compare the actual reference bytes read in the app task trace with the selected commit. | The test plugin and catalog were removed through the CLI manager after the app tasks. App-managed removal remains unqualified. |
 | Cursor | Local editor discovery from a user-local plugin folder. | Place `.cursor-plugin/plugin.json` and the canonical skills in a fresh folder under `~/.cursor/plugins/local`. Check the native skill picker. [Cursor local plugin guide](https://cursor.com/docs/plugins#test-plugins-locally) | Native update and duplicate-source behavior remain unqualified. | Compare the local copy against the selected commit, then inspect runtime read evidence separately. | Verify the owned copy before moving it out of the scan root. Check a fresh picker for the removed entries. Marketplace removal remains unqualified. |
-| Grok Bot (personal private skills) | Four user-scope records and one pinned release in the account’s shared cloud workspace. | Attach and stage the original ZIP, then register the four private skills using the [Grok Bot steps](#grok-bot-private-skill-installation). | Stage and verify the next commit before updating the exact four owned records. Update remains unqualified. | Compare all downloaded staged members and check native skill loading in fresh Bots. | Remove only the recorded user-scope entries. Verify removal before retiring their staged release. Removal remains unqualified. |
+| Grok Bot (personal private skills) | Four user-scope records and one pinned release in the account’s shared cloud workspace. | Verify the selected GitHub release or attached ZIP, then stage the originals and reuse or register the four private skills using the [Grok Bot steps](#grok-bot-private-skill-installation). | Stage and verify the next commit before updating the exact four owned records. Update remains unqualified. | Compare all downloaded staged members and check native skill loading in fresh Bots. | Remove only the recorded user-scope entries. Verify removal before retiring their staged release. Removal remains unqualified. |
 | Muse personal app | Custom skills in the personal Linux VM. | Attach the full Muse ZIP and install the original files into absent custom-skill destinations. Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. | Follow the prior-receipt collision rules below. Update remains unqualified. | Download a snapshot from the installed paths and compare the complete member set, byte lengths and hashes. The tested metadata has no version field. | Muse documents individual-file deletion through Library → System files. Pack removal remains unqualified. |
 | Muse Code | Not a v1 target. | Unknown; no manifest is shipped. | Unknown. | Unknown. | Unknown. |
 
@@ -38,46 +38,92 @@ claim to implement complete host schemas.
 
 ## Grok Bot private skill installation
 
-The personal-account route uses the original ZIP files and four native private
-skill records. Build from a clean candidate checkout into a fresh directory
-outside the checkout, or use the ZIP and manifest from the selected release.
+Use this section to install or recover Groundskeeper in a personal Grok Bot.
+The four user-scope private skills point to the original files in the account’s
+shared `/workspace`. Give the Bot this guide’s URL, the full source commit and
+the release tag if known. For recovery, reuse the commit from the existing
+records or saved receipt. Access to the private GitHub guide and assets after
+a cloud wipe depends on the available authentication. If the guide is
+inaccessible, paste this section into the Bot chat and attach the verified
+release assets.
 
-```sh
-revision=REPLACE_WITH_FULL_COMMIT_SHA
-python3 scripts/build_release.py --rev "$revision" --output /absolute/new-release-directory
-```
+1. **Get the pinned release.** With existing authorized GitHub access, inspect
+   the selected release and download `manifest.json` and
+   `groundskeeper-<version>-grok.zip` into fresh staging. Check the exact
+   release tag and resolve it to the selected full commit. If a draft has
+   release metadata before its tag ref exists, check `targetCommitish` for
+   the full commit instead. If an older pointer has the commit but no tag,
+   inspect the authenticated release list, including visible drafts. Choose
+   a release only if exactly one matches the pinned commit. If none or more
+   than one matches, ask for the selected tag or verified release assets.
+   Keep the commit pin throughout; a latest-release lookup cannot select it.
 
-1. In a personal Bot chat, use **Attach files** to upload
-   `groundskeeper-<version>-grok.zip`. Give the Bot the exact source commit
-   and archive SHA-256 from `manifest.json`. Verify the archive digest, member
-   paths and regular-file entries before extracting the originals under
-   `/workspace/groundskeeper/releases/<commit>/`.
-   Use an absent destination or reuse one only after its exact member paths
-   and bytes match. Preserve a different or unverifiable directory. Download
-   a snapshot from the staged path and compare each member path, size and
-   SHA-256 with the original archive. Keep a verified copy of the original ZIP
-   outside the cloud computer for restaging.
-2. Check the account’s private skills for name collisions. Use the Bot’s
-   private skill editor (`UpdateSkill`, scope `user`) to create one record per
-   canonical name: `groundskeeper-accounts`, `groundskeeper-connections`,
-   `groundskeeper-hosts` and `groundskeeper-sessions`. Give each record the
-   description from its original `SKILL.md` frontmatter. Its body should name
-   the pinned commit and tell the Bot to read and follow its exact
-   `/workspace/groundskeeper/releases/<commit>/skills/<name>/SKILL.md`.
-   Resolve relative references from that original skill’s directory. If the
-   original or a required file is missing, report the skill unavailable and
-   request restaging from the verified ZIP. The body should tell the Bot to
-   stop without reconstructing instructions from memory. Keep all canonical
-   instructions, supporting files and helpers in the staged tree. Record the
-   four native IDs, scope, release path and digest.
-3. Verify by name in a fresh Bot and use separate fresh Bots for
-   ordinary-wording checks. Confirm each Bot loads the private skill, reads
-   the pinned original and resolves its bundled references. If a Bot needs
-   enablement, use **Connect apps → connected count → Private skills** in
-   that Bot. Keep acceptance reads separate from account changes, session
-   actions and helper execution. For a client-restart check, quit and reopen
-   the desktop app, repeat the named test in a new Bot, and compare a new
-   downloaded snapshot of the staged files and private skill records. [Private skill library](https://docs.x.ai/grok-bot/skills-routines-and-automations#save-a-skill)
+   ```sh
+   gh release view '<release-tag>' --repo chrisrogers37/groundskeeper \
+     --json tagName,targetCommitish,isDraft
+   gh release download '<release-tag>' --repo chrisrogers37/groundskeeper \
+     --pattern manifest.json --pattern 'groundskeeper-*-grok.zip' \
+     --dir '/absolute/fresh-staging-directory'
+   ```
+
+   An authorized GitHub release asset API can also supply the files. If
+   GitHub access is unavailable, ask the user to sign in through GitHub’s
+   normal flow or attach the verified ZIP and matching manifest through
+   **Attach files**. Keep the repository private and use the existing login
+   flow. Verify attached assets against a trusted prior receipt or digest, or
+   obtain them from the user’s selected verified source. A local build can
+   supply both assets from the user’s verified clean checkout using
+   `python3 scripts/build_release.py --rev <full-commit> --output <fresh-directory>`.
+   The GitHub tag and release metadata checks apply to GitHub downloads.
+2. **Verify the archive and check for collisions.** Require the manifest’s
+   `source_commit` to match the selected full commit and compute the ZIP’s
+   length and SHA-256 before comparing them with its `artifacts` entry.
+   Inspect the ZIP member list before extraction. Require distinct relative
+   paths and regular-file entries. Reject links, file/directory collisions,
+   absolute paths and `.` or `..` path components. Reject a destination with
+   symlinks in its path. Inspect the four canonical names
+   below in the native private-skill library. Confirm ownership using the
+   prior receipt or the user’s confirmation of matching records. Compare
+   each record’s scope, description and full pointer body, including its
+   pinned source path. If a record
+   conflicts or its ownership is uncertain, preserve it and stop before
+   changing anything. Confirm the intended cloud computer is reachable and
+   consistently identified before staging. Stop if that identity is uncertain
+   or the release path has different or unverifiable contents.
+3. **Stage the original files and resolve the four records.** If absent,
+   extract the verified files to `/workspace/groundskeeper/releases/<commit>/`
+   with the original paths and bytes. If that directory already matches
+   the complete archive, reuse it. Download a snapshot and compare all
+   member paths, byte lengths and SHA-256 hashes with the verified archive.
+   Surviving, confirmed records pointing at that exact release can be
+   reused unchanged. If both the original directory and the records match,
+   verify the existing install and leave its files and records unchanged.
+   Within the authorized install,
+   use the native private-skill editor (`UpdateSkill`, scope `user`) to create
+   only missing records. The canonical names are `groundskeeper-accounts`,
+   `groundskeeper-connections`, `groundskeeper-hosts` and
+   `groundskeeper-sessions`. Copy each original `SKILL.md` frontmatter
+   description. Its body should name the commit and direct the Bot to read
+   and follow `/workspace/groundskeeper/releases/<commit>/skills/<name>/SKILL.md`.
+   Resolve relative references from that original skill’s directory. In a
+   newly created record include this guide’s GitHub URL, the repository,
+   full commit and tag when known as recovery details. If an original or required file is
+   missing, report the skill unavailable. Follow the recovery guide only
+   when the user asks to install or recover the pack. Keep canonical
+   instructions in the pinned files and leave the service-managed workflow
+   directory untouched.
+4. **Verify native loading.** In the current Bot, load all four skills by
+   name, report their pinned source paths and compare the bundled references
+   with the original hashes. Use an existing authorized second Bot if
+   checking cross-Bot discovery. The account library and each Bot’s
+   enablement are separate. If needed, use **Connect apps → connected count →
+   Private skills**, then verify in that Bot. Read skill and reference files
+   as data during installation verification, with no procedure or helper
+   execution. Existing operation permissions still apply. Fresh-Bot ordinary
+   wording and client restart are separate maintainer qualification checks.
+   Save the repository, full commit, tag if known, archive digest, stage
+   path and four native record IDs in a recovery receipt. The user can retain the receipt,
+   verified ZIP and manifest off the cloud computer. [Private skill library](https://docs.x.ai/grok-bot/skills-routines-and-automations#save-a-skill)
 
 For an update, verify the new release at a new pinned path, read back the
 previous four record IDs and bodies, and update only those owned `user`

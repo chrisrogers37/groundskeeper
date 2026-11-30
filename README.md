@@ -36,6 +36,19 @@ See [installation and managed copies](docs/install.md), [native acceptance](docs
 and [upstream attribution](UPSTREAM.md). The release candidate is intended for
 private distribution.
 
+To install or recover Groundskeeper in Grok Bot, give the selected Bot the
+[private skill install guide](docs/install.md#grok-bot-private-skill-installation)
+and the full source commit. Include the release tag if known. Paste and fill
+in this request:
+
+> Set up or recover Groundskeeper using
+> https://github.com/chrisrogers37/groundskeeper/blob/main/docs/install.md#grok-bot-private-skill-installation
+> at commit `<full-source-commit>` (tag `<release-tag>` if known). Use existing
+> authorized GitHub access or verified attachments, reuse verified files and
+> records, and confirm all
+> four native skills and their references. Stop and tell me what is missing
+> if access or ownership cannot be verified.
+
 Maintainer checks require Python 3.11 or later and use the standard library.
 Packaging tests also use Git. The [install guide](docs/install.md#maintainer-tooling)
 records tooling environments separately from target operation evidence.
