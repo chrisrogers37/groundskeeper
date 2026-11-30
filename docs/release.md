@@ -44,15 +44,19 @@ gh workflow run release.yml --ref main -f revision="$revision" -f tag=v0.2.0-rc.
 ```
 
 The workflow requires the successful **Groundskeeper required** check and
-downloads the artifact from that CI run and attempt. If the artifact expired
-or the successful attempt only reran failed jobs, rerun all CI jobs for the
-same commit to recreate it. The workflow refuses existing tags and releases,
-including drafts. `v0.2.0-rc.1` is the earlier draft for
+downloads the artifact from that CI run and attempt. If the attempt omitted
+the artifact, rerun all CI jobs only if the original workflow includes
+artifact retention and GitHub still allows a rerun within 30 days of the
+initial run. If the artifact is unavailable and that run cannot recreate it,
+select a new reviewed commit on `main` and wait for successful CI. The
+workflow refuses existing tags and releases, including drafts. `v0.2.0-rc.1` is the earlier draft for
 `ec9ace6014ca8935835f9e138c11703d447b7169`.
 
 The workflow attaches the five files to a new draft targeting the selected SHA,
-then downloads and compares every file with the CI artifact. If upload or
-readback fails, inspect the draft and its assets before deciding how to recover.
+then downloads and compares every file with the CI artifact. It checks the
+draft identity, release state, and tag availability again after readback.
+If upload or readback fails, inspect the draft and its assets before deciding
+how to recover.
 A rerun using the same tag refuses the existing draft.
 
 To repeat the check from a fresh directory using an authenticated GitHub

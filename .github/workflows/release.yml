@@ -88,9 +88,12 @@ jobs:
         run: |
           api="repos/$GITHUB_REPOSITORY"
           # GitHub uses an existing tag in preference to --target.
-          gh api "$api/git/matching-refs/tags/$RELEASE_TAG" |
-            jq -e --arg ref "refs/tags/$RELEASE_TAG" 'all(.[]; .ref != $ref)' >/dev/null ||
-            { echo 'Tag already exists or could not be checked.' >&2; exit 1; }
+          require_absent_tag() {
+            gh api "$api/git/matching-refs/tags/$RELEASE_TAG" |
+              jq -e --arg ref "refs/tags/$RELEASE_TAG" 'all(.[]; .ref != $ref)' >/dev/null ||
+              { echo 'Tag already exists or could not be checked.' >&2; return 1; }
+          }
+          require_absent_tag
           gh api --paginate --slurp "$api/releases?per_page=100" |
             jq -e --arg tag "$RELEASE_TAG" 'all(.[][]; .tag_name != $tag)' >/dev/null ||
             { echo 'Release already exists or could not be checked.' >&2; exit 1; }
@@ -100,19 +103,46 @@ jobs:
             ' >/dev/null
 
           flags=()
+          prerelease=false
           if [[ "$RELEASE_TAG" == *-rc.* ]]; then
             flags+=(--prerelease)
+            prerelease=true
           fi
-          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/candidate/"* \
+          draft_url=$(gh release create "$RELEASE_TAG" "$RUNNER_TEMP/candidate/"* \
             --repo "$GITHUB_REPOSITORY" --target "$REVISION" --draft "${flags[@]}" \
             --title "Groundskeeper $RELEASE_TAG" \
-            --notes "Source commit: $REVISION. Verified CI run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$CI_RUN."
+            --notes "Source commit: $REVISION. Verified CI run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$CI_RUN.")
+          printf 'Created draft: %s\n' "$draft_url"
 
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish |
-            jq -e --arg rev "$REVISION" '.isDraft and .targetCommitish == $rev' >/dev/null
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern '*' --dir "$RUNNER_TEMP/release-readback"
-          python3 scripts/verify_release.py --rev "$REVISION" --tag "$RELEASE_TAG" "$RUNNER_TEMP/release-readback"
+          draft_state() {
+            gh api --paginate --slurp "$api/releases?per_page=100" |
+              jq -ceS --arg tag "$RELEASE_TAG" --arg rev "$REVISION" --arg url "$draft_url" \
+                --argjson prerelease "$prerelease" '
+                [.[][] | select(.tag_name == $tag)] | select(length == 1) | .[0] |
+                select(.html_url == $url and .draft == true and .prerelease == $prerelease
+                       and .target_commitish == $rev and (.id | type == "number")) |
+                {id, assets: (.assets | map({id, name, state, size, digest}) | sort_by(.id))}
+              '
+          }
+
+          draft=$(draft_state) ||
+            { echo 'Expected one draft with the new release URL and intended state.' >&2; exit 1; }
+          readback="$RUNNER_TEMP/release-readback"
+          mkdir "$readback"
+          jq -e '.assets | length == 5' <<< "$draft" >/dev/null
           for candidate in "$RUNNER_TEMP/candidate/"*; do
-            cmp "$candidate" "$RUNNER_TEMP/release-readback/${candidate##*/}"
+            name=${candidate##*/}
+            asset_id=$(jq -er --arg name "$name" '
+              [.assets[] | select(.name == $name and .state == "uploaded")] |
+              select(length == 1) | .[0].id | numbers
+            ' <<< "$draft")
+            gh api -H 'Accept: application/octet-stream' "$api/releases/assets/$asset_id" > "$readback/$name"
+            cmp "$candidate" "$readback/$name"
           done
+          python3 scripts/verify_release.py --rev "$REVISION" --tag "$RELEASE_TAG" "$readback"
+
+          final_draft=$(draft_state) ||
+            { echo 'Draft identity or state changed during asset readback.' >&2; exit 1; }
+          [[ "$final_draft" == "$draft" ]] ||
+            { echo 'Draft or assets changed during readback.' >&2; exit 1; }
+          require_absent_tag
