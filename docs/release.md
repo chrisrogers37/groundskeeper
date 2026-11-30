@@ -32,9 +32,41 @@ files back. If an error leaves a partial directory, retain it for diagnosis and
 choose a fresh destination for the next build. For reproducibility, build again
 into a second directory and compare all five outputs.
 
-CI exercises packaging for its checked-out revision. Keep the exact candidate
-commit and its green checks with the manifest and consult the [support record](support.md)
-for native evidence. Installation and delivery have separate steps in the
-[install guide](install.md). When publication is authorized, attach the three
-ZIPs and both manifests to the release for that exact commit and verify their
-downloaded hashes from the intended repository visibility.
+## Draft a release from CI
+
+A push to `main` retains the verified package files as a CI artifact for 30
+days. Select a full commit SHA reachable from `main` and wait for its
+**Groundskeeper CI** push run to pass. Run **Groundskeeper draft release**
+from `main` with that SHA and a new tag matching the package version.
+
+```sh
+gh workflow run release.yml --ref main -f revision="$revision" -f tag=v0.2.0-rc.2
+```
+
+The workflow requires the successful **Groundskeeper required** check and
+downloads the artifact from that CI run and attempt. If the artifact expired
+or the successful attempt only reran failed jobs, rerun all CI jobs for the
+same commit to recreate it. The workflow refuses existing tags and releases,
+including drafts. `v0.2.0-rc.1` is the earlier draft for
+`ec9ace6014ca8935835f9e138c11703d447b7169`.
+
+The workflow attaches the five files to a new draft targeting the selected SHA,
+then downloads and compares every file with the CI artifact. If upload or
+readback fails, inspect the draft and its assets before deciding how to recover.
+A rerun using the same tag refuses the existing draft.
+
+To repeat the check from a fresh directory using an authenticated GitHub
+account with access to the draft, run the following from the source checkout:
+
+```sh
+tag=v0.2.0-rc.2
+download=$(mktemp -d)
+gh release download "$tag" --pattern '*' --dir "$download" &&
+python3 scripts/verify_release.py --rev "$revision" --tag "$tag" "$download"
+```
+
+Review the [support record](support.md) for native evidence and the
+[install guide](install.md) for installation. Review and publish the draft only
+when authorized. After publication, confirm the tag resolves to the selected
+commit and verify the assets again using the intended consumer's repository
+access.

@@ -1,0 +1,118 @@
+name: Groundskeeper draft release
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full lowercase commit SHA reachable from main
+        required: true
+        type: string
+      tag:
+        description: New tag (vX.Y.Z or vX.Y.Z-rc.N)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: groundskeeper-draft-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Verify CI packages and create a draft
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      REVISION: ${{ inputs.revision }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Find successful CI for the exact commit
+        id: ci
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$REVISION" =~ ^[0-9a-f]{40}$ && "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]; then
+            echo 'Use a full lowercase commit SHA and a tag vX.Y.Z or vX.Y.Z-rc.N.' >&2
+            exit 1
+          fi
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/compare/$REVISION...heads/main" |
+            jq -e --arg rev "$REVISION" '
+              .merge_base_commit.sha == $rev and (.status == "ahead" or .status == "identical")
+            ' >/dev/null || { echo 'Commit must be reachable from main.' >&2; exit 1; }
+          run=$(gh api --paginate --slurp --method GET "$api/actions/workflows/ci.yml/runs" \
+            -f branch=main -f event=push -f status=success -f head_sha="$REVISION" -F per_page=100 |
+            jq -ce --arg rev "$REVISION" --arg repo "$GITHUB_REPOSITORY" '
+              [.[].workflow_runs[] | select(
+                .path == ".github/workflows/ci.yml" and
+                .head_branch == "main" and .head_sha == $rev and .event == "push" and
+                .head_repository.full_name == $repo and .repository.full_name == $repo and
+                .status == "completed" and .conclusion == "success"
+              )] | max_by(.id) | select(. != null)
+            ') || { echo 'No successful main CI run for the selected commit.' >&2; exit 1; }
+          run_id=$(jq -er '.id | numbers' <<< "$run")
+          attempt=$(jq -er '.run_attempt | numbers' <<< "$run")
+          gh api --paginate --slurp "$api/actions/runs/$run_id/attempts/$attempt/jobs" |
+            jq -e '
+              [.[].jobs[] | select(.name == "Groundskeeper required")] |
+              length == 1 and .[0].status == "completed" and .[0].conclusion == "success"
+            ' >/dev/null
+          printf 'run-id=%s\nartifact=groundskeeper-release-%s-%s\n' \
+            "$run_id" "$REVISION" "$attempt" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.ci.outputs.run-id }}
+          name: ${{ steps.ci.outputs.artifact }}
+          path: ${{ runner.temp }}/candidate
+
+      - name: Verify the downloaded CI packages
+        run: python3 scripts/verify_release.py --rev "$REVISION" --tag "$RELEASE_TAG" "$RUNNER_TEMP/candidate"
+
+      - name: Create a new draft and verify downloaded release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_RUN: ${{ steps.ci.outputs.run-id }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          # GitHub uses an existing tag in preference to --target.
+          gh api "$api/git/matching-refs/tags/$RELEASE_TAG" |
+            jq -e --arg ref "refs/tags/$RELEASE_TAG" 'all(.[]; .ref != $ref)' >/dev/null ||
+            { echo 'Tag already exists or could not be checked.' >&2; exit 1; }
+          gh api --paginate --slurp "$api/releases?per_page=100" |
+            jq -e --arg tag "$RELEASE_TAG" 'all(.[][]; .tag_name != $tag)' >/dev/null ||
+            { echo 'Release already exists or could not be checked.' >&2; exit 1; }
+          gh api "$api/compare/$REVISION...heads/main" |
+            jq -e --arg rev "$REVISION" '
+              .merge_base_commit.sha == $rev and (.status == "ahead" or .status == "identical")
+            ' >/dev/null
+
+          flags=()
+          if [[ "$RELEASE_TAG" == *-rc.* ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/candidate/"* \
+            --repo "$GITHUB_REPOSITORY" --target "$REVISION" --draft "${flags[@]}" \
+            --title "Groundskeeper $RELEASE_TAG" \
+            --notes "Source commit: $REVISION. Verified CI run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$CI_RUN."
+
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish |
+            jq -e --arg rev "$REVISION" '.isDraft and .targetCommitish == $rev' >/dev/null
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*' --dir "$RUNNER_TEMP/release-readback"
+          python3 scripts/verify_release.py --rev "$REVISION" --tag "$RELEASE_TAG" "$RUNNER_TEMP/release-readback"
+          for candidate in "$RUNNER_TEMP/candidate/"*; do
+            cmp "$candidate" "$RUNNER_TEMP/release-readback/${candidate##*/}"
+          done
