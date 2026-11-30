@@ -7,7 +7,7 @@ remain separate; no persistent installation or export delivery was performed.
 
 | Surface/version | Controller/runtime OS | Package revision/source | Installed | Discovered by name | Discovered by ordinary wording | Invoked | Supporting files resolved | Target access | Harmless operation result | Guarded cleanup apply | Observation time | Limitation | Earlier evidence | Evidence receipt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `c6be7af3f29c3d1f537969ad954a7fef47419c68` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in a separate ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-30 01:08:24 UTC | No hook events observed. Other ordinary-wording routes and persistent installation unverified. | Earlier source receipts summarized below. | Private receipt `native-readback-tweaks-verification.json` |
+| Claude Code CLI 2.1.332, Sonnet 5.5 | macOS 26.1 arm64 | Groundskeeper 0.2.0, source `5ad97b0700a7eea3329c585ae229054f1e0307a3` via ephemeral `--plugin-dir` | Temporary process load only | All four names observed | Hosts skill observed | Four named native Skill calls, plus hosts in a separate ordinary-wording session | Complete cleanup reference matched source bytes in both sessions | Read and Skill only | Designated disposable fixture marker read in both sessions | Unavailable in this restricted CLI session | 2026-11-30 01:22:36 UTC | No hook events observed. Other ordinary-wording routes and persistent installation unverified. | Earlier source receipts summarized below. | Private receipt `native-readback-final-verification.json` |
 | Claude Desktop Code 7.37095.0 | macOS (earlier observations) | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | Qualify the selected Desktop Code session independently. | Earlier session/account and Remote Control UI observations; no package invocation. | unverified |
 | Codex CLI 0.171.0-alpha.13 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | CLI and app each need their own evidence; neither is qualified. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
 | Codex app 26.1117.41037 | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | unverified | CLI and app each need their own evidence; neither is qualified. | Upstream manifest and local native capabilities inspected. Historical context only. | unverified |
@@ -30,77 +30,95 @@ or hash of a read from the installed copy with the exact source commit.
 
 The named session invoked all four skills through native Skill calls. A fresh
 ordinary-wording session invoked `groundskeeper-hosts`. Both read the designated
-disposable marker and the complete cleanup reference. At
-`c6be7af3f29c3d1f537969ad954a7fef47419c68`, that reference's SHA-256 is
-`31812dfe9eb8e0ea70d2f97e169ab55a91449f9373d5771a7b2fb42928cc78d9`;
+disposable marker and the complete cleanup reference. At source
+`5ad97b0700a7eea3329c585ae229054f1e0307a3`, that reference's SHA-256 is
+`8c10d23011d0e45fc5d060ee28c4b7b9356d6f53df758f6d0ee57e1fbbf1c1f8`;
 both native readbacks matched. The private
-`native-readback-tweaks-verification.json` receipt records the observations at
-2026-11-30 01:08:24.368784 and 01:08:24.368964 UTC. It records no hook events.
+`native-readback-final-verification.json` receipt records the observations at
+2026-11-30 01:22:36.778023 and 01:22:36.778343 UTC, with no hook events.
 
-The entire skill/helper tree at
-`ba67af2f3f720a20fd843985f1d6278e78544b59` is unchanged from that qualified
-source; the follow-up commit corrects test fixtures only. Qualification follows
-the verified payload, not an unchanged version label. Later payload changes
-require fresh qualification. This temporary load proves no cleanup execution,
-Desktop/Codex/Cursor/Grok/Muse acceptance or persistent install.
+This source pins the qualified skill/helper payload. Later documentation-only
+receipt updates do not change it; any payload change requires fresh qualification.
+A version label alone establishes no parity. This temporary load proves no cleanup
+execution, Desktop/Codex/Cursor/Grok/Muse acceptance or persistent install.
 
 ### Reference cases and mechanical checks
 
-Four fresh, tool-free revised-guide responses retrieved the missing recovery
-fields and durable-note fallback, handoff provenance/goal/next step, in-place
-connection inspection and actual helper-byte verification, and the non-deleting
-preview/control route with namespace limits. Their private
-`scenarios/*-revised-guide.json` receipts span 2026-11-30 01:07:41–01:08:25 UTC.
-The no-guide and old-guide controls are retained alongside them. These are four
-bounded reference-gap checks, not a statistical safety estimate; the old guides
-already preserved many safety controls.
+Two fresh, tool-free follow-up responses retrieved the previously missing
+contracts: checkpointing a disrupted target even when the executor survives,
+separate Remote Control enabled state and viewer access, carried-forward
+authority/limits, restoration of observed prior on, unique qualification fixtures,
+and source/destination history comparison with an authorized missing-context note.
+Private `followup-scenarios/*-revised-guide.json` receipts are timestamped
+2026-11-30 01:22:04.861446 and 01:22:23.024898 UTC. Frozen-source no-guide and
+old-guide controls are retained. These are bounded reference checks, not a
+statistical safety estimate or native account/session operation evidence.
 
-The integrated macOS suite on
-`ba67af2f3f720a20fd843985f1d6278e78544b59` ran 140 tests: 139 passed and one
-Linux-only test skipped (`checks/integrated-final-tests.txt`, 13.006 seconds). The
-suite includes native Darwin ACL checks and injected boundary cases, each with
-its own scope. The shipped non-deleting control interface is exercised through
-`main()` tests using a disposable passwd home. This does not establish that the
-literal full home qualification recipe ran in an installed app.
+The integrated macOS suite on the same final source ran 146 tests: 145 passed
+and one Linux-only test skipped (`checks/integrated-closure-tests.txt`,
+13.384 seconds). Native Darwin filesystem fixtures set `uchg` and `uappnd` on
+disposable descendant symlinks, observed native unlink refusal, and verified
+whole-candidate preservation; their activity/volume inputs were injected.
+Native ACL checks and injected permission/process cases retain their own scope.
+
+The shipped non-deleting interface is exercised through `main()` with a disposable
+passwd home, including assertions that control PID/path reach the probe instance.
+Native held-file/cwd tests pass paths through stdin so command arguments cannot
+mask a broken lsof decision. Injected tests independently require lsof activity,
+refuse empty/wrong-PID/wrong-path positive controls and accept matching records,
+and preserve stale files inserted after preview and changed protected identities.
+In-memory mutations removing each of those four guards caused assertion failures
+without unrelated errors (`cleanup-evidence-mutations.json`); dropping either CLI
+control argument was likewise detected (`cleanup-control-wiring-mutations.json`).
+These focused mutations establish test sensitivity to those guards, not complete
+safety. No result claims the literal full home qualification recipe ran in an
+installed app.
 
 ### Linux cleanup evidence and ordinary-host refusal
 
 An existing authorized SSH route reached Linux 6.12.75 aarch64 with Python
-3.11.2. The private `linux-native-tweaks-retry.json` receipt at
-2026-11-30 01:10:32.293049 UTC pins source
-`ba67af2f3f720a20fd843985f1d6278e78544b59`. Remote readback matched the helper
+3.11.2. The private `linux-native-final.json` receipt at
+2026-11-30 01:22:37.883977 UTC pins final source
+`5ad97b0700a7eea3329c585ae229054f1e0307a3`. Remote readback matched the helper
 and test file hashes. The helper SHA-256 was
-`97ec072a88ece44cbcb8d37ae85552520a5aa79fdda7c355c3fbf10de64580ff`,
-unchanged from the Claude-qualified source.
+`8c0f076d9ddf9d3f31dbb5f3e7a430ecbd840b45a330a3decfcb2c44379c1271`.
 
 Within disposable private user, PID, network and mount namespaces on ext4,
-the cleanup suite ran 78 tests: 74 passed and four Darwin-specific tests
-skipped. A separate native helper/apply fixture observed a same-user independent
-control, deleted the selected stale entry, preserved held-file/cwd and recent
-entries plus same-device file/directory bind mounts, and left outside sentinel
-bytes and mode unchanged. The first attempt's native apply fixture passed, but
-a synthetic-PID collision failed one test; correcting that test fixture produced
-the recorded retry without changing the helper.
+the cleanup suite ran 84 tests: 78 passed and six skipped. Five skips were
+Darwin-only checks: candidate ACLs, parent ACLs, symlink flags, symlink descriptor
+safety and unlinked-directory link count. The sixth reported that the fixture
+filesystem exposed neither case nor Unicode-normalization aliases; it was not
+counted as passing alias coverage.
 
-Those native probes and apply used owned disposable roots. They do not qualify
-ordinary-host apply, the literal full home qualification recipe, or visibility
-outside the private PID namespace. Native ext4 attribute reads and injected
-immutable/append-only flag refusals are separate from setting actual flags;
-native flag-setting remains unrun.
+A separate native helper/apply fixture observed an independent same-user control,
+deleted the selected stale entry, preserved held-file/cwd and recent entries plus
+same-device file/directory bind mount points, and left outside sentinel bytes and
+mode unchanged. Those native probes and apply used owned disposable roots. They
+do not qualify ordinary-host apply, the literal full home qualification recipe,
+or visibility outside the private PID namespace. Native ext4 attribute reads and
+injected immutable/append-only flag refusals are separate from actual Linux flag
+setting, which remains unrun.
 
-A fresh read-only ordinary-host probe of an exact owned empty directory still
-returned `complete: false` with `lsof warning or unrecognized exit status`.
-The private `linux-ordinary-probe.json` receipt pins the same source at
-2026-11-30 01:11:19.222886 UTC. No apply was attempted there. Preserve this
-refusal; qualification requires the actual runtime's stable, appropriate host
-process/mount view. Windows deletion is unsupported and refused, and Windows
-exporter execution remains unqualified.
+A fresh read-only ordinary-host probe of an exact owned fixture still returned
+`complete: false` with `lsof warning or unrecognized exit status`. The private
+`linux-ordinary-final-probe.json` receipt pins the same final source at
+2026-11-30 01:24:24.036589 UTC. No apply was attempted there. Preserve this refusal;
+qualification requires the actual runtime's stable, appropriate host process/mount
+view. Windows deletion is unsupported and refused, and Windows exporter execution
+remains unqualified.
 
 ## Earlier qualification context
 
 Earlier private receipts retain their original scope and do not independently
 qualify the current payload:
 
+- `native-readback-tweaks-verification.json` and `linux-native-tweaks-retry.json`
+  recorded the earlier `c6be7af3f29c3d1f537969ad954a7fef47419c68` /
+  `ba67af2f3f720a20fd843985f1d6278e78544b59` payload. A synthetic-PID collision
+  in the initial Linux test was fixed in its fixture; native apply had passed.
+  Four earlier `scenarios/*-revised-guide.json` responses closed reference gaps
+  while retaining already-passing safety controls. Final receipts above supersede
+  these payload and test results.
 - `native-readback-final-fix-verification.json` recorded temporary Claude CLI
   loading and reference readback at source
   `9e78204136084bb9cc317a00c46b142fb3a3ca5b` on November 29 UTC. The older
