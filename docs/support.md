@@ -181,6 +181,14 @@ and the complete embedded GitHub ZIP byte for byte. The test used a fresh
 isolated stage. Credentials, live installation and registrations stayed
 unchanged. See `github-recovery/github-staging-independent-comparison.json`.
 
+A Bot then fetched the guide at `5c0ac354cf7dee8a237334e184e3dae5fc7f0c7d`
+from private GitHub and applied it to the healthy installation. It reported
+all four named loads, matching originals and unchanged records. A raw-YAML
+description comparison initially produced a false conflict; decoding the
+folded descriptions resolved it. The guide includes that correction and
+clarifies older records, exposed IDs and receipts for unchanged installs. See
+`github-recovery/guide-acceptance-receipt.json`.
+
 Cloud-computer replacement and filesystem wipe behavior remain unknown and
 are accepted limits of the current qualification. Reset can interrupt work,
 remove installed apps and packages, and lose recent unsynced changes. Recovery

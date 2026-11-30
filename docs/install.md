@@ -84,8 +84,11 @@ release assets.
    symlinks in its path. Inspect the four canonical names
    below in the native private-skill library. Confirm ownership using the
    prior receipt or the user’s confirmation of matching records. Compare
-   each record’s scope, description and full pointer body, including its
-   pinned source path. If a record
+   each record’s scope and full pointer body, including its pinned source
+   path, against the receipt when available or the user-confirmed record.
+   Compare its decoded description with
+   the original `SKILL.md` frontmatter. Decode YAML quoted or folded scalars
+   before comparing descriptions; `>-` is a format marker, not the value. If a record
    conflicts or its ownership is uncertain, preserve it and stop before
    changing anything. Confirm the intended cloud computer is reachable and
    consistently identified before staging. Stop if that identity is uncertain
@@ -107,8 +110,9 @@ release assets.
    and follow `/workspace/groundskeeper/releases/<commit>/skills/<name>/SKILL.md`.
    Resolve relative references from that original skill’s directory. In a
    newly created record include this guide’s GitHub URL, the repository,
-   full commit and tag when known as recovery details. If an original or required file is
-   missing, report the skill unavailable. Follow the recovery guide only
+   full commit and tag when known as recovery details. Older matching records
+   stay unchanged when those details are absent. If an original or required
+   file is missing, report the skill unavailable. Follow the recovery guide only
    when the user asks to install or recover the pack. Keep canonical
    instructions in the pinned files and leave the service-managed workflow
    directory untouched.
@@ -121,8 +125,10 @@ release assets.
    as data during installation verification, with no procedure or helper
    execution. Existing operation permissions still apply. Fresh-Bot ordinary
    wording and client restart are separate maintainer qualification checks.
-   Save the repository, full commit, tag if known, archive digest, stage
-   path and four native record IDs in a recovery receipt. The user can retain the receipt,
+   Return a recovery receipt with the repository, full commit, tag if known,
+   archive digest, stage path and four native IDs as exposed by the editor
+   (possibly skill names). A healthy install can reuse its receipt with current
+   verification results; no file rewrite is required. The user can retain the receipt,
    verified ZIP and manifest off the cloud computer. [Private skill library](https://docs.x.ai/grok-bot/skills-routines-and-automations#save-a-skill)
 
 For an update, verify the new release at a new pinned path, read back the
