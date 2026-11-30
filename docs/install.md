@@ -2,8 +2,8 @@
 
 The Groundskeeper 0.2.0 candidate contains four skills and a guarded cleanup helper.
 There is one canonical `skills/` tree, with Claude, Codex and Cursor-format native metadata.
-No remote repository has been selected. Installation, discovery and
-operation evidence is recorded independently in [the support record](support.md).
+Installation, discovery and operation evidence is recorded independently in
+[the support record](support.md).
 
 Use the selected host's existing native discovery and manager. Current commands,
 scope, duplicate-source precedence and removal behavior must be established for
@@ -37,26 +37,22 @@ claim to implement complete host schemas.
 
 ## Grok Bot archive
 
-After a complete release is pinned, use existing `git archive` with exactly these
-paths; no new packager or `docs` glob is needed:
+From the clean candidate checkout, build the archives into a fresh directory
+outside the checkout.
 
 ```sh
-git --no-replace-objects archive --format=zip --output=/absolute/output/groundskeeper.zip <release-commit> \
-  .cursor-plugin skills README.md LICENSE UPSTREAM.md docs/install.md docs/support.md \
-  docs/designs/2026-11-28-remote-host-discovery.md
+revision=REPLACE_WITH_FULL_COMMIT_SHA
+python3 scripts/build_release.py --rev "$revision" --output /absolute/new-release-directory
 ```
 
-Record the release commit and archive SHA-256. Compare the listing with
-`git --no-replace-objects ls-tree -r --name-only <release-commit> -- <same-allowlist-paths>`,
-reject every symlink, and compare each file with
-`git --no-replace-objects show <release-commit>:<path>`.
-Extract into a fresh disposable directory, then run
-`python3 scripts/validate_pack.py --archive-root /absolute/extracted-archive`
-from the release checkout. This checks local Markdown link targets using the
-extracted files. Package upload is team publication and
-requires authorization naming scope and visibility. Qualification permission
-alone does not authorize uploading. Without that authorization, leave the pack
-not installed. Package upload is separate from private skill-content import.
+Use the `groundskeeper-<version>-grok.zip` archive and record its source commit
+and SHA-256 from `manifest.json`. Its allowlist includes `.cursor-plugin/`,
+`skills/`, `README.md`, `LICENSE`, `UPSTREAM.md`, `docs/install.md`,
+`docs/support.md` and `docs/designs/2026-11-28-remote-host-discovery.md`.
+The builder checks exact membership, committed bytes, regular files and local
+link resolution within the archive. Package upload is team publication and
+requires authorization naming scope and visibility. Private skill-content
+import follows its own native route.
 
 ## Personal Muse derived copy
 

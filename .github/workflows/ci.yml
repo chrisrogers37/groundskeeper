@@ -1,0 +1,109 @@
+name: Groundskeeper CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+        python: ['3.11', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python scripts/checks.py
+      - run: python scripts/validate_pack.py
+
+  native:
+    name: Native cleanup tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - run: python scripts/checks.py --native
+
+  packaging:
+    name: Release package verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - run: python scripts/build_release.py --rev "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/groundskeeper-release"
+
+  security:
+    name: Python security and secret history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Scan Python source
+        run: |
+          python -I -m pip install --require-hashes --only-binary=:all: -r requirements-ci.txt
+          python -I -m ruff check --no-cache --ignore-noqa --config ruff.toml scripts skills
+      - name: Scan fetched Git history for secrets
+        shell: bash
+        run: |
+          test "$(git rev-parse --is-shallow-repository)" = false
+          scanner=$(mktemp -d "$RUNNER_TEMP/gitleaks.XXXXXX")
+          archive="$scanner/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 60 \
+            --output "$archive" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb "$archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$scanner" gitleaks
+          printf '[extend]\nuseDefault = true\n' > "$scanner/rules.toml"
+          "$scanner/gitleaks" git --config "$scanner/rules.toml" --gitleaks-ignore-path /dev/null \
+            --ignore-gitleaks-allow --log-opts='--all --full-history -m' \
+            --redact=100 --no-banner --no-color --verbose --timeout 120 .
+
+  required:
+    name: Groundskeeper required
+    if: ${{ always() }}
+    needs: [tests, native, packaging, security]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Require success from every check
+        shell: bash
+        env:
+          TESTS: ${{ needs.tests.result }}
+          NATIVE: ${{ needs.native.result }}
+          PACKAGING: ${{ needs.packaging.result }}
+          SECURITY: ${{ needs.security.result }}
+        run: |
+          printf 'tests=%s native=%s packaging=%s security=%s\n' "$TESTS" "$NATIVE" "$PACKAGING" "$SECURITY"
+          [[ "$TESTS" == success && "$NATIVE" == success && "$PACKAGING" == success && "$SECURITY" == success ]]

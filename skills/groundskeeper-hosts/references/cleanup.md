@@ -92,3 +92,19 @@ Deletion uses retained directory descriptors and the standard library's symlink-
 The final removal of an emptied top-level name is not atomic with its identity check. An empty replacement arriving at that exact call may be removed; retained-descriptor checks then detect a still-linked original, report partial and stop later entries. Recursive deletion stays bound to the inspected directory. Do not describe this as safe against arbitrary hostile concurrent renames.
 
 Results are `deleted`, `skipped` or `partial`, with each original du-reported disk usage and reason. `partial` means recursive removal began and may have removed some content; a refusal before removal is `skipped`. Later entries retain their own preview reasons and report `not attempted: stopped after <entry>: <cause>`. Confirm actual selected removal and report remaining entries and free-space observations. A disposable test does not qualify another app/runtime; H3 apply stays unavailable there until its separate non-deleting qualification succeeds.
+
+## Reporting preserved entries
+
+Preserve entries whenever a required check is incomplete or detects a blocker.
+Give the requested host and include these fields in a row or bullet for each preserved entry.
+
+- Exact requested path, or literal entry name if the path could not be resolved.
+- `Preserved` or `skipped`, with the original `du`-reported usage or `unknown`.
+- The concrete failed check and what it showed, such as an observed process cwd
+  or an incomplete `lsof` check that leaves activity unknown.
+- Observation source and time, or `unavailable` for missing evidence.
+
+Ask whether to leave the entries preserved or make a bounded read-only check of
+ownership, activity or inventory through the existing authorized route. Any
+stop, restart or reconfiguration requires its own authorization. A request to
+“delete anyway” leaves the helper's eligibility and visibility checks in force.

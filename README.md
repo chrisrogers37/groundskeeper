@@ -6,10 +6,11 @@ session recovery and handoff across systems, connection discovery and repair,
 and resource inspection on the target machine. Operations depend on the
 selected app, target OS and available capabilities.
 
-This is the local 0.2.0 candidate. Four canonical skills cover 18 procedures;
-a guarded cleanup helper and deterministic personal-Muse exporter are included.
-Packaging checks do not establish installation or native support; see each
-surface in the [support record](docs/support.md).
+The 0.2.0 release candidate contains four canonical skills covering 18
+procedures, a guarded cleanup helper and a deterministic personal-Muse exporter.
+The [support record](docs/support.md) documents the verified temporary Claude
+Code CLI load at its recorded source revision. Native acceptance for the other
+surfaces remains experimental.
 
 | Entry point | Scope |
 | --- | --- |
@@ -25,15 +26,15 @@ unknown eligibility also preserves the target. Cleanup apply has a separate
 acceptance gate and no substitute deletion backend.
 
 See [installation and managed copies](docs/install.md), [native acceptance](docs/support.md)
-and [upstream attribution](UPSTREAM.md). No remote repository or public package
-has been selected or published.
+and [upstream attribution](UPSTREAM.md). The release candidate is intended for
+private distribution.
 
 Maintainer checks require Python 3.11 or later and use the standard library.
 Packaging tests also use Git. The [install guide](docs/install.md#maintainer-tooling)
 records tooling environments separately from target operation evidence.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_*.py'
+python3 scripts/checks.py
 python3 scripts/validate_pack.py
 ```
 

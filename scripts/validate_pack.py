@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import posixpath
 import re
 from urllib.parse import unquote, urlsplit
 
@@ -296,10 +297,11 @@ def validate_archive(root):
     errors = [f"symlink: {path.relative_to(root)}" for path in entries if path.is_symlink()]
     if errors:
         return errors
+    archive_paths = {"."} | {path.relative_to(root).as_posix() for path in entries}
     for path in entries:
         if path.suffix == ".md" and path.is_file():
             try:
-                check_links(path, path.read_text(encoding="utf-8"), root, errors)
+                check_links(path, path.read_text(encoding="utf-8"), root, errors, archive_paths=archive_paths)
             except (OSError, UnicodeError, ValueError) as exc:
                 errors.append(f"cannot check archive links in {path.relative_to(root)}: {exc}")
     return errors
@@ -316,7 +318,7 @@ def markdown_targets(text):
         yield raw[1:raw.index(">")] if raw.startswith("<") and ">" in raw else raw.split()[0]
 
 
-def check_links(path, text, boundary, errors):
+def check_links(path, text, boundary, errors, *, archive_paths=None):
     for target in markdown_targets(text):
         parsed = urlsplit(target)
         if parsed.scheme in {"https", "http", "mailto"}:
@@ -326,7 +328,16 @@ def check_links(path, text, boundary, errors):
             continue
         if not parsed.path:
             continue
-        resolved = (path.parent / unquote(parsed.path)).resolve()
+        decoded = unquote(parsed.path)
+        if archive_paths is not None:
+            parent = path.parent.relative_to(boundary).as_posix()
+            member = posixpath.normpath(posixpath.join(parent, decoded))
+            if member == ".." or member.startswith(("../", "/", "\\")):
+                errors.append(f"escaping reference: {path.name} -> {target}")
+            elif member not in archive_paths:
+                errors.append(f"missing reference: {path.name} -> {target}")
+            continue
+        resolved = (path.parent / decoded).resolve()
         if not resolved.is_relative_to(boundary):
             errors.append(f"escaping reference: {path.name} -> {target}")
         elif not resolved.exists():

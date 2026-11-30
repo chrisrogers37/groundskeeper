@@ -232,9 +232,10 @@ def export_muse(source_root: Path, output: Path, revision: str) -> dict:
         files = output_mapping(committed_skills(source_root, revision), legacy_id)
         if os.path.lexists(output):
             raise ExportError('output already exists; it will not be changed')
-        output = output.parent.resolve(strict=True) / output.name
-        if output.is_relative_to(source_root):
+        output_parent = output.parent.resolve(strict=True)
+        if any(source_root.samefile(directory) for directory in (output_parent, *output_parent.parents)):
             raise ExportError('output must be outside the source checkout')
+        output = output_parent / output.name
         require_clean_revision(source_root, revision)
         parent_fd = os.open(output.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         os.mkdir(output.name, mode=0o700, dir_fd=parent_fd)

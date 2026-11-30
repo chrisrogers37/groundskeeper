@@ -580,6 +580,20 @@ class MuseExportTests(unittest.TestCase):
         self.assertFalse((self.base / "missing-parent").exists())
         self.rejected(output=self.root / "generated-export")
 
+    def test_output_checkout_boundary_uses_directory_identity(self):
+        alternate = self.root.with_name(self.root.name.upper())
+        alternate.mkdir(exist_ok=True)
+        parent = alternate / "docs"
+        parent.mkdir(exist_ok=True)
+        output = parent / "generated-export"
+        if alternate.samefile(self.root):
+            self.rejected(output=output)
+        else:
+            result = self.run_export(output=output)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue(output.is_dir())
+        self.assertFalse((self.root / "docs/generated-export").exists())
+
     def test_ignored_uncommitted_assets_are_not_exported(self):
         write(self.root / ".gitignore", "skills/groundskeeper-hosts/references/ignored.bin\n")
         self.revision = self.commit()
