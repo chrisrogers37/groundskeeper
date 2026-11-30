@@ -18,8 +18,8 @@ to make discovery pass.
 | Codex CLI | User-scope manager with a local Git checkout. | `codex plugin marketplace add /absolute/source-checkout --json`, then `codex plugin add groundskeeper@groundskeeper-dev --json`. The tested catalog required a Git checkout. | The earlier lifecycle test advanced the enabled version by repeating plugin add after moving the source checkout to the pinned candidate. | Confirm one enabled copy and compare the actual installed reference bytes with the selected commit. | Remove the exact plugin with `codex plugin remove groundskeeper@groundskeeper-dev --json`. Remove the catalog if it was added for that managed copy and has no other users. |
 | Codex app | Projectless local tasks used the existing Codex user-manager registration. | The app consumed the CLI-managed installation. A separate app-managed installation remains unqualified. | App pickup of an update remains unverified. | Compare the actual reference bytes read in the app task trace with the selected commit. | The test plugin and catalog were removed through the CLI manager after the app tasks. App-managed removal remains unqualified. |
 | Cursor | Local editor discovery from a user-local plugin folder. | Place `.cursor-plugin/plugin.json` and the canonical skills in a fresh folder under `~/.cursor/plugins/local`. Check the native skill picker. [Cursor local plugin guide](https://cursor.com/docs/plugins#test-plugins-locally) | Native update and duplicate-source behavior remain unqualified. | Compare the local copy against the selected commit, then inspect runtime read evidence separately. | Verify the owned copy before moving it out of the scan root. Check a fresh picker for the removed entries. Marketplace removal remains unqualified. |
-| Grok Bot | Team publication requires authorization for the team, bot and visibility. Private text skills have separate account-level scope. | Static inspection identifies the Cursor-format ZIP as the candidate full-pack route. Upload and installation remain unverified. | Native package replacement and update remain unverified. | Record the release commit, archive hash, selected bot installation and readback hash. | The team package uninstall and removal lifecycle remains unverified. |
-| Muse personal app | Custom skills in the personal Linux VM. | The native attachment picker opened. ZIP acceptance and VM delivery remain unverified. | Follow the prior-receipt collision rules below. | Record the delivery receipt and complete output hashes. The tested metadata has no version field. | Muse documents individual-file deletion through Library → System files. Pack removal remains unqualified. |
+| Grok Bot (experimental package) | Personal Bot attachments use the account’s cloud workspace. The gated ZIP picker requires an eligible team. | The tested personal Bot received the full ZIP. The Bot reported loading one bot-scoped Hosts adapter linked to the staged original files. Native full-package installation was unavailable in that session. | Native package and adapter update remain unverified. | Record the attached archive, staged byte readback, selected Bot, and native skill load separately. | Package listing and adapter removal remain unverified. |
+| Muse personal app | Custom skills in the personal Linux VM. | Attach the full Muse ZIP and install the original files into absent custom-skill destinations. Muse reported installing all four directories. The downloaded snapshot matched all 14 release files. | Follow the prior-receipt collision rules below. Update remains unqualified. | Download a snapshot from the installed paths and compare the complete member set, byte lengths and hashes. The tested metadata has no version field. | Muse documents individual-file deletion through Library → System files. Pack removal remains unqualified. |
 | Muse Code | Not a v1 target. | Unknown; no manifest is shipped. | Unknown. | Unknown. | Unknown. |
 
 ## Revision evidence
@@ -36,7 +36,7 @@ The packaging validator runs read-only, rejects links even when they point insid
 the pack, and checks simple single-line frontmatter. It is not an installer or a
 claim to implement complete host schemas.
 
-## Grok Bot archive
+## Experimental Grok Bot archive
 
 From the clean candidate checkout, build the archives into a fresh directory
 outside the checkout.
@@ -46,27 +46,56 @@ revision=REPLACE_WITH_FULL_COMMIT_SHA
 python3 scripts/build_release.py --rev "$revision" --output /absolute/new-release-directory
 ```
 
-Use the `groundskeeper-<version>-grok.zip` archive and record its source commit
-and SHA-256 from `manifest.json`. Its allowlist includes `.cursor-plugin/`,
-`skills/`, `README.md`, `LICENSE`, `UPSTREAM.md`, `docs/install.md`,
-`docs/support.md` and `docs/designs/2026-11-28-remote-host-discovery.md`.
+The `groundskeeper-<version>-grok.zip` build output is an experimental package.
+Record its source commit and SHA-256 from `manifest.json`. Its allowlist
+includes `.cursor-plugin/`, `skills/`, `README.md`, `LICENSE`, `UPSTREAM.md`,
+`docs/install.md`, `docs/support.md` and `docs/designs/2026-11-28-remote-host-discovery.md`.
 The builder checks exact membership, committed bytes, regular files and local
-link resolution within the archive. Package upload is team publication and
-requires authorization naming scope and visibility. Private import converts
-each supported text file into a separate skill record. Linked references and
-the Python helper require the full pack.
+link resolution within the archive.
+
+The tested personal Bot received the full ZIP through **Attach files** and
+reported staging the original files outside the service-managed skills
+directory. A downloaded snapshot matched all 17 release files. The Bot
+reported registering and loading one bot-scoped Hosts adapter that read the
+staged Hosts instructions and cleanup reference. The adapter depends on the
+original files at their staged location. The release ZIP carries the canonical
+package. The [support record](support.md) covers the separate adapter probe
+and its lifecycle limits.
+
+The native full-package installer was unavailable in that session. The
+installed desktop code has a gated **Add plugin** ZIP picker under
+**Connect apps → Your plugins → Manage plugins and skills**. Its publication
+request requires an eligible team and asks for a publisher-only listing.
+Choose a ZIP only after the exact team, requested visibility and intended Bot
+are authorized. Choosing the file starts publication. Verify actual visibility,
+listing, installed bytes and per-Bot discovery afterward. Private skill import
+creates individual text records. Keep the original reference and helper layout
+when staging the package for an adapter.
 
 ## Personal Muse derived copy
 
-The observed-compatible destination is `~/workspace/custom-skills/` **inside
-Muse's runtime**. It is not a Mac installation path. The bounded local
-export derives `groundskeeper_accounts`, `groundskeeper_sessions`, `groundskeeper_connections` and `groundskeeper_hosts`
-from one clean source revision. Use the exporter bundled with that revision.
-It creates a local copy for separate delivery.
-The tested metadata carries name, title, description, category and
-`include_in_prompt: false`; it has no version field.
+The tested destination is `~/workspace/custom-skills/` inside Muse's
+personal Linux VM. The release ZIP contains `groundskeeper_accounts`,
+`groundskeeper_sessions`, `groundskeeper_connections` and `groundskeeper_hosts`.
+Its metadata carries name, title, description, category and
+`include_in_prompt: false`, with no version field.
 
-From a clean committed checkout, run:
+1. Attach `groundskeeper-<version>-muse.zip` to a personal Muse side chat
+   with the native file picker. Use the release commit and archive hash in
+   `manifest.json` to identify the exact upload.
+2. In the personal VM, extract the original archive into a fresh staging
+   directory outside custom skills. Check the member paths and bytes against
+   the release. Check that all four destination names are absent before
+   copying. Keep the original files and directory layout.
+3. Copy the verified directories into custom skills. Download a snapshot
+   from the installed paths and compare every member path, byte length and
+   SHA-256 against the release archive.
+4. In a fresh chat, ask Muse to load `groundskeeper_hosts` and read the
+   bundled cleanup reference. In another fresh chat, ask which skill covers
+   disk and service inspection, then have it load that skill and resolve the
+   reference. Record what the app exposes for each chat.
+
+To build a local derived copy from a clean committed checkout, run:
 
 ```sh
 python3 scripts/export_muse.py --source-root /absolute/source-checkout \
@@ -76,17 +105,13 @@ python3 scripts/export_muse.py --source-root /absolute/source-checkout \
 The destination must not already exist. The exporter reads that pinned revision,
 strips leading frontmatter, maps only exact backticked sibling names and copies
 supporting files byte for byte. Its receipt records the source revision and
-output hashes; no
-revision marker, installer or transport is inserted into the derived skills.
+output hashes. The export is a local copy for separate delivery.
 
-Delivery requires an independently verified native route that preserves bytes
-and reads every file back. If that route is unavailable, report not delivered;
-partial or unknown receipts remain partial or unknown. Inspect destination
-collisions first. An update can replace only a prior output whose complete file
-set and hashes match this pack's earlier delivery receipt. Changed, extra,
-foreign or unverifiable files stop the update. Never overwrite by name alone or
-ask Muse to rewrite production bodies. Keep the existing synthetic probe until
-its retirement is separately authorized.
+Record partial or unknown delivery as such. An update can replace only a
+prior output whose complete file set and hashes match this pack's earlier
+delivery receipt. Changed, extra, foreign or unverifiable files stop the
+update. Keep the original file bytes and preserve any existing synthetic
+probe until its retirement is separately authorized.
 
 Skill loading in Muse's Linux runtime does not establish access to another
 computer. The observed native Mac connection had no shell or program runner.
