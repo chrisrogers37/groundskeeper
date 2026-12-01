@@ -20,7 +20,7 @@ No selection means no action. Use repeated literal `--entry NAME` or one `--pref
 
 Preview reports each selected entry's no-follow type, du-reported disk usage, modification time and skip reasons. Native probes observe the filesystem containing the selected home. The preview reports `selected_volume_before`. A preview-only run also emits `selected_volume_after`. Apply emits a result with `before` and `after` observations. Report the observed path and filesystem where available. Apply requires complete prerun volume evidence and repeats eligibility checks. Report before/after free space separately from du-reported disk usage.
 
-The helper preserves `.codex`, `.claude`, `.ssh`, `.gnupg`, `.config`, `.local`, `Library`, the current workspace and supplied `--protect PATH` entries by name and filesystem identity. Identify other relevant application-state roots and durable work in scope before preview and supply their verified paths explicitly. Preserve candidates with uncertain ownership. Missing or ambiguous protections abort.
+The helper preserves `.codex`, `.claude`, `.ssh`, `.gnupg`, `.config`, `.local`, `Library`, the helper invocation cwd and supplied `--protect PATH` entries by name and filesystem identity. Before preview, supply a verified `--protect PATH` for each selected session workspace other than the invocation cwd, as well as other relevant application-state roots and durable work in scope. Preserve candidates with uncertain ownership. Missing or ambiguous supplied protections abort.
 
 ## Eligibility and process visibility
 
@@ -73,7 +73,9 @@ The entry names, PID and paths in the preview commands are placeholders, not rea
 
 ## Authorized apply
 
-Apply needs an independently identified same-user positive control outside the helper's descendants and invocation ancestry. Supply its PID and the absolute file or cwd it is known to hold:
+Before apply, confirm explicit user authorization for the selected literal entries, match the reported host and user to the request, verify the actual helper hash against the pinned source, review the selection preview and require both positive qualification previews in the intended target runtime. The operator establishes these prerequisites. The CLI reports its actual target and performs its current checks without validating prior receipts or user authority.
+
+Supply the previewed literal `--entry` names, the same complete verified `--protect` set, and one independent same-user control pair. Keep the verified invocation cwd protection as well. The CLI rebuilds protections on every invocation; it does not retain them from preview. If the cwd, protected paths or selection changes, repeat preview with the complete intended protection set before apply. Give the PID and absolute file or cwd held by a process outside the helper's descendants and invocation ancestry.
 
 ```sh
 python3 /absolute/hosts-skill-directory/scripts/cleanup.py \
