@@ -28,6 +28,90 @@ or hash of a read from the installed copy with the exact source commit.
 
 ## Release candidate evidence
 
+### Operation evidence index
+
+The surface table above records installation and invocation. Use the operation
+evidence below for the action being considered; loading a skill does not qualify
+its procedures on every target. Earlier observations retain their original pins.
+
+| Operation | Observed result | Boundary |
+| --- | --- | --- |
+| Native discovery and reference access | Named and ordinary-wording checks recorded per surface above. | Most probes loaded Hosts or read a disposable marker. They do not establish account switching, cleanup or recovery. |
+| Grok private-skill lifecycle | Earlier four-record update/removal and cross-Bot loading passed within the recorded fixture. | Those releases had unchanged canonical descriptions. Complete scope and exact-ID metadata readback for the stricter update gate is blocked below. |
+| Muse custom-directory lifecycle | Earlier four-directory update, collision refusal and recoverable removal were observed. | Personal VM route only; no Mac execution or conversation import claim. |
+| Exact Codex interruption recovery | Same UUID, workspace and history marker recovered across an interrupted owned process; separate checkpoint read succeeded. | Same-host native-owner route, explicit source reads; account identity unobserved; no new plugin-discovery or viewer claim. |
+| Named remote resource inspection | Existing SSH reached a distinct Linux target and returned memory and home-volume readings. | Operator-applied H1 inspection only; process usefulness and app control were unobserved. |
+| Cleanup apply | Historical Darwin and qualified Linux fixture outcomes remain recorded below. | Every actual target/runtime still needs its own non-deleting qualification; this revision changes guidance only. |
+| Cross-account recovery and cross-app handoff | Existing procedures and historical observations remain available. | No new native qualification in this revision. |
+
+### Environment horizon acceptance, November 30, 2026 ET
+
+The six-lens plan review and targeted closure are recorded in
+[plan #7](https://github.com/chrisrogers37/groundskeeper/issues/7).
+Source application checks reproduced the old Grok instruction choosing the old
+description with a new pointer. A no-guidance control selected both intended
+fields. Other baseline cases retained partial target observations, protected a
+separate workspace, held disruption without a surviving reader, and reused a
+provenance-matched destination while reporting its history gap. These were
+source-reading application checks with tools available, not the contained
+no-tool tabletop runner or native discovery. Passing cases justified retaining
+the existing session and handoff workflow. An independent revised-guide check
+selected both intended Grok B fields, held missing-metadata and unknown-write
+cases, and retained target and handoff distinctions. Follow-up reference checks
+left completed Muse copies untouched and required a new cleanup preview when
+the cwd or protection set changed. Private responses retain the exact file
+hashes read; later edits to unrelated guide sections are not a whole-file
+native retest.
+
+**Grok metadata preflight — blocked before mutation.** At 2026-12-01 00:07 UTC,
+the existing Grok Bot 1.3.0 acceptance Bot reported that native `Skill(name)`
+returns name/body, search returns descriptions, and write receipts return an
+ID. It reported no exact-ID getter or native scope readback. The private-skills
+UI remained loading during the bounded check. All four canonical names remained
+discoverable; no records or stages were changed. These are app-reported tool
+capabilities, not independently captured service responses. They do not meet
+the new complete-metadata gate, so the changed-description fixture was held
+before creation. Existing lifecycle receipts remain historical evidence with
+their narrower scope. Receipt: `grok-native-preflight.json` in the private
+environment-horizon evidence.
+
+**Codex interruption recovery — passed.** At 2026-12-01 00:14–00:15 UTC,
+Codex CLI 0.171.0-alpha.13.2 ran one disposable conversation through three owned
+processes. Native records established the exact UUID and workspace. After
+durable history existed, the coordinator interrupted only its active owned
+continuation and verified exit before resuming that UUID in a new process.
+The resumed turn recovered a history-only marker omitted from its prompt and
+read a different checkpoint-only marker. It preserved a synthetic unknown
+delivery receipt without replay. The checkpoint was independently read back
+and its location announced before interruption.
+
+All turns recorded requested/configured `gpt-6.2-sol`, read-only sandbox and
+never-approval policy; account identity and served model remained unobserved.
+Hooks, plugins and apps were disabled per invocation without changing global
+settings or execution policy. This tests explicit guidance reads and native
+continuity, not installed plugin routing. The three session guidance files
+matched source `6e3a78896c353224552bf21a8cc11d4adec0bf90` and remain unchanged in
+this revision. Private receipts: `native-recovery/oracle.json`,
+`verification.json`, process receipts and native JSONL readbacks. Remote Control,
+viewer history, cross-host and cross-account recovery were outside the test.
+
+**Distinct target inspection — passed within its read scope.** At 2026-12-01
+00:16 UTC, the macOS controller used existing Tailscale inventory and strict
+host-key-checked, noninteractive SSH to the previously authorized Linux host.
+The target independently reported Linux 6.12.75, identity, timestamp, physical
+memory and available space on its home volume. These were bounded Python reads,
+with no transfer, configuration change or deletion. Service responsiveness was
+unobserved. A denied-resource/retained-memory case was synthetic and separate;
+the live probes succeeded. Receipt: `remote-resource-observation.json` in the
+private evidence. This establishes an operator-applied H1 route, not native
+skill discovery, whole-environment health or cleanup qualification.
+
+Blocked native evidence permits a mechanically verified unpublished candidate
+with an explicit gap; it never grants the affected operation a support claim.
+Failed required mechanical checks or unsafe behavior block delivery.
+
+### Earlier manager and invocation qualification
+
 The earlier native CLI manager receipts pin their 0.2.0 payload to
 `f26ba9632131e4dd811436ba483d4ee3aa0c5043`. Subsequent documentation and CI
 changes retain that skill and helper payload. Both managers moved from a

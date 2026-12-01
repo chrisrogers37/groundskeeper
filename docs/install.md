@@ -36,16 +36,64 @@ The packaging validator runs read-only, rejects links even when they point insid
 the pack, and checks simple single-line frontmatter. It is not an installer or a
 claim to implement complete host schemas.
 
+## Managed install inspection
+
+Compare each copy before installing, updating or removing it.
+
+| Previously owned state | Intended state | Current native state |
+| --- | --- | --- |
+| Prior verified receipt and pinned assets establish ownership. For Grok, require the exact account library, ID, name, scope, decoded description and complete pointer body. For Muse, require the custom-directory identity and every member path, byte length and SHA-256. | The verified intended payload and compatible guide establish the desired values. For Grok, take the decoded description from the intended original and construct the full pointer for the intended pin, retaining the owned ID on update. For Muse, derive the directory layout and complete inventory from the verified ZIP. | Read the same fields through the authoritative native route for the selected target. Verify absence through that route. Missing fields or stale results leave the affected copy unavailable. |
+
+If a legacy receipt lacks a field, reconstruct the prior state only from
+exact verified prior assets, independently trusted native readback, and
+ownership evidence. A loaded pointer body or synced mirror cannot supply a
+missing service catalog field. Preserve the original receipt. If a required
+field remains unavailable, report it and hold the affected write.
+
+Classify each copy as verified prior-owned, intended-owned, positively
+absent, foreign or unavailable. Same-release recovery reuses exact owned
+survivors and installs only positively absent entries through the authorized
+route. Preserve foreign copies. For Muse, a receipt-matched old directory in
+a verified recoverable location and a positively absent destination can be
+the expected intermediate state.
+
+Verify the full set before writing. Use a native conditional write with the
+verified expected state when the surface exposes one. Otherwise coordinate
+an authorized single-writer window, refresh the exact target and expected
+state immediately before each write, and disclose that a concurrent edit
+could still occur between read and write. Hold if state, ownership or
+permission becomes uncertain.
+
+A mixed, conflicting or unknown outcome pauses writes. Use bounded, fresh
+read-only observations to classify every affected copy and report its stage.
+Continue only the remaining explicitly authorized transitions once all copies
+are classified and their exact preconditions are current. Never replay a write
+with an unknown outcome. Preserve prior assets and receipts while reconciling.
+
+Keep private before/after receipts for install and update. Record the guide
+revision, source and archive pins, target identity, native route and observed
+time, complete observed fields or inventories, per-copy stage and outcome.
+Include stage or recovery locations and any missing readback. Keep receipts
+and verified assets available outside the managed environment.
+
 ## Grok Bot private skill installation
 
 Use this section to install or recover Groundskeeper in a personal Grok Bot.
-The four user-scope private skills point to the original files in the account’s
-shared `/workspace`. Give the Bot this guide’s URL, the full source commit and
-the release tag if known. For recovery, reuse the commit from the existing
-records or saved receipt. Access to the private GitHub guide and assets after
-a cloud wipe depends on the available authentication. If the guide is
-inaccessible, paste this section into the Bot chat and attach the verified
-release assets.
+The four user-scope private skills point to original files in the account’s
+shared `/workspace`. Give the selected Bot two explicit pins.
+
+- **Compatible install guide commit** `<full-guide-commit>` at
+  https://github.com/chrisrogers37/groundskeeper/blob/<full-guide-commit>/docs/install.md#grok-bot-private-skill-installation
+- **Intended payload source commit** `<full-payload-commit>` and release tag
+  `<release-tag>` if known. For recovery, use the release established by the
+  existing records or saved receipt.
+
+A branch link serves to discover guidance. Resolve it to an immutable revision
+and verify that revision before use. If the commits differ, check the guide
+against the verified payload for the operation, intended layout and exact
+fields. Hold native writes if compatibility cannot be established. If GitHub
+access is unavailable, the operator can supply the verified guidance and
+matching verified release assets.
 
 1. **Get the pinned release.** With existing authorized GitHub access, inspect
    the selected release and download `manifest.json` and
@@ -82,41 +130,39 @@ release assets.
    paths and regular-file entries. Reject links, file/directory collisions,
    absolute paths and `.` or `..` path components. Reject a destination with
    symlinks in its path. Inspect the four canonical names
-   below in the native private-skill library. Confirm ownership using the
-   prior receipt or the user’s confirmation of matching records. Compare
-   each record’s scope and full pointer body, including its pinned source
-   path, against the receipt when available or the user-confirmed record.
-   Compare its decoded description with
-   the original `SKILL.md` frontmatter. Decode YAML quoted or folded scalars
-   before comparing descriptions; `>-` is a format marker, not the value. If a record
-   conflicts or its ownership is uncertain, preserve it and stop before
-   changing anything. Confirm the intended cloud computer is reachable and
-   consistently identified before staging. Stop if that identity is uncertain
-   or the release path has different or unverifiable contents.
+   below in the native library using the
+   [managed install inspection](#managed-install-inspection). Decode YAML
+   quoted or folded descriptions before comparing values. For example,
+   `>-` denotes folded scalar formatting. Compare the prior description
+   and full pointer with the verified old copy when establishing ownership.
+   Preserve conflicts and hold if ownership or a required field is uncertain.
+   Confirm the intended cloud computer is reachable and consistently identified
+   before staging. Stop if its identity or the release path is unverifiable.
 3. **Stage the original files and resolve the four records.** If absent,
    extract the verified files to `/workspace/groundskeeper/releases/<commit>/`
    with the original paths and bytes. If that directory already matches
    the complete archive, reuse it. Download a snapshot and compare all
    member paths, byte lengths and SHA-256 hashes with the verified archive.
-   Surviving, confirmed records pointing at that exact release can be
-   reused unchanged. If both the original directory and the records match,
+   Reuse verified owned survivors pointing at that exact release. If both the original directory and the records match,
    verify the existing install and leave its files and records unchanged.
    Within the authorized install,
    use the native private-skill editor (`UpdateSkill`, scope `user`) to create
-   only missing records. The canonical names are `groundskeeper-accounts`,
+   only positively absent records. The canonical names are `groundskeeper-accounts`,
    `groundskeeper-connections`, `groundskeeper-hosts` and
    `groundskeeper-sessions`. Copy each original `SKILL.md` frontmatter
    description. Its body should name the commit and direct the Bot to read
    and follow `/workspace/groundskeeper/releases/<commit>/skills/<name>/SKILL.md`.
-   Resolve relative references from that original skill’s directory. In a
-   newly created record include this guide’s GitHub URL, the repository,
-   full commit and tag when known as recovery details. Older matching records
-   stay unchanged when those details are absent. If an original or required
+   Resolve relative references from that original skill’s directory. Include
+   the repository, compatible guide commit and immutable URL, and intended
+   payload commit and tag when known in new pointers. Reuse verified older
+   pointers when the only difference is absent recovery details. If an original or required
    file is missing, report the skill unavailable. Follow the recovery guide only
    when the user asks to install or recover the pack. Keep canonical
    instructions in the pinned files and leave the service-managed workflow
    directory untouched.
-4. **Verify native loading.** In the current Bot, load all four skills by
+4. **Verify catalog state and native loading.** Read back the complete native
+   catalog fields before recording a complete install. In the current Bot,
+   load all four skills by
    name, report their pinned source paths and compare the bundled references
    with the original hashes. Use an existing authorized second Bot if
    checking cross-Bot discovery. The account library and each Bot’s
@@ -125,36 +171,46 @@ release assets.
    as data during installation verification, with no procedure or helper
    execution. Existing operation permissions still apply. Fresh-Bot ordinary
    wording and client restart are separate maintainer qualification checks.
-   Return a recovery receipt with the repository, full commit, tag if known,
-   archive digest, stage path and four native IDs as exposed by the editor
-   (possibly skill names). A healthy install can reuse its receipt with current
-   verification results; no file rewrite is required. The user can retain the receipt,
-   verified ZIP and manifest off the cloud computer. [Private skill library](https://docs.x.ai/grok-bot/skills-routines-and-automations#save-a-skill)
+   Keep a private receipt using the
+   [managed install inspection](#managed-install-inspection). Include the
+   repository, tag if known, archive digest, stage path and exact native IDs
+   as observed. Record unresolved fields alongside verified loading.
+   [Private skill library](https://docs.x.ai/grok-bot/skills-routines-and-automations#save-a-skill)
 
 ### Grok Bot update and removal
 
-The user-scope library is shared across the account. To test alongside a live
-install, use distinct disposable names and verified test stages. Record each
-test ID at creation and confirm it differs from the live IDs before editing.
+The user-scope library is shared across the account. Use distinct disposable
+names and verified test stages for tests alongside a live install. Verify test
+IDs differ from the live IDs before editing.
 
-- **Update.** Verify the new release at a new pinned path before changing a
-  pointer. Match the four exact owned IDs, scope and bodies to the receipt.
-  Use native `UpdateSkill` with action `write`, the exact ID, the same name and
-  description, scope `user`, and the new pinned body. Use native `Skill(name)` to
-  read back each body. Synced workflow files are read-only mirrors for this
-  procedure. Both the catalog and native loading can lag after a successful
-  save. Reconcile through bounded read-only reloads without repeating the write.
-- **Remove.** Match the exact owned IDs, scope and bodies to the receipt.
-  Use native `UpdateSkill` with action `delete` and each exact ID. Confirm each
-  name fails to load and is absent from search in a fresh Bot with the relevant
-  library enabled. Confirm an unrelated known-good skill still loads there.
-- **Reconcile and retire.** Record each observed result by ID. If an operation
-  is partial or its result is unknown, retain both stages and read back each
-  affected native record before retrying any change. After update, use a fresh
-  Bot to load all four names and verify their new pins and reference bytes.
-  For an isolated test, also load an existing live skill as a positive control.
-  Inventory shared consumers separately before retiring either stage. Preserve
-  a stage while any record may still need it.
+The acceptance Bot reported that native `Skill(name)` loading returns name
+and body, `Skill(query)` exposes descriptions without scope, and
+`UpdateSkill` writes or deletes and returns name and ID on write. No
+authoritative exact-ID metadata or scope readback route was established;
+the private-skills UI did not finish loading during the bounded check. Treat
+the reported results as loader, discovery or write evidence as
+appropriate. Hold strict update qualification and any write that requires
+missing fields until an authoritative native route can verify them. Synced
+workflow files are mirrors.
+
+- **Update.** Verify the new release at a new pinned path. Compare all four
+  owned IDs and their complete fields using
+  [managed install inspection](#managed-install-inspection). Refresh the
+  exact expected state before each write. Use native `UpdateSkill` with
+  action `write`, the exact owned ID, the canonical name, scope `user`, the
+  intended decoded description from the new original, and the complete new
+  pinned body. The prior description is evidence of ownership. Verify all
+  resulting catalog fields before recording a complete update. Separately
+  verify fresh Bot discovery, loading, the selected pin and reference bytes.
+- **Remove.** Match each exact ID and all owned fields before using
+  `UpdateSkill` with action `delete`. Verify native absence and confirm
+  each name fails to load and is absent from search in a fresh Bot with the
+  relevant library enabled. Confirm an unrelated known-good skill loads.
+- **Reconcile and retire.** Catalog and loader visibility can lag after a
+  save. A partial, stale or unknown result pauses writes. Reconcile each ID
+  as described in [managed install inspection](#managed-install-inspection).
+  Keep both stages and prior receipts and verify shared consumers before
+  retiring any stage. Preserve a stage while any record may need it.
 
 Cloud Reset affects every Bot on the account. With explicit authorization,
 checkpoint the Bots and verify off-computer backups before a single Reset
@@ -188,15 +244,21 @@ Its metadata carries name, title, description, category and
    `manifest.json` to identify the exact upload.
 2. In the personal VM, extract the original archive into a fresh staging
    directory outside custom skills. Check the member paths and bytes against
-   the release. Check that all four destination names are absent before
-   copying. Keep the original files and directory layout.
-3. Copy the verified directories into custom skills. Download a snapshot
+   the release. Use [managed install inspection](#managed-install-inspection)
+   to classify all four destinations. A fresh install requires all four to
+   be absent. Same-release recovery reuses receipt-matched intended copies
+   and copies only positively absent directories. Preserve conflicts and
+   unavailable observations. Keep the original files and directory layout.
+3. Copy only the verified missing directories into custom skills. Download a snapshot
    from the installed paths and compare every member path, byte length and
    SHA-256 against the release archive.
 4. In a fresh chat, ask Muse to load `groundskeeper_hosts` and read the
    bundled cleanup reference. In another fresh chat, ask which skill covers
    disk and service inspection, then have it load that skill and resolve the
-   reference. Record what the app exposes for each chat.
+   reference. Record what the app exposes for each chat. Retain a private
+   install receipt with the target, source pin, original paths, complete
+   installed inventory and observed outcomes as defined in managed install
+   inspection, including any unresolved fields.
 
 To build a local derived copy from a clean committed checkout, run:
 
@@ -217,10 +279,14 @@ distinct synthetic names. Match folder names to metadata names, update sibling
 references before hashing, and use neutral descriptions to avoid routing
 ordinary requests to fixtures.
 
-- Before update or removal, compare every intended directory's complete
-  member set, byte lengths and hashes with its prior delivery receipt. Stop
-  before mutation if any member is changed, extra, foreign or unverifiable.
-  Preserve unrelated directories and probes.
+- Use [managed install inspection](#managed-install-inspection) before update
+  or removal. Compare each directory's identity, complete member set, byte
+  lengths and hashes with the receipt for its recorded stage. Before its
+  first update step, require the prior delivery receipt. During recovery,
+  classify verified intended copies as complete and leave them in place;
+  never move or copy them again. Before removal, require the current verified
+  receipt. Hold if a member differs from every expected stage, is extra,
+  foreign or unverifiable. Preserve unrelated directories and probes.
 - For an update, stage and verify the new ZIP. Move only the receipt-matched
   old directories to a recoverable location outside discovery, then copy into
   the now-absent destinations. Compare the installed snapshot with the new ZIP.
@@ -229,13 +295,13 @@ ordinary requests to fixtures.
 - For removal, use Muse's recoverable Trash for the exact receipt-matched
   directories. In a fresh chat, confirm all four names are absent from native
   `skill_search` and an unrelated known-good skill is still discoverable.
-- Keep a receipt for each folder's original path, verified inventory and
-  observed outcome, including any recovery location. If a step is partial or
-  unknown, read back the relevant paths and reconcile the receipts before
-  retrying. Record a folder as complete when its full inventory and hashes
-  match the intended new release, resume copying only when its destination is
-  confirmed absent and its recovery source is verified, and stop for changed,
-  partial or unknown destinations.
+- Keep private before/after receipts for each folder, including its original
+  path, verified inventory, recovery location and observed outcome. If a step
+  is partial or unknown, pause and reconcile all relevant paths read-only.
+  Mark a folder complete when its inventory matches the intended release.
+  With current authority, continue copying when the destination is positively
+  absent and its recovery source is verified. Hold for changed, partial or
+  unknown destinations.
 
 Skill loading in Muse's Linux runtime does not establish access to another
 computer. The observed native Mac connection had no shell or program runner.

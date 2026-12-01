@@ -1,25 +1,14 @@
 # Groundskeeper
 
-Groundskeeper manages agent environments across apps, providers and machines.
-Four on-demand skills use existing controls for account and app management,
-session recovery and handoff across systems, connection discovery and repair,
-and resource inspection on the target machine. Operations depend on the
-selected app, target OS and available capabilities.
+Groundskeeper helps you understand, maintain, and recover your agent
+environments across apps, providers, accounts, and machines. It uses existing
+controls on the selected surface and reports what it can verify on the
+requested target. Use it to understand where agents are running, keep work
+moving through app, account, or provider changes, and recover after
+disruption.
 
-The 0.2.0 package contains four canonical skills covering 18
-procedures, a guarded cleanup helper and a deterministic personal-Muse exporter.
-The [support record](docs/support.md) documents the Claude Code and Codex CLI
-manager lifecycles, native Claude CLI and Desktop Code invocation, and
-read-based skill loading in Codex CLI, Codex app and Cursor. Personal Muse
-reported installing the full ZIP in its Linux VM. The downloaded snapshot
-matched all 14 release files byte for byte. In Grok Bot, four account-scoped
-private skills loaded the staged originals. Fresh Bots selected all four from
-ordinary wording. After a desktop restart, all four loaded again and the
-downloaded snapshot matched the full 17-file pack. Grok Bot ZIP plugin
-installation and cloud-computer replacement remain unverified. The support
-record tracks live host operations separately. Disposable four-skill tests cover
-Grok native-record updates/removal and Muse custom-directory updates/removal,
-including collision refusal and fresh-session discovery.
+The current pack has four on-demand skills, 18 procedures, a guarded cleanup
+helper, and a deterministic personal Muse exporter.
 
 | Entry point | Scope |
 | --- | --- |
@@ -28,39 +17,62 @@ including collision refusal and fresh-session discovery.
 | `groundskeeper-connections` | Requested Remote Control, extension bridges, and **Remote-host discovery** through existing authorized connections. |
 | `groundskeeper-hosts` | Bounded resource/version observations and explicitly selected guarded scratch cleanup (H1-H3). |
 
-The pack adds no startup hook, service, credential store, session registry or
-transport. Inspection alone does not authorize changes. V1 cleanup preserves
-everything containing Git or worktree data, including clean pushed clones;
-unknown eligibility also preserves the target. Cleanup apply has a separate
-acceptance gate and no substitute deletion backend.
+Try “How much disk space is left on my build machine?”, “Can I resume the same
+Claude session in its original workspace?”, or “Which account is this app
+using?” See [installation and managed copies](docs/install.md) and
+[observed native support](docs/support.md).
 
-See [installation and managed copies](docs/install.md), [native acceptance](docs/support.md)
-and [upstream attribution](UPSTREAM.md). The package is intended for private distribution.
-Maintainers can [draft a release from verified CI artifacts](https://github.com/chrisrogers37/groundskeeper/blob/main/docs/release.md#draft-a-release-from-ci).
+Verify the exact target and route before acting. Inspection alone grants no
+authority to change state. Cleanup preserves Git and worktree data, including
+clean pushed clones, and holds when eligibility is unknown. Apply requires
+separate qualification. The pack is for private distribution and runs on
+demand through existing controls. See [upstream attribution](UPSTREAM.md).
 
-To install or recover Groundskeeper in Grok Bot, give the selected Bot the
-[private skill install guide](docs/install.md#grok-bot-private-skill-installation)
-and the full source commit. Include the release tag if known. Paste and fill
-in this request:
+The near-term focus is named-target checks, exact recovery and handoff, and
+managed install inspection. Opt-in recurring observations, reversible
+maintenance, and verified rebuilds of disposable environments from portable
+inputs are future proposals with their own evidence and authorization
+requirements. See the [project mission](https://github.com/chrisrogers37/groundskeeper/blob/main/PROJECT_MISSION.md).
 
-> Set up or recover Groundskeeper using
-> https://github.com/chrisrogers37/groundskeeper/blob/main/docs/install.md#grok-bot-private-skill-installation
-> at commit `<full-source-commit>` (tag `<release-tag>` if known). Use existing
-> authorized GitHub access or verified attachments, reuse verified files and
-> records, and confirm all
-> four native skills and their references. Stop and tell me what is missing
-> if access or ownership cannot be verified.
+## Grok Bot setup or recovery
 
-Maintainer checks require Python 3.11 or later and use the standard library.
-Packaging tests also use Git. The [install guide](docs/install.md#maintainer-tooling)
-records tooling environments separately from target operation evidence.
+Select the intended Bot. Paste and fill in this request using the
+[private skill install guide](docs/install.md#grok-bot-private-skill-installation).
+
+> Set up or recover Groundskeeper using these pins.
+>
+> - Compatible install guide commit `<full-guide-commit>` at
+>   https://github.com/chrisrogers37/groundskeeper/blob/<full-guide-commit>/docs/install.md#grok-bot-private-skill-installation
+> - Intended payload source commit `<full-payload-commit>` and release tag
+>   `<release-tag>` if known.
+>
+> Use authorized GitHub access or verified attachments. Reuse verified files
+> and records. Verify all four native skills and their references. Report
+> missing access, ownership evidence, or native readback before changing an
+> affected record.
+
+Use a branch link to discover the guide. Resolve and verify an immutable guide
+revision before following it. If the guide and payload use different commits,
+check that the guide covers the selected payload's operation, layout, and
+exact fields.
+
+## Maintainer checks
+
+Run from a source checkout. Use Python 3.11 or later and Git. See
+[maintainer tooling](docs/install.md#maintainer-tooling).
 
 ```sh
 python3 scripts/checks.py
 python3 scripts/validate_pack.py
 ```
 
-The tests construct disposable synthetic packs and cleanup trees, with outside
-sentinels. No test enumerates or deletes real home data. The validator checks
-this project's packaging contract, not complete host schemas. Agent scenarios are synthetic tabletop cases; native operations and
-host acceptance are recorded separately.
+The tests construct disposable synthetic packs and cleanup candidates, with
+sentinels outside the selected trees. Cleanup candidates and test deletions
+stay within those fixtures. Ancestor Git protection checks can enumerate
+immediate entries in the real home directory when `TMPDIR` is under it.
+Native probes can inspect real process metadata.
+The validator checks this pack's packaging contract.
+Synthetic tabletop scenarios exercise agent decisions. See the
+[support record](docs/support.md) for native observations and
+[release drafting](https://github.com/chrisrogers37/groundskeeper/blob/main/docs/release.md#draft-a-release-from-ci)
+for verified CI artifacts.
