@@ -1,11 +1,15 @@
 # Native acceptance
 
 Earlier Claude Code and Codex CLI manager tests cover install, update and
-removal. Current Groundskeeper 0.2.0 observations include source-backed
+removal. Recorded Groundskeeper 0.2.0 observations include source-backed
 Claude Desktop Code invocation, read-based loading in Codex CLI and app tasks,
 personal Muse ZIP installation, and Grok Bot private skill registration and
 cross-Bot loading of the full pack.
 The rows identify the source revision and scope of each observation.
+Version 0.2.1 updates public distribution and security reporting guidance and
+manifest versions. Its canonical skills and cleanup helper are unchanged from
+the published 0.2.0 release. Earlier native observations retain their exact
+pins and do not become fresh 0.2.1 native qualification.
 
 | Surface/version | Controller/runtime OS | Package revision/source | Installed | Discovered by name | Discovered by ordinary wording | Invoked | Supporting files resolved | Target access | Harmless operation result | Guarded cleanup apply | Observation time | Limitation | Earlier evidence | Evidence receipt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -106,9 +110,10 @@ the live probes succeeded. Receipt: `remote-resource-observation.json` in the
 private evidence. This establishes an operator-applied H1 route, not native
 skill discovery, whole-environment health or cleanup qualification.
 
-Blocked native evidence permits a mechanically verified unpublished candidate
-with an explicit gap; it never grants the affected operation a support claim.
-Failed required mechanical checks or unsafe behavior block delivery.
+Missing native evidence leaves the affected operation unqualified. A release
+may be published with those limits stated explicitly after required mechanical
+checks pass; publication never grants the affected operation a support claim.
+Failed required mechanical checks or known unsafe behavior block delivery.
 
 ### Earlier manager and invocation qualification
 
