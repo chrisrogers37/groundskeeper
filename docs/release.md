@@ -44,7 +44,7 @@ without broadly enabling other actions. A rejected workflow startup requires
 a new event after the allowlist is corrected; GitHub cannot rerun that failure.
 
 ```sh
-gh workflow run release.yml --ref main -f revision="$revision" -f tag=v0.2.0-rc.2
+gh workflow run release.yml --ref main -f revision="$revision" -f tag=v0.2.1
 ```
 
 The workflow requires the successful **Groundskeeper required** check and
@@ -67,7 +67,7 @@ To repeat the check from a fresh directory using an authenticated GitHub
 account with access to the draft, run the following from the source checkout:
 
 ```sh
-tag=v0.2.0-rc.2
+tag=v0.2.1
 download=$(mktemp -d)
 gh release download "$tag" --pattern '*' --dir "$download" &&
 python3 scripts/verify_release.py --rev "$revision" --tag "$tag" "$download"
@@ -78,3 +78,20 @@ Review the [support record](support.md) for native evidence and the
 when authorized. After publication, confirm the tag resolves to the selected
 commit and verify the assets again using the intended consumer's repository
 access.
+
+## Public delivery
+
+Before public distribution, review reachable Git history and repository activity
+for credentials and private information, including author metadata. Required CI
+must pass for the exact source revision. Enable GitHub private vulnerability
+reporting and verify the confidential route in `SECURITY.md` is available.
+Record any native support gaps in the release notes; publication does not qualify
+those operations.
+
+After publication, verify the repository, pinned source and release assets without
+authentication. Download all five files into a fresh directory, run the verifier
+above and compare them byte for byte with the verified CI packages. Confirm the
+published tag resolves to the selected full commit. Keep the readback receipt.
+Do not replace published assets or move a release tag to deliver a correction;
+publish a new version. Installed copies update through their documented native
+routes and do not change merely because a release is published.

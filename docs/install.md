@@ -1,6 +1,6 @@
 # Installation and managed copies
 
-The Groundskeeper 0.2.0 candidate contains four skills and a guarded cleanup helper.
+Groundskeeper contains four skills and a guarded cleanup helper.
 There is one canonical `skills/` tree, with Claude, Codex and Cursor-format native metadata.
 Installation, discovery and operation evidence is recorded independently in
 [the support record](support.md).
@@ -10,6 +10,25 @@ scope, duplicate-source precedence and removal behavior must be established for
 that exact surface before installation. An upstream installation is not evidence
 that Groundskeeper is installed. Do not add hooks, a sync tool or a second source tree
 to make discovery pass.
+
+## Get a pinned release
+
+Published [releases](https://github.com/chrisrogers37/groundskeeper/releases)
+and source are public; downloading them does not require a GitHub login.
+Select an exact release tag and its full source commit, then download
+`manifest.json` and the appropriate source, Grok Bot or Muse ZIP from that
+release. Check the tag's resolved commit against `source_commit` in the
+manifest and verify the archive's byte length and SHA-256. Keep these pins
+and verified assets in the install receipt. Follow the surface-specific
+archive checks and native installation steps below before extracting or
+changing an installed copy.
+
+For native managers that require a Git checkout, clone the public repository
+and check out the selected full commit. The source ZIP is not a Git checkout.
+Private forks and unpublished drafts still require existing authorized access;
+changing repository visibility is not an installation step.
+
+## Native routes
 
 | Surface | Scope | Install | Update | Verify revision | Native removal |
 | --- | --- | --- | --- | --- | --- |
@@ -95,8 +114,8 @@ fields. Hold native writes if compatibility cannot be established. If GitHub
 access is unavailable, the operator can supply the verified guidance and
 matching verified release assets.
 
-1. **Get the pinned release.** With existing authorized GitHub access, inspect
-   the selected release and download `manifest.json` and
+1. **Get the pinned release.** Inspect the selected public release, or use
+   existing authorized access for a private fork or draft. Download `manifest.json` and
    `groundskeeper-<version>-grok.zip` into fresh staging. Check the exact
    release tag and resolve it to the selected full commit. If a draft has
    release metadata before its tag ref exists, check `targetCommitish` for
@@ -105,6 +124,15 @@ matching verified release assets.
    a release only if exactly one matches the pinned commit. If none or more
    than one matches, ask for the selected tag or verified release assets.
    Keep the commit pin throughout; a latest-release lookup cannot select it.
+
+   For a published release, its asset links work without authentication:
+
+   ```text
+   https://github.com/chrisrogers37/groundskeeper/releases/download/<release-tag>/manifest.json
+   https://github.com/chrisrogers37/groundskeeper/releases/download/<release-tag>/groundskeeper-<version>-grok.zip
+   ```
+
+   If using the GitHub CLI, use its existing authorized login:
 
    ```sh
    gh release view '<release-tag>' --repo chrisrogers37/groundskeeper \
@@ -115,10 +143,10 @@ matching verified release assets.
    ```
 
    An authorized GitHub release asset API can also supply the files. If
-   GitHub access is unavailable, ask the user to sign in through GitHub’s
-   normal flow or attach the verified ZIP and matching manifest through
-   **Attach files**. Keep the repository private and use the existing login
-   flow. Verify attached assets against a trusted prior receipt or digest, or
+   private access is required but unavailable, ask the user to sign in through
+   GitHub’s normal flow. If the selected release cannot be reached, the user
+   can attach the verified ZIP and matching manifest through **Attach files**.
+   Verify attached assets against a trusted prior receipt or digest, or
    obtain them from the user’s selected verified source. A local build can
    supply both assets from the user’s verified clean checkout using
    `python3 scripts/build_release.py --rev <full-commit> --output <fresh-directory>`.

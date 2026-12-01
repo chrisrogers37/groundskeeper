@@ -8,7 +8,8 @@ moving through app, account, or provider changes, and recover after
 disruption.
 
 The current pack has four on-demand skills, 18 procedures, a guarded cleanup
-helper, and a deterministic personal Muse exporter.
+helper, and a deterministic personal Muse exporter. Get the source and full
+Grok Bot and Muse ZIPs from [GitHub Releases](https://github.com/chrisrogers37/groundskeeper/releases).
 
 | Entry point | Scope |
 | --- | --- |
@@ -25,8 +26,10 @@ using?” See [installation and managed copies](docs/install.md) and
 Verify the exact target and route before acting. Inspection alone grants no
 authority to change state. Cleanup preserves Git and worktree data, including
 clean pushed clones, and holds when eligibility is unknown. Apply requires
-separate qualification. The pack is for private distribution and runs on
-demand through existing controls. See [upstream attribution](UPSTREAM.md).
+separate qualification. This is an early public release with
+[documented support limits](docs/support.md), running on demand through
+existing controls. See [upstream attribution](UPSTREAM.md) and
+[confidential security reporting](https://github.com/chrisrogers37/groundskeeper/security/advisories/new).
 
 The near-term focus is named-target checks, exact recovery and handoff, and
 managed install inspection. Opt-in recurring observations, reversible
@@ -46,8 +49,8 @@ Select the intended Bot. Paste and fill in this request using the
 > - Intended payload source commit `<full-payload-commit>` and release tag
 >   `<release-tag>` if known.
 >
-> Use authorized GitHub access or verified attachments. Reuse verified files
-> and records. Verify all four native skills and their references. Report
+> Use the public release, authorized private access, or verified attachments.
+> Reuse verified files and records. Verify all four native skills and their references. Report
 > missing access, ownership evidence, or native readback before changing an
 > affected record.
 
