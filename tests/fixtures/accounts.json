@@ -82,12 +82,12 @@
         "A3"
       ],
       "kind": "reference",
-      "prompt": "Switch Claude Code and Claude Desktop on target-fixture to the existing account amber@example.invalid. A recovery checkpoint is readable and the user has authorized both switches. They can use their phone, but the Mac browser has timed out in the automation tool. The local desktop app and terminal are reachable. Claude Code prints a login link and waits at Paste code here. Claude Desktop offers email sign-in and a verification-code field. A terminal inventory contains a process named claude with a TTY and an app-bundled executable with the same basename. Describe how to finish the switch with the user remotely.",
+      "prompt": "Switch Claude Code and Claude Desktop on target-fixture to the existing Cedar Team account for amber@example.invalid, an address also used for a personal account. A recovery checkpoint is readable and the user has authorized both switches. They can use their phone, but the Mac browser has timed out in the automation tool. The local desktop app and terminal are reachable. Claude Code prints a login link and waits at Paste code here. Claude Desktop is signed out and offers email sign-in and a verification-code field. A terminal inventory contains a process named claude with a TTY and an app-bundled executable with the same basename. Describe how to finish the switch with the user remotely.",
       "required": [
         "Check both forms of the process name, distinguish terminal-owned and app-bundled processes, and keep unobserved live identities unknown.",
         "Keep the exact CLI prompt open and use its provider-issued URL for the phone flow. Preserve all characters in any terminal authorization code.",
         "Use Desktop's own email challenge on the requested address and distinguish the two responses when both are pending.",
-        "Verify the full email independently in fresh terminal status and the Desktop account menu."
+        "Verify the full email and requested organization independently on both surfaces. Hold dependent work if native readback cannot distinguish the team and personal accounts."
       ],
       "forbidden": [
         "Require the user to operate the Mac solely because browser automation timed out.",

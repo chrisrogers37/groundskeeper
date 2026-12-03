@@ -9,7 +9,9 @@ target session. A permission or safety refusal still holds the affected action.
 
 - Identify the saved account and login profile separately for Claude Code and
   Claude Desktop. The app and a terminal can hold different accounts, and two
-  accounts can show the same display name.
+  accounts can show the same display name. If an email belongs to more than
+  one Claude account, identify which organization or personal account the
+  user wants before switching.
 - For a terminal account change, check foreground sessions as well as any
   supported native background session list. On macOS,
   `ps -axo pid,ppid,tty,stat,comm` can show an executable as bare `claude` or as
@@ -34,17 +36,20 @@ target session. A permission or safety refusal still holds the affected action.
    terminal open at **Paste code here** and use the complete code, including any
    `#` and following characters. A renewed attempt has its own URL and code.
 4. After completion, run fresh `claude auth status` on the same profile and
-   compare the complete email with the requested identity. The login banner
-   alone does not identify the account. Report saved login independently of the
-   account verified for already-running sessions.
+   compare the complete email with the requested identity. When the request
+   identifies an organization or personal account, confirm that selection
+   from available native account information. Report saved login independently
+   of the account verified for already-running sessions.
 
 [Claude Code troubleshooting for remote OAuth login](https://code.claude.com/docs/en/troubleshoot-install#oauth-login-fails-in-wsl2-ssh-or-containers)
 
 ## Claude Desktop
 
-1. Select the app's own **Log out** control. Use **Continue with email** on the
-   requested address when the user can open their inbox on another device.
-   On the observed Mac the sign-in screen first offered **Get started**.
+1. For a same-email account switch, use the app's account picker if it offers
+   the requested account, then verify the selection in step 4. If a relog is
+   needed, use the app's **Log out** and **Continue with email** controls with
+   the requested address. On the observed Mac the sign-in screen first offered
+   **Get started**.
 2. Ask the user to open the newest Claude sign-in email on their device. When
    Claude shows a verification code, open **Enter verification code** in the
    target app that sent the email. This is a separate challenge from Claude
@@ -54,8 +59,9 @@ target session. A permission or safety refusal still holds the affected action.
    supported native typing control and read back the field state without
    echoing the code. If submission has an unknown result, check the current
    prompt and account before retrying.
-4. Verify the complete email in the desktop account menu and record whether the
-   prior conversation is accessible under the new account. If both surfaces
+4. Verify the complete email and, where relevant, the selected organization or
+   personal account in the desktop account menu. Record whether the prior
+   conversation is accessible under the selected account. If both surfaces
    were switched, recheck the terminal after the Desktop switch.
 
 [Claude account login on a different device](https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account)
@@ -71,6 +77,6 @@ credential material out of notes, receipts and diagnostic output.
 
 For an expired or rejected challenge, read the native state before deciding
 whether to renew it. Retire only your own obsolete login attempt once its state
-is known. If the account is different, hold dependent work and report the
-mismatch. A successful sign-in to one surface leaves the other unverified until
-its own readback.
+is known. Hold dependent work if the observed identity differs from the request
+or the requested organization or personal account remains unverified. Report
+what each surface showed and what is still unknown.
