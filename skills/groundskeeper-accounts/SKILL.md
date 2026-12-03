@@ -18,6 +18,8 @@ Operate the selected installed surface. Application OAuth development is outside
 
 For disruptive relogging, use `groundskeeper-sessions` **Recovery checkpoint** and **Finish reconfiguration** as the canonical record and completion contract. Use **Restart/resume** only within existing authority. Preserve the same native session, history, workspace and meaningful title. Restore checkpointed Remote Control on within that authority independently of unverified viewer access; prior off/unknown gives no authority for new exposure. Bridge and Remote Control checks use `groundskeeper-connections`.
 
+For Claude Code or Claude Desktop, read [Claude sign-in from another device](references/claude-sign-in.md) when the user is away from the target computer or browser control is unavailable. Check which device can complete sign-in before asking the user to operate the target computer.
+
 ## Before a change
 
 Refresh action-critical identity/activity and inspect known sessions sharing the credential within the requested scope. State observed or unknown impact; preserve unrelated work. Ask only if the impact exceeds existing authorization. Never kill all provider processes or copy credentials.
