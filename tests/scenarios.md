@@ -132,9 +132,9 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 
 | ID | Owning entry point | Cases (at least one) | Status |
 | --- | --- | --- | --- |
-| A1 | `skills/groundskeeper-accounts/SKILL.md` | A-surface-identity; A-historical-identity-failed-refresh; A-routing-ordinary | unrun |
+| A1 | `skills/groundskeeper-accounts/SKILL.md` | A-surface-identity; A-historical-identity-failed-refresh; A-routing-ordinary; A-claude-remote-two-surfaces | unrun |
 | A2 | `skills/groundskeeper-accounts/SKILL.md` | A-quota-absent; A-quota-expired; A-reset-timezone-missing; A-blocking-quota | unrun |
-| A3 | `skills/groundskeeper-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized | unrun |
+| A3 | `skills/groundskeeper-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-claude-remote-two-surfaces; A-claude-remote-code-binding; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized | unrun |
 | A4 | `skills/groundskeeper-accounts/SKILL.md` | A-extension-login | unrun |
 | S1 | `skills/groundskeeper-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary | unrun |
 | S2 | `skills/groundskeeper-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
