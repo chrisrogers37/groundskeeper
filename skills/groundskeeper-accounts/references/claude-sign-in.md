@@ -1,4 +1,4 @@
-# Claude sign-in from another device
+# Claude sign-in by surface
 
 The computer being signed in and the device the user can operate may differ. A
 browser-control timeout does not rule out Claude's native sign-in from a second
@@ -6,6 +6,16 @@ device. Establish the available phone or browser route before disrupting the
 target session. A permission or safety refusal still holds the affected action.
 
 ## Before signing out
+
+Check each requested surface first. An exact account match completes that
+surface's check. Start login only on a surface that still needs to change.
+
+Check what the browser controller emits **before starting OAuth**. Selecting an
+app or tab can log its full address and account chooser immediately. Bind the
+browser on an ordinary page first if that permits narrow observations during
+login. Read only the control needed and compare the selected account locally.
+If automatic output cannot be suppressed, use the private user-facing route
+below. Filtering a subsequent snapshot cannot redact the first one.
 
 - Identify the saved account and login profile separately for Claude Code and
   Claude Desktop. The app and a terminal can hold different accounts, and two
@@ -45,13 +55,13 @@ target session. A permission or safety refusal still holds the affected action.
 
 ## Claude Desktop
 
-1. For a same-email account switch, use the app's account picker if it offers
-   the requested account, then verify the selection in step 4. If a relog is
-   needed, use the app's **Log out** and **Continue with email** controls with
-   the requested address. On the observed Mac the sign-in screen first offered
-   **Get started**.
-2. Ask the user to open the newest Claude sign-in email on their device. When
-   Claude shows a verification code, open **Enter verification code** in the
+1. Use Desktop's account picker if it offers the requested account. When a
+   relog is needed and **Continue with Google** is offered, an authorized cached
+   Google account can complete sign-in. Check the full address in the chooser,
+   follow the return to Claude Desktop, then verify in step 4.
+2. For the email route, choose **Continue with email** and use the requested
+   address. Ask the user to open the newest Claude sign-in email on their device.
+   When Claude shows a verification code, open **Enter verification code** in the
    target app that sent the email. This is a separate challenge from Claude
    Code's terminal authorization.
 3. Confirm that the exact field received the input before submitting. If the
@@ -65,6 +75,17 @@ target session. A permission or safety refusal still holds the affected action.
    were switched, recheck the terminal after the Desktop switch.
 
 [Claude account login on a different device](https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account)
+
+## Claude in Chrome
+
+Open the installed extension in the intended Chrome profile. If its mismatch
+notice says to change the website account, first check which surface already
+has the requested identity. When the website is correct, keep it signed in.
+On the observed extension, **Extension settings** opened an account menu with
+the full address and **Log out**. Switch the extension there, use its **Log in**
+button, and check the identity on Claude's authorization page. Reopen the
+extension's account menu to verify the full address. Refresh the controls if
+the panel redraws. A separate request covers connecting its automation bridge.
 
 ## Keep the challenges separate
 

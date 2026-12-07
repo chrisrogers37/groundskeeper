@@ -46,7 +46,24 @@ its procedures on every target. Earlier observations retain their original pins.
 | Exact Codex interruption recovery | Same UUID, workspace and history marker recovered across an interrupted owned process; separate checkpoint read succeeded. | Same-host native-owner route, explicit source reads; account identity unobserved; no new plugin-discovery or viewer claim. |
 | Named remote resource inspection | Existing SSH reached a distinct Linux target and returned memory and home-volume readings. | Operator-applied H1 inspection only; process usefulness and app control were unobserved. |
 | Cleanup apply | Historical Darwin and qualified Linux fixture outcomes remain recorded below. | Every actual target/runtime still needs its own non-deleting qualification; this revision changes guidance only. |
-| Cross-account recovery and cross-app handoff | Existing procedures and historical observations remain available. | No new native qualification in this revision. |
+| Fresh Claude handoff and web viewer | [Three account checks and one connected conversation](#fresh-claude-handoff-december-7-2026). | Source-applied guidance. Desktop-owned creation, existing-session recovery and phone access remain separate checks. |
+
+### Fresh Claude handoff, December 7, 2026
+
+On macOS, a Codex operator used Groundskeeper source at `50fd0fe`.
+Claude Code 2.1.337 reported the requested account. Claude Desktop and the
+Chrome extension each displayed it in their own account menu after switching.
+The extension had retained a different identity after the website signed in.
+
+One fresh CLI-owned conversation opened in the source working directory with
+Remote Control active. Its native history contained the handoff and successful
+reads of the referenced files. The paused source transferred its existing
+reservation, and Claude acknowledged ownership. After web device verification,
+the mapped viewer showed the handoff and that reply. The transfer used a context
+note. This run supplies no installed-pack invocation, transcript import,
+Desktop-owned session launch, existing-session recovery, or physical-phone
+result. See [viewer recovery coverage](https://github.com/chrisrogers37/groundskeeper/issues/16)
+and [cross-app handoff coverage](https://github.com/chrisrogers37/groundskeeper/issues/17).
 
 ### Environment horizon acceptance, November 30, 2026 ET
 

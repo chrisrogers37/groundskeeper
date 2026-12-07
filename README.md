@@ -21,7 +21,9 @@ Grok Bot and Muse ZIPs from [GitHub Releases](https://github.com/chrisrogers37/g
 Try “How much disk space is left on my build machine?”, “Can I resume the same
 Claude session in its original workspace?”, or “Which account is this app
 using?” See [installation and managed copies](docs/install.md) and
-[observed native support](docs/support.md).
+[observed native support](docs/support.md). To move a working session, copy the
+[Claude Desktop handoff prompt](skills/groundskeeper-sessions/references/handoff.md#hand-the-current-directory-to-claude-desktop)
+into the conversation that currently owns the work.
 
 Verify the exact target and route before acting. Inspection alone grants no
 authority to change state. Cleanup preserves Git and worktree data, including
