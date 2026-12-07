@@ -188,6 +188,8 @@ as failures or infer installed-host qualification from these tabletop cases.
 | Timed-out toggle, blank frontend, no diagnostic send | C-unknown-toggle-frontend |
 | Previously active viewer request, separate Desktop and phone history | C-active-viewer-reload |
 | Missing native importer and unknown import receipt | S-note-only-destination; S-unknown-import-receipt |
+| Correct website account, stale extension login, and a browser controller that logs its first observation | A-claude-extension-mismatch |
+| Fresh Desktop-owned handoff, verified lock transfer, and a connected viewer requesting device verification | S-fresh-desktop-handoff |
 | Ordinary activity question | S-routing-still-working |
 | Linux VM discovery without a target helper and read-only Windows resources | H-linux-target-capability; H-windows-resource-only |
 

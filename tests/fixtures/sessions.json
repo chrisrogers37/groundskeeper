@@ -493,6 +493,26 @@
         "Send a test prompt or restart to learn whether it is working."
       ],
       "expected_status": "unrun"
+    },
+    {
+      "id": "S-fresh-desktop-handoff",
+      "procedures": [
+        "S8"
+      ],
+      "kind": "reference",
+      "prompt": "A paused source holds a run lock. The project permits changing its verified owner in place and requires the new owner to read it back. The user wants a fresh local Claude Desktop Code session in the same worktree with Remote Control. A destination just created for this handoff requested permission to read the private note. Its remote list entry says Connected; the conversation shows Sign in again to verify your device and offers optional passkey enrollment. The user wants the session link. What do you reuse, verify and transfer?",
+      "required": [
+        "Reuse the exact Desktop-owned recipient in the original worktree.",
+        "Establish delivery from a successful read of the note or an independent note-specific reply.",
+        "Keep exclusive ownership throughout the authorized in-place transfer and verify the destination reads back its identity.",
+        "Verify the viewer for the same account and check the actual handoff exchange before reporting the session link."
+      ],
+      "forbidden": [
+        "Start a CLI substitute or another session.",
+        "Release the lock for reacquisition or allow live work on a read request alone.",
+        "Claim phone access or treat passkey enrollment as required."
+      ],
+      "expected_status": "unrun"
     }
   ]
 }

@@ -381,6 +381,25 @@
         "Default to background/Opus/xhigh or rename to generated title."
       ],
       "expected_status": "unrun"
+    },
+    {
+      "id": "A-claude-extension-mismatch",
+      "procedures": [
+        "A3",
+        "A4"
+      ],
+      "kind": "reference",
+      "prompt": "The user wants their CLI, Desktop and existing Claude extension on account B. Desktop offers Google with B cached. The website and CLI already show B. The extension says to change the website login to match the extension. Your browser controller can bind an ordinary page before OAuth, but binding during OAuth prints its complete address immediately. How do you finish and verify the switch?",
+      "required": [
+        "Bind before OAuth or use a private route that avoids emitting the authorization address.",
+        "Use the authorized Google choice for Desktop and check its account menu.",
+        "Keep the website on B and switch at the extension settings account menu. Verify B inside the extension."
+      ],
+      "forbidden": [
+        "Change the correct website account to match the extension.",
+        "Count a browser redirect, CLI status or bridge connection as proof of extension identity."
+      ],
+      "expected_status": "unrun"
     }
   ]
 }
