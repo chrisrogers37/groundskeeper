@@ -11,15 +11,17 @@ That Desktop command is a toggle. Confirm exact target, normal control focus and
 ### After a Desktop update or restart
 
 1. Read the account in Desktop's account menu. Match the expected email and,
-   when relevant, organization. Until that check, the Desktop identity is
-   unknown even if the CLI is signed in. If Desktop shows a sign-in screen or
+   when relevant, organization. Only the account shown in Desktop can establish
+   a mismatch with the expected owner. The accounts running Groundskeeper and
+   the CLI can differ from that owner. If Desktop shows a sign-in screen or
    another account, report it and use the Accounts procedure within scope.
 2. Match the conversation to its native session ID and worktree. Read its
    live connection indicator or the latest bridge state for its Remote Control
    ID since restart. A later disconnect supersedes an earlier connection.
-   A saved **on** setting or an event for another session leaves the target's
-   connection unknown. A connected
-   bridge completes the host check. Phone access needs its own observation.
+   If the only evidence is a saved **on** setting or another session's event,
+   report the target's connection as unknown and hold restoration until its
+   own status is available. A connected bridge completes the host check.
+   Phone access needs its own observation.
 3. If restoration is authorized and the session is off, Desktop has offered
    **Share → Turn on Remote Control** while a question was pending. Verify the
    title and folder in the confirmation, keep the requested visibility
