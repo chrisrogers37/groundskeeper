@@ -15,6 +15,35 @@ Use current native help/status/UI controls first. November 2026 help/version obs
 | Restart/resume | Installed native exact-ID resume/control. Requires process or app control. | Source ID, original cwd/worktree, intended credential surface and settings. | Stop only the selected process if required; resume once after confirmed exit. | Same native ID/workspace, current process, account surface and configured settings; distinguish any fork/copy. |
 | Handoff | Native import/association route, described in [handoff](handoff.md). Requires native read plus the requested continuation capability. | Source provenance and any existing destination ID/workspace. | Only the requested native operation. | Destination identity, workspace and actually available history. |
 
+## Open an existing Claude Desktop Code conversation (S1)
+
+Use native computer control on the requested Mac with the existing Claude
+Desktop sign-in. If the operator specified an account or organization, verify
+it in the app before selecting the conversation. Open **Code**, expand the
+intended project in the sidebar, and find the existing conversation. Use the
+current native search or history controls if the sidebar does not list it.
+
+Match the project and title before selecting. Resolve duplicates with available
+native evidence such as the workspace path, conversation date, or a verified
+Desktop identifier. A Desktop route ID, local transcript UUID, and Remote
+Control ID identify different surfaces. Map them only when needed and supported
+by evidence. If the match is still ambiguous, report the candidates and ask
+for the missing clue before selecting.
+
+Select the existing entry, then verify the main-pane title and its association
+with the intended project. If it is already selected, verify it in place.
+Report the host, app, project, title, and observed outcome with only the
+metadata needed to confirm selection. Local selection establishes the app
+view. Process activity and Remote Control viewer access require separate
+observations.
+
+If the account or project differs, the conversation is missing, or native
+control is unavailable, state the specific blocker and give the verified
+manual route when available. A metadata lookup can identify a candidate while
+app selection remains unverified. Keep the action to native selection and
+readback. Account changes, new sessions, process resumes, messaging, imports,
+and Remote Control changes require their own requested procedures.
+
 ## Exact Claude recovery
 
 `claude --resume <native-conversation-id>` selects a conversation. `--continue` selects recent history in a directory. Inspect current `--help` before combining flags.

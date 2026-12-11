@@ -1,6 +1,6 @@
 ---
 name: groundskeeper-sessions
-description: Use when a conversation must be found from a screenshot or project clue, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, a nudge is requested, or work is moving between agent applications.
+description: Use when a conversation must be found from a screenshot or project clue, an existing conversation needs opening in Claude Desktop Code, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, a nudge is requested, or work is moving between agent applications.
 ---
 
 # Groundskeeper Sessions
@@ -11,7 +11,7 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 
 | ID | Procedure | Result |
 | --- | --- | --- |
-| S1 | Locate | Exact host, surface, native ID and workspace, or unresolved candidates. |
+| S1 | Locate | Exact host, surface, native ID and workspace, or unresolved candidates. When requested, select the existing Claude Desktop Code conversation and verify it in the app. |
 | S2 | Inspect activity | Recorded conversation state, process state and responsiveness reported separately. |
 | S3 | Recover a terminal | Verified attachment to the existing process, or a stated limitation. |
 | S4 | Checkpoint | Minimal recovery information saved outside a session that will be disrupted. |
