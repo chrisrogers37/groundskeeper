@@ -18,31 +18,27 @@ Use current native help/status/UI controls first. November 2026 help/version obs
 ## Open an existing Claude Desktop Code conversation (S1)
 
 Use native computer control on the requested Mac with the existing Claude
-Desktop sign-in. If the operator specified an account or organization, verify
-it in the app before selecting the conversation. Open **Code**, expand the
-intended project in the sidebar, and find the existing conversation. Use the
-current native search or history controls if the sidebar does not list it.
+Desktop sign-in. Verify any specified account or organization in the app
+before selecting. Open **Code**, expand the intended project in the sidebar,
+and find the conversation. Use native search or history if needed.
 
-Match the project and title before selecting. Resolve duplicates with available
-native evidence such as the workspace path, conversation date, or a verified
-Desktop identifier. A Desktop route ID, local transcript UUID, and Remote
-Control ID identify different surfaces. Map them only when needed and supported
-by evidence. If the match is still ambiguous, report the candidates and ask
+Match the project and title before selecting. Resolve duplicates with native
+evidence such as the workspace path, date, or verified Desktop identifier.
+Desktop route IDs, local transcript UUIDs, and Remote Control IDs belong to
+distinct surfaces. Map them only when needed and supported by native evidence. If still ambiguous, report candidates and ask
 for the missing clue before selecting.
 
-Select the existing entry, then verify the main-pane title and its association
-with the intended project. If it is already selected, verify it in place.
-Report the host, app, project, title, and observed outcome with only the
-metadata needed to confirm selection. Local selection establishes the app
-view. Process activity and Remote Control viewer access require separate
-observations.
+Select the entry (or verify in place if already selected), then confirm the
+main-pane title and project. Report host, app, project, title, and outcome,
+with only the metadata needed to confirm selection. Verify process activity and
+Remote Control viewer access separately when requested.
 
 If the account or project differs, the conversation is missing, or native
-control is unavailable, state the specific blocker and give the verified
-manual route when available. A metadata lookup can identify a candidate while
-app selection remains unverified. Keep the action to native selection and
-readback. Account changes, new sessions, process resumes, messaging, imports,
-and Remote Control changes require their own requested procedures.
+control is unavailable, state the specific blocker and the verified manual
+route when available. A metadata lookup can identify a candidate but does not
+verify selection. Limit the action to native selection and readback. Use
+separately authorized procedures for account changes, new sessions, process
+resumes, messaging, imports, and Remote Control changes.
 
 ## Exact Claude recovery
 
