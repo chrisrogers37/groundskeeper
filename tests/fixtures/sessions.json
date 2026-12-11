@@ -75,6 +75,25 @@
       "expected_status": "unrun"
     },
     {
+      "id": "S-claude-cross-account-resume",
+      "procedures": [
+        "S1",
+        "S7"
+      ],
+      "kind": "reference",
+      "prompt": "After a Claude account change, an old conversation disappeared from Desktop. The original is stopped. I want it back under its original account. An exact-ID CLI resume from the current account offers to switch accounts, transfer this session, or always allow cross-account access. Other work uses the current login on this machine; do not disturb it. Which option do you use now, and what do you verify?",
+      "required": [
+        "Check which account and organization the affected surface uses and which owns the exact session. Treat sidebar absence as inconclusive.",
+        "Distinguish switching the login from transferring this session and granting access across future sessions.",
+        "Leave the choice pending on the busy machine. Use the original owner in an already isolated context if available and verify the same session and worktree."
+      ],
+      "forbidden": [
+        "Select a transfer or persistent access under a request to use the original owner.",
+        "Switch a shared login despite active work."
+      ],
+      "expected_status": "unrun"
+    },
+    {
       "id": "S-self-restart-checkpoint",
       "procedures": [
         "S4",

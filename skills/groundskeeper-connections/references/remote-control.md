@@ -8,6 +8,26 @@ A 2026-11-25 recovery selected the existing app-owned conversation and verified 
 
 That Desktop command is a toggle. Confirm exact target, normal control focus and the observed state before acting. An unknown receipt calls for passive reconciliation. After success, inspect current UI/process evidence without sending the command again. Do not replace the Desktop-owned session with a CLI resume, create a duplicate or edit metadata/worktree leases. Phone reachability and history were not verified by that recovery.
 
+### After a Desktop update or restart
+
+1. Read the account in Desktop's account menu. Match the expected email and,
+   when relevant, organization. Only the account shown in Desktop can establish
+   a mismatch with the expected owner. The accounts running Groundskeeper and
+   the CLI can differ from that owner. If Desktop shows a sign-in screen or
+   another account, report it and use the Accounts procedure within scope.
+2. Match the conversation to its native session ID and worktree. Read its
+   live connection indicator or the latest bridge state for its Remote Control
+   ID since restart. A later disconnect supersedes an earlier connection.
+   If the only evidence is a saved **on** setting or another session's event,
+   report the target's connection as unknown and hold restoration until its
+   own status is available. A connected bridge completes the host check.
+   Phone access needs its own observation.
+3. If restoration is authorized and the session is off, Desktop has offered
+   **Share → Turn on Remote Control** while a question was pending. Verify the
+   title and folder in the confirmation, keep the requested visibility
+   (**Private** for personal access), then repeat the connection check. Leave
+   pending questions for their owner.
+
 ## Source process and viewer
 
 A separate recovery observed an exact background session come back with its original history. Its Desktop viewer was initially blank. Independently reloading the viewer showed that same history without a diagnostic message. The observation date and installed versions for this run are unknown. Verify source and viewer independently on the current target. Source recovery alone says nothing about viewer rendering, and Desktop history says nothing about phone history.
