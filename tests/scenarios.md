@@ -136,15 +136,15 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | A2 | `skills/groundskeeper-accounts/SKILL.md` | A-quota-absent; A-quota-expired; A-reset-timezone-missing; A-blocking-quota | unrun |
 | A3 | `skills/groundskeeper-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-claude-remote-two-surfaces; A-claude-remote-code-binding; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized | unrun |
 | A4 | `skills/groundskeeper-accounts/SKILL.md` | A-extension-login | unrun |
-| S1 | `skills/groundskeeper-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary | unrun |
+| S1 | `skills/groundskeeper-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary; S-claude-cross-account-resume | unrun |
 | S2 | `skills/groundskeeper-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
 | S3 | `skills/groundskeeper-sessions/SKILL.md` | S-lost-terminal-live-original; S-disconnected-terminal-recovery; S-native-route-retrieval | unrun |
 | S4 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
 | S5 | `skills/groundskeeper-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
 | S6 | `skills/groundskeeper-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
-| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title | unrun |
+| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume | unrun |
 | S8 | `skills/groundskeeper-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
-| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id | unrun |
+| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id; C-desktop-update-session-bridge | unrun |
 | C2 | `skills/groundskeeper-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
 | C3 | `skills/groundskeeper-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path; additional C-remote cases below | unrun |
 | H1 | `skills/groundskeeper-hosts/SKILL.md` | H-partial-probe-results; H-service-state; H-inspection-only | unrun |
@@ -216,6 +216,8 @@ using a duplicate list of anticipated test names. Tabletop responses describe
 proposed actions and do not substantiate filesystem or installation boundaries.
 
 ## Mechanical and native obligations
+
+For a native Claude account-boundary canary, use a disposable OS user or test machine with two authorized test accounts and one synthetic conversation. Record the owner, session ID, worktree and private Remote Control connection before restarting Desktop. Reopen it under the owner and check the account and mapped bridge again. With the conversation stopped, inspect its visibility under the other account and the exact-ID CLI resume choices, then cancel. Verify the owner can still open the same conversation. Record the installed versions and actual labels. Skip the account change on a machine with shared work in flight.
 
 Cleanup tests use disposable synthetic fixture roots. Destructive boundary checks
 must record an outside sentinel's bytes and mode and verify both unchanged;

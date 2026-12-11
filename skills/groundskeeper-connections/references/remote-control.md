@@ -8,6 +8,23 @@ A 2026-11-25 recovery selected the existing app-owned conversation and verified 
 
 That Desktop command is a toggle. Confirm exact target, normal control focus and the observed state before acting. An unknown receipt calls for passive reconciliation. After success, inspect current UI/process evidence without sending the command again. Do not replace the Desktop-owned session with a CLI resume, create a duplicate or edit metadata/worktree leases. Phone reachability and history were not verified by that recovery.
 
+### After a Desktop update or restart
+
+1. Read the account in Desktop's account menu. Match the expected email and,
+   when relevant, organization. Until that check, the Desktop identity is
+   unknown even if the CLI is signed in. If Desktop shows a sign-in screen or
+   another account, report it and use the Accounts procedure within scope.
+2. Match the conversation to its native session ID and worktree. Look for a
+   live **connected** indicator for that session or a post-restart connection
+   event mapped to its Remote Control ID. A saved **on** setting or an event
+   for another session leaves the target's connection unknown. A connected
+   bridge completes the host check. Phone access needs its own observation.
+3. If restoration is authorized and the session is off, Desktop has offered
+   **Share → Turn on Remote Control** while a question was pending. Verify the
+   title and folder in the confirmation, keep the requested visibility
+   (**Private** for personal access), then repeat the connection check. Leave
+   pending questions for their owner.
+
 ## Source process and viewer
 
 A separate recovery observed an exact background session come back with its original history. Its Desktop viewer was initially blank. Independently reloading the viewer showed that same history without a diagnostic message. The observation date and installed versions for this run are unknown. Verify source and viewer independently on the current target. Source recovery alone says nothing about viewer rendering, and Desktop history says nothing about phone history.

@@ -19,6 +19,21 @@ Use current native help/status/UI controls first. November 2026 help/version obs
 
 `claude --resume <native-conversation-id>` selects a conversation. `--continue` selects recent history in a directory. Inspect current `--help` before combining flags.
 
+Desktop's session list can be scoped to the signed-in account. If a conversation
+disappears after an account change, check the current Desktop and CLI accounts,
+the relevant organization, and the original owner of the session.
+
+An operator observed three choices when resuming another account's session.
+Read the prompt on the installed version to confirm their scope.
+
+- **Switch accounts** uses the owner's login. If a switch would disturb active
+  work, leave the prompt pending. Use an already isolated, authorized login
+  for that owner if available. Verify the native session ID and worktree.
+- **Transfer this session** moves the conversation to the displayed destination
+  account. This needs authorization for that specific transfer.
+- **Always allow** changes access for future resumes. This needs explicit
+  authorization for the persistent scope shown in the prompt.
+
 Determine ownership and current activity before choosing any launch recipe. Prefer the original app, IDE, foreground terminal or background supervisor. Use a different surface only with existing authorization, confirmed original exit and a supported route. An empty background list does not establish that an app, IDE or foreground session stopped. Unknown activity or resume receipt blocks a competing launch pending passive reconciliation.
 
 For an **existing background job**, first confirm that its native ID/workspace match, it is stopped, and its saved options contain the intended model, effort and Remote Control settings. Resume with its saved options:
