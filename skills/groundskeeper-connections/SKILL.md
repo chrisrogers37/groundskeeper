@@ -19,6 +19,8 @@ See [surface-specific Remote Control](references/remote-control.md). Resolve amb
 
 ## Connection observations
 
+After a Claude Desktop update or restart, recheck the Desktop account and the requested session's live Remote Control connection before reporting recovery. Use the [Desktop restart check](references/remote-control.md#after-a-desktop-update-or-restart) when finishing a Groundskeeper-managed restart or when next asked about the connection.
+
 Record prior Remote Control enabled state as on, off or unknown with source/time, separately from verified viewer access. Restore observed prior on within existing recovery authority even when viewer access was unverified. Prior off/unknown gives no authority to enable it; an explicit new-enable request is separate. Preserve recorded sharing limits. Check a viewer when requested or within that authorized restoration scope.
 
 Map the viewer to the exact native session and workspace. Report applicable observations independently, with source and time: backend process and responsiveness, viewer/frontend state, RC enabled state, pairing when relevant, actual access, displayed title, and available history. Distinguish native history from phone history when the phone is in scope. A blank frontend can coexist with a healthy source. A PID or saved enabled setting cannot prove access.
