@@ -1,0 +1,26 @@
+# Changelog
+
+## Unreleased
+
+Planned for v0.2.3.
+
+- Ask Groundskeeper to open an existing Claude Desktop Code conversation on macOS. It matches the project and title, then reads both back from the app. If two entries still match, it asks which one to open. It reports a missing conversation, an account or project mismatch, or unavailable computer control before selecting anything. [#23](https://github.com/chrisrogers37/groundskeeper/pull/23)
+- After a Desktop restart, Groundskeeper checks the signed-in account and the Remote Control connection for the requested session and worktree. The recovery guide explains how to restore private access while a question is pending and what each cross-account resume choice does. [#24](https://github.com/chrisrogers37/groundskeeper/pull/24)
+
+## [v0.2.2] — 2026-12-03
+
+- Added guidance for signing in to Claude Code and Claude Desktop from a second device when the target computer’s browser is unavailable. Each sign-in uses its own prompt and verifies the account and, when relevant, the organization.
+
+## [v0.2.1] — 2026-12-01
+
+- Released Groundskeeper publicly. The install guide added pinned download links and instructions for verifying packages without a GitHub login.
+- Added a private GitHub reporting channel for security vulnerabilities.
+
+## [v0.2.0] — 2026-12-01
+
+- Released the first tagged skill pack with four skills and 18 procedures for managing accounts, sessions, connections, and hosts. It included environment inspection, recovery of a specific session, cross-app handoff guidance, and guarded cleanup of scratch files.
+- Distributed source, Grok Bot, and Muse ZIPs with a manifest and SHA-256 checksums. The repository was private when this version shipped.
+
+[v0.2.2]: https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.2
+[v0.2.1]: https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.1
+[v0.2.0]: https://github.com/chrisrogers37/groundskeeper/releases/tag/v0.2.0
