@@ -98,7 +98,7 @@ On Claude Code 2.1.332, adding override flags to an existing background job crea
 
 For a stopped original with **no background job**, launch in background only when authorized, supported and consistent with the ownership check. A November 2026 observation with Claude Code 2.1.332 used `claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh` from the original workspace and retained the native ID. Those flags describe that request. For the current session, derive settings and remote exposure from the checkpoint/request and installed help. Do not assume omitted flags preserve options. If readback shows a new copy, stop its work through the exact supported control and preserve the receipt and original history.
 
-An unattended recovery must have empty stdin. The example's `</dev/null` is POSIX-shell syntax. For other runtimes establish the equivalent from their native capabilities. Claude can consume a wrapper script's inherited stdin as a user prompt. For Python orchestration, set `stdin=subprocess.DEVNULL` on the launch; `capture_output=True` only redirects output. Compare the last user-message timestamp before and after to detect an unintended message. An explicit work-message request is a separate operation.
+An unattended recovery must have empty stdin. The example's `</dev/null` is POSIX-shell syntax. For other runtimes establish the equivalent from their native capabilities. Claude can consume a wrapper script's inherited stdin as a user prompt. For Python orchestration, set `stdin=subprocess.DEVNULL` on the launch; `capture_output=True` only redirects output. Compare the last user-message timestamp before and after to detect an unintended message. If the user requested continuation, first verify recovery, then submit the next authorized task action through the verified native input if work is idle and needs it.
 
 Run from the verified original workspace with the intended CLI identity. These November 2026 observations do not authorize starting a session during diagnosis. Verify current installed capabilities, configured settings and actual bridge state; retain unknown served-model evidence when no generation occurred. A resumed process may also receive pending native events, so empty stdin alone does not prove that work stayed idle.
 
@@ -106,7 +106,7 @@ Native background mode owns the surviving process. `claude attach <background-id
 
 Codex exact recovery uses its native session ID and supported workspace selection. `codex resume --last` is not an exact-ID substitute. Other applications' restart/attachment routes remain unknown until their current native controls are inspected.
 
-Use this skill's **Recovery checkpoint**, **Before session mutations** and **Finish reconfiguration** for shared-login impact, prior/requested identity, launch context, recorded authority and completion checks.
+Use this skill's **Continue after a system, configuration or login change** for the full recovery and task continuation. Its **Recovery checkpoint**, **Before session mutations** and **Finish reconfiguration** cover shared-login impact, identity, launch context, recorded authority and completion checks.
 
 ## Titles after recovery
 

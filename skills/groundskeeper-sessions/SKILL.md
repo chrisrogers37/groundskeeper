@@ -1,6 +1,6 @@
 ---
 name: groundskeeper-sessions
-description: Use when a conversation must be found from a screenshot or project clue, an existing conversation needs opening in Claude Desktop Code, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, a nudge is requested, or work is moving between agent applications.
+description: Use when a conversation must be found from a screenshot or project clue, an existing conversation needs opening in Claude Desktop Code, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, pending work must continue after a system, configuration or login change, a nudge is requested, or work is moving between agent applications.
 ---
 
 # Groundskeeper Sessions
@@ -16,11 +16,18 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 | S3 | Recover a terminal | Verified attachment to the existing process, or a stated limitation. |
 | S4 | Checkpoint | Minimal recovery information saved outside a session that will be disrupted. |
 | S5 | Rename | Supported native Rename control and displayed-title readback. |
-| S6 | Nudge | One explicitly requested message with an observed or unknown delivery receipt. |
-| S7 | Restart/resume | Exact conversation, account surface, workspace and requested model/effort verified where observable. Preserve a meaningful title or apply naming when requested or covered by a recorded preference. |
+| S6 | Nudge | One authorized message with an observed or unknown delivery receipt. |
+| S7 | Restart/resume | Recover the exact conversation, workspace and intended identity after interruption or reconfiguration. When continuation is requested, carry on the pending task and verify its progress. |
 | S8 | Handoff | Existing native destination/provenance checked before any import or continuation. |
 
 Use [native session procedures](references/native-sessions.md) for each route, capability and verification; use [handoff](references/handoff.md) when changing systems. Account changes use `groundskeeper-accounts`; requested Remote Control restoration uses `groundskeeper-connections`.
+
+## Continue after a system, configuration or login change
+
+1. Determine the requested change, the affected session/process and whether the change can take effect in place. Check who else shares the affected login, configuration or app. Record the exact session and last completed task step in a [recovery checkpoint](#recovery-checkpoint) before a disruptive change. If this session will end, identify who can read the checkpoint and carry on after it exits.
+2. Make the authorized change using the owning system or application's supported controls. Use an in-place route when it can apply the change to the current session. If an update, relog or restart requires interruption, stop only the affected process after checkpointing, and confirm it exited before reopening. For user-only login prompts, hand off that step and resume the recovery after verifying the new login on the affected surface.
+3. Before reopening, verify the session owner's account and organization in the actual launch context. If a different account was needed for the system operation, return to the owner's authorized login first. When ownership or activity is unresolved, pause the affected action and keep the checkpoint available. Reopen or attach to the same native session in the original workspace. Verify the new settings in that session and use [Finish reconfiguration](#finish-reconfiguration) for history, title and connection readback.
+4. When the user asked to continue the work, reconcile the last task step and any pending action against the reopened session. If work is already active, observe its progress. If it is idle and needs input, submit the next authorized task action once through the session's normal input using **Nudge**. Ask only for a missing decision or authorization. Verify the action's native receipt and separately check the resulting task progress. A request to reopen, restart or restore access alone leaves the session ready for input.
 
 ## Recovery checkpoint
 
@@ -32,8 +39,8 @@ Before a change that could end or disrupt a target session or the executor, use 
 - Supported sign-in route and executor, including any user-only interaction; exact supported recovery command/control and who can execute it after disruption.
 - Existing authorized actions and explicit limits, including whether restoring the prior account is covered. Carry that authority forward without expanding it.
 - Prior Remote Control enabled state as on, off or unknown, with source and observation time. Separately record verified viewer access as active, inactive, unknown or not applicable, its mapped session identity/title when known, and requested restoration.
-- Relevant settings and permission mode only. Distinguish requested, configured and served model/effort where applicable.
-- Current goal, next step, pending actions, known or unknown receipts and relevant artifact pointers. Preserve unknown receipts without replay.
+- Relevant settings and permission mode only. Record the setting's scope, prior value and requested value when changing configuration. Distinguish requested, configured and served model/effort where applicable.
+- Current goal, last verified task result, next unfinished action, pending approvals or child work, known or unknown receipts and relevant artifact pointers. Preserve unknown receipts without replay.
 
 Tell the user the reachable location before disruption. Hold the disruptive change if the checkpoint cannot be read back or the exact recovery route is unresolved. Preserve original history and workspace; no checkpoint registry is needed. An observation needs no checkpoint.
 
@@ -48,6 +55,8 @@ Use the **Rename** check on the existing native session. Preserve the checkpoint
 Restore observed prior Remote Control **on** when existing recovery authority and the Connections ownership checks allow it, even if prior viewer access was unverified. Prior **off** or **unknown** gives no authority to enable it; new exposure requires an explicit request. Preserve the recorded sharing limits. Verify restored enabled state separately from actual viewer access.
 
 Check a viewer when requested or within the authorized restoration scope. Map its entry to the native ID before verifying its title. Local name readback completes CLI-only naming. Report viewer title, connection and available history separately when applicable; absent readback remains unknown.
+
+For requested continuation, recover the task state from the exact history, checkpoint and live status, then take the next authorized action. Hold any step with an unknown receipt until it can be reconciled. Proceed with independent authorized work when possible. Report whether the session reopened, whether work resumed, and what result or blocker you observed.
 
 ## Before session mutations
 
@@ -65,7 +74,7 @@ Passively reconcile unknown launch, resume, import, rename, toggle or send recei
 
 A status question is answered from native read-only records, process observations and timestamps. If those are inconclusive, report unknown. Sending a “status-only” prompt to another session is still a message: it needs an explicit send request. Do not send a probe to test recovery, quota, connectivity or child progress.
 
-For an authorized nudge, submit the requested message once after the target and input checks. Use native readback to reconcile an unknown receipt.
+For an authorized nudge or continuation that needs input, submit the requested message or minimal next-task instruction once after the target and input checks. A request to continue an identified pending task supplies authority for that task input. Use native readback to reconcile an unknown receipt.
 
 ## Verification and common mistakes
 

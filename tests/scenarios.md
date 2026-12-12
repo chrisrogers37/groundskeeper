@@ -139,10 +139,10 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | S1 | `skills/groundskeeper-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary; S-claude-cross-account-resume | unrun |
 | S2 | `skills/groundskeeper-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
 | S3 | `skills/groundskeeper-sessions/SKILL.md` | S-lost-terminal-live-original; S-disconnected-terminal-recovery; S-native-route-retrieval | unrun |
-| S4 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
+| S4 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-continue-after-reconfiguration | unrun |
 | S5 | `skills/groundskeeper-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
-| S6 | `skills/groundskeeper-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
-| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume; S-claude-exact-resume-owner-preflight | unrun |
+| S6 | `skills/groundskeeper-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path; S-continue-after-reconfiguration | unrun |
+| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume; S-claude-exact-resume-owner-preflight; S-continue-after-reconfiguration | unrun |
 | S8 | `skills/groundskeeper-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
 | C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id; C-desktop-update-session-bridge; C-desktop-bridge-owner-conflict | unrun |
 | C2 | `skills/groundskeeper-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
