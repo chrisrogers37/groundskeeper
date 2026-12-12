@@ -48,6 +48,15 @@ Desktop's session list can be scoped to the signed-in account. If a conversation
 disappears after an account change, check the current Desktop and CLI accounts,
 the relevant organization, and the original owner of the session.
 
+Match the CLI account and organization to the session's owner before resuming a
+session whose ownership must be preserved. An exact ID can open local history and
+change its recorded owner before a choice appears. In a disposable macOS canary,
+Claude Desktop 19.9903.1 hid an owner's Local session from a second account,
+while Claude Code 2.1.346 opened the same session under that second account and
+appended a local session-owner record for its organization without a prompt.
+If a canary opens the conversation directly, stop the owned CLI process without
+sending a message. Record the effect and hold the canary as failed.
+
 An operator observed three choices when resuming another account's session.
 Read the prompt on the installed version to confirm their scope.
 

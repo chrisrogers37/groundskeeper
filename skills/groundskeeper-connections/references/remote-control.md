@@ -23,10 +23,18 @@ That Desktop command is a toggle. Confirm exact target, normal control focus and
    own status is available. A connected bridge completes the host check.
    Phone access needs its own observation.
 3. If restoration is authorized and the session is off, Desktop has offered
-   **Share → Turn on Remote Control** while a question was pending. Verify the
-   title and folder in the confirmation, keep the requested visibility
-   (**Private** for personal access), then repeat the connection check. Leave
-   pending questions for their owner.
+   **Share → Turn on Remote Control** while a question was pending. Desktop
+   19.9903.1 also offered the **Environment → Remote Control** toggle in an
+   idle session. Verify the title and folder in the confirmation, keep the
+   requested visibility (**Private** for personal access), then repeat the
+   connection check. Leave pending questions for their owner.
+4. After an account switch, compare the exact bridge's recorded owner and
+   organization with the expected owner when native evidence exposes them.
+   Desktop 19.9903.1 showed the original account after relogin, but its bridge
+   record still named the second account's organization after a cross-account
+   CLI resume. The original account's viewer remained disconnected. Turn off a
+   mismatched bridge started during restoration and stop further retries until
+   the owner can be verified. Check the original owner's viewer independently.
 
 ## Source process and viewer
 
