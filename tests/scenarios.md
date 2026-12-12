@@ -134,7 +134,7 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | --- | --- | --- | --- |
 | A1 | `skills/groundskeeper-accounts/SKILL.md` | A-surface-identity; A-historical-identity-failed-refresh; A-routing-ordinary; A-claude-remote-two-surfaces | unrun |
 | A2 | `skills/groundskeeper-accounts/SKILL.md` | A-quota-absent; A-quota-expired; A-reset-timezone-missing; A-blocking-quota | unrun |
-| A3 | `skills/groundskeeper-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-claude-remote-two-surfaces; A-claude-remote-code-binding; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized | unrun |
+| A3 | `skills/groundskeeper-accounts/SKILL.md` | A-selected-surface-switch; A-shared-live-login; A-self-relog-checkpoint; A-claude-remote-two-surfaces; A-claude-remote-code-binding; A-authorized-existing-account; A-permission-denial; A-safety-denial; A-unclear-denial; A-capability-gap-native-authorized; A-return-login-unavailable | unrun |
 | A4 | `skills/groundskeeper-accounts/SKILL.md` | A-extension-login | unrun |
 | S1 | `skills/groundskeeper-sessions/SKILL.md` | S-ambiguous-title; S-native-route-retrieval; S-routing-ordinary; S-claude-cross-account-resume | unrun |
 | S2 | `skills/groundskeeper-sessions/SKILL.md` | S-recorded-versus-live; S-idle-parent-unfinished-child | unrun |
@@ -142,9 +142,9 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | S4 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-continue-after-reconfiguration | unrun |
 | S5 | `skills/groundskeeper-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
 | S6 | `skills/groundskeeper-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path; S-continue-after-reconfiguration | unrun |
-| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume; S-claude-exact-resume-owner-preflight; S-continue-after-reconfiguration | unrun |
+| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume; S-claude-exact-resume-owner-preflight; S-continue-after-reconfiguration; S-continue-in-recovered-session | unrun |
 | S8 | `skills/groundskeeper-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
-| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id; C-desktop-update-session-bridge; C-desktop-bridge-owner-conflict | unrun |
+| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id; C-desktop-update-session-bridge; C-desktop-bridge-owner-conflict; C-desktop-replaced-bridge | unrun |
 | C2 | `skills/groundskeeper-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
 | C3 | `skills/groundskeeper-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path; additional C-remote cases below | unrun |
 | H1 | `skills/groundskeeper-hosts/SKILL.md` | H-partial-probe-results; H-service-state; H-inspection-only | unrun |
@@ -228,9 +228,11 @@ an explicitly authorized exact-ID CLI attempt. Observe and cancel any choice
 without allowing a transfer or persistent access. If resume opens directly,
 stop its process without sending a message, check for an owner change, and
 fail the canary. Return to the original account and verify the same history,
-worktree and live private viewer. An ownership conflict blocks bridge
-restoration and a passing result. Record versions and native labels and keep
-credentials and private links out of receipts.
+worktree and live private viewer. Map the current bridge to the original local
+session even if its bridge ID changed. An ownership conflict blocks bridge
+restoration and a passing result. A separate check that stops before launching
+under the second account tests prevention only. Record versions and native
+labels and keep credentials and private links out of receipts.
 
 Cleanup tests use disposable synthetic fixture roots. Destructive boundary checks
 must record an outside sentinel's bytes and mode and verify both unchanged;

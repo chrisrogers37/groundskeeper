@@ -45,8 +45,11 @@ resumes, messaging, imports, and Remote Control changes.
 `claude --resume <native-conversation-id>` selects a conversation. `--continue` selects recent history in a directory. Inspect current `--help` before combining flags.
 
 Desktop's session list can be scoped to the signed-in account. If a conversation
-disappears after an account change, check the current Desktop and CLI accounts,
-the relevant organization, and the original owner of the session.
+disappears after an account change, compare Desktop's own account and organization
+with the original owner. Prefer that owner's existing Desktop login and
+**Code** search. Do not switch a shared login to search. In Desktop 19.9903.1,
+**File → Close Session** left the worker and viewer live. Check the exact
+worker before treating a closed tab as a stopped conversation.
 
 Before running an exact resume:
 
@@ -73,7 +76,12 @@ did not appear. The missing record is an observation, and the cause of the
 missing prompt is unverified. In a disposable canary, stop an unexpected resume
 without sending a message. Compare the exact session's owner against the
 checkpoint, report any mutation, and hold the canary as failed. Preserve the
-native records when ownership or recovery is unresolved.
+native records when ownership or recovery is unresolved. In that run, returning
+Desktop to the original login and signing the CLI out left the conflicting
+owner in place. Hold further resumes, task input and sharing on that session
+until a supported route reconciles ownership. Report the conflict and next
+unfinished step. If exact recovery is unavailable, a [note-only handoff](handoff.md)
+requires a separate request and creates a different conversation.
 
 An operator observed three choices when resuming another account's session.
 Read the prompt on the installed version to confirm their scope.

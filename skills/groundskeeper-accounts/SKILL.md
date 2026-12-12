@@ -22,6 +22,8 @@ For Claude Code or Claude Desktop, read [Claude sign-in from another device](ref
 
 ## Before a change
 
+For recovery, reuse a verified login on the affected surface. A signed-out CLI over SSH, a disconnected viewer or a lost screen share alone gives no reason to log out of Desktop. If a required sign-in depends on the absent user, preserve the working login and checkpoint. Identify the exact device, app and prompt needing them, then pick up at that step when they return.
+
 Refresh action-critical identity/activity and inspect known sessions sharing the credential within the requested scope. State observed or unknown impact; preserve unrelated work. Ask only if the impact exceeds existing authorization. Never kill all provider processes or copy credentials.
 
 If the target session or executor may be disrupted, first complete and read back the canonical checkpoint, including existing recovery authority and its limits, and tell the user its reachable location. An unresolved recovery route or unreadable checkpoint holds sign-out. Preserve pending actions and unknown receipts without replay.

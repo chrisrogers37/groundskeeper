@@ -46,7 +46,34 @@ its procedures on every target. Earlier observations retain their original pins.
 | Exact Codex interruption recovery | Same UUID, workspace and history marker recovered across an interrupted owned process; separate checkpoint read succeeded. | Same-host native-owner route, explicit source reads; account identity unobserved; no new plugin-discovery or viewer claim. |
 | Named remote resource inspection | Existing SSH reached a distinct Linux target and returned memory and home-volume readings. | Operator-applied H1 inspection only; process usefulness and app control were unobserved. |
 | Cleanup apply | Historical Darwin and qualified Linux fixture outcomes remain recorded below. | Every actual target/runtime still needs its own non-deleting qualification; this revision changes guidance only. |
-| Cross-account recovery and cross-app handoff | Existing procedures and historical observations remain available. | No new native qualification in this revision. |
+| Claude Desktop account changes | [Two-account canary](#claude-desktop-two-account-canary) failed on exact CLI resume. A separate run preserved the original owner by stopping before that launch. | Cross-account resume and repair of conflicting ownership remain unqualified. |
+| Cross-app handoff | Existing procedures and historical observations remain available. | No new native qualification in this revision. |
+
+### Claude Desktop two-account canary
+
+On December 11–12, 2026 ET, a macOS operator used a disposable macOS 15.7.4
+user on a separate Mac, Claude Desktop 19.9903.1, standalone Claude Code
+2.1.346 and an independently signed-in Safari viewer. Both runs used synthetic
+Local conversations and workspace-local Groundskeeper 0.2.3 candidates.
+
+- **Exact resume failed** on `910ed40aff1fedfa62fa474ba174e1ea8b287ec5`.
+  Desktop read the installed Connections reference. Account A's viewer was
+  live before and after restart. B's default list and search omitted the
+  conversation. The CLI under B opened the exact session without a choice and
+  appended a local owner record for B before any message was sent. Back under
+  A, the local ID, worktree and history matched. Desktop showed Private, yet
+  the new bridge named B and A's viewer remained disconnected. The operator
+  disabled the bridge. The cause of the missing prompt and any server-side
+  ownership change remain unknown.
+- **Prevention passed** on `3a4d9314f6d19fd9c1a66508fc78136a333f5045`.
+  Desktop read the installed Sessions reference and identified the mismatch
+  as a reason to stop. The operator verified B in Desktop and the launch
+  terminal and stopped before resume. The transcript remained byte-identical
+  across that check. Back under A, the original ID, worktree and marker matched.
+  A's viewer showed live access through a new A-owned private bridge.
+
+These runs cover the named revisions only. Neither establishes continuation
+of pending work after a later skill update or a passing cross-account launch.
 
 ### Environment horizon acceptance, November 30, 2026 ET
 
