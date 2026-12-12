@@ -45,8 +45,43 @@ resumes, messaging, imports, and Remote Control changes.
 `claude --resume <native-conversation-id>` selects a conversation. `--continue` selects recent history in a directory. Inspect current `--help` before combining flags.
 
 Desktop's session list can be scoped to the signed-in account. If a conversation
-disappears after an account change, check the current Desktop and CLI accounts,
-the relevant organization, and the original owner of the session.
+disappears after an account change, compare Desktop's own account and organization
+with the original owner. Prefer that owner's existing Desktop login and
+**Code** search. Do not switch a shared login to search. In Desktop 19.9903.1,
+**File → Close Session** left the worker and viewer live. Check the exact
+worker before treating a closed tab as a stopped conversation.
+
+Before running an exact resume:
+
+1. Use the checkpoint or bounded native evidence to identify the original
+   owner, organization, session ID and workspace. Compare any later owner
+   recorded for the same session with the checkpoint. Missing required or
+   conflicting evidence blocks a resume that must preserve ownership.
+2. Check the CLI account and organization from the same login, profile and
+   credential context that would launch it. GUI Terminal and SSH can report
+   different saved logins for the same OS user. Recheck after any change.
+3. If the identities differ, use the original owner's native surface or a
+   supported sign-in route within existing authority, then recheck. For regular
+   work in both accounts, keep their local histories in separate OS users or
+   on separate computers. A git worktree alone does not separate those histories.
+   Use a native status view or bounded metadata for inspection. Exact resume
+   can open local history and write ownership before showing a prompt.
+
+In a disposable macOS canary, Claude Desktop 19.9903.1 hid a Local session from
+a second account. The transcript had bridge records for the original owner
+and no local `session-owner` record before Claude Code 2.1.346 opened it under
+the second account and appended a `session-owner` record for that organization.
+The prompt described in the [Claude Code 2.1.339 release notes](https://code.claude.com/docs/en/changelog#2-1-339)
+did not appear. The missing record is an observation, and the cause of the
+missing prompt is unverified. In a disposable canary, stop an unexpected resume
+without sending a message. Compare the exact session's owner against the
+checkpoint, report any mutation, and hold the canary as failed. Preserve the
+native records when ownership or recovery is unresolved. In that run, returning
+Desktop to the original login and signing the CLI out left the conflicting
+owner in place. Hold further resumes, task input and sharing on that session
+until a supported route reconciles ownership. Report the conflict and next
+unfinished step. If exact recovery is unavailable, a [note-only handoff](handoff.md)
+requires a separate request and creates a different conversation.
 
 An operator observed three choices when resuming another account's session.
 Read the prompt on the installed version to confirm their scope.
@@ -71,7 +106,7 @@ On Claude Code 2.1.332, adding override flags to an existing background job crea
 
 For a stopped original with **no background job**, launch in background only when authorized, supported and consistent with the ownership check. A November 2026 observation with Claude Code 2.1.332 used `claude --bg --resume <native-conversation-id> --remote-control --model opus --effort xhigh` from the original workspace and retained the native ID. Those flags describe that request. For the current session, derive settings and remote exposure from the checkpoint/request and installed help. Do not assume omitted flags preserve options. If readback shows a new copy, stop its work through the exact supported control and preserve the receipt and original history.
 
-An unattended recovery must have empty stdin. The example's `</dev/null` is POSIX-shell syntax. For other runtimes establish the equivalent from their native capabilities. Claude can consume a wrapper script's inherited stdin as a user prompt. For Python orchestration, set `stdin=subprocess.DEVNULL` on the launch; `capture_output=True` only redirects output. Compare the last user-message timestamp before and after to detect an unintended message. An explicit work-message request is a separate operation.
+An unattended recovery must have empty stdin. The example's `</dev/null` is POSIX-shell syntax. For other runtimes establish the equivalent from their native capabilities. Claude can consume a wrapper script's inherited stdin as a user prompt. For Python orchestration, set `stdin=subprocess.DEVNULL` on the launch; `capture_output=True` only redirects output. Compare the last user-message timestamp before and after to detect an unintended message. If the user requested continuation, first verify recovery, then submit the next authorized task action through the verified native input if work is idle and needs it.
 
 Run from the verified original workspace with the intended CLI identity. These November 2026 observations do not authorize starting a session during diagnosis. Verify current installed capabilities, configured settings and actual bridge state; retain unknown served-model evidence when no generation occurred. A resumed process may also receive pending native events, so empty stdin alone does not prove that work stayed idle.
 
@@ -79,7 +114,7 @@ Native background mode owns the surviving process. `claude attach <background-id
 
 Codex exact recovery uses its native session ID and supported workspace selection. `codex resume --last` is not an exact-ID substitute. Other applications' restart/attachment routes remain unknown until their current native controls are inspected.
 
-Use this skill's **Recovery checkpoint**, **Before session mutations** and **Finish reconfiguration** for shared-login impact, prior/requested identity, launch context, recorded authority and completion checks.
+Use this skill's **Continue after a system, configuration or login change** for the full recovery and task continuation. Its **Recovery checkpoint**, **Before session mutations** and **Finish reconfiguration** cover shared-login impact, identity, launch context, recorded authority and completion checks.
 
 ## Titles after recovery
 

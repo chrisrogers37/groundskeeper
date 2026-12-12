@@ -6,7 +6,7 @@ These are dated observations, not universal commands. Inspect the installed vers
 
 A 2026-11-25 recovery selected the existing app-owned conversation and verified its native ID/worktree, then used `/remote-control` inside that session. The test did not record the Desktop version. The UI reported it turned on and the native process matched that conversation. Saved “enabled” metadata alone had not established an active process.
 
-That Desktop command is a toggle. Confirm exact target, normal control focus and the observed state before acting. An unknown receipt calls for passive reconciliation. After success, inspect current UI/process evidence without sending the command again. Do not replace the Desktop-owned session with a CLI resume, create a duplicate or edit metadata/worktree leases. Phone reachability and history were not verified by that recovery.
+Check the session's [Environment switch](https://code.claude.com/docs/en/desktop) and the installed command's effect first. Desktop can handle automatic connections differently. Confirm exact target, normal control focus and the observed state before acting. An unknown receipt calls for passive reconciliation. After success, inspect current UI/process evidence without sending the command again. Do not replace the Desktop-owned session with a CLI resume, create a duplicate or edit metadata/worktree leases. Phone reachability and history were not verified by that recovery.
 
 ### After a Desktop update or restart
 
@@ -20,13 +20,35 @@ That Desktop command is a toggle. Confirm exact target, normal control focus and
    ID since restart. A later disconnect supersedes an earlier connection.
    If the only evidence is a saved **on** setting or another session's event,
    report the target's connection as unknown and hold restoration until its
-   own status is available. A connected bridge completes the host check.
-   Phone access needs its own observation.
-3. If restoration is authorized and the session is off, Desktop has offered
-   **Share → Turn on Remote Control** while a question was pending. Verify the
-   title and folder in the confirmation, keep the requested visibility
-   (**Private** for personal access), then repeat the connection check. Leave
-   pending questions for their owner.
+   own status is available. Verify ownership before reporting the host
+   connection recovered. Phone access needs its own observation.
+3. After an account switch, compare the checkpointed owner and organization
+   with the exact session's current recorded owner and any bridge binding in
+   scope. Use read-only native evidence. A Desktop sign-in confirms the app's
+   account. A later session-owner or bridge record for another account or
+   organization blocks re-enabling or retrying access until ownership is
+   reconciled by a supported route. Preserve the native records and report
+   the mismatch.
+4. If restoration is authorized, ownership checks permit it, and the session
+   is off, Desktop has offered
+   **Share → Turn on Remote Control** while a question was pending. Desktop
+   19.9903.1 also offered the **Environment → Remote Control** toggle in an
+   idle session. Verify the title and folder in the confirmation, keep the
+   requested visibility (**Private** for personal access), then repeat the
+   connection check. Leave pending questions for their owner.
+5. Map the **current** bridge to the original local session and owner again.
+   In Desktop 19.9903.1, restoring access produced a new bridge ID for the
+   same local UUID. A stale viewer tab can show archived history. If ownership
+   matches, open the current entry in the owner's independently signed-in viewer
+   and check for live Remote Control and a recognizable prior turn without
+   sending input. Keep private links out of receipts. If the viewer is unavailable,
+   report that gap and preserve a healthy connection.
+6. If the new bridge belongs to another account or organization, **Private**
+   cannot establish the intended person's access. In a separate run, Desktop
+   showed the original account while the bridge still belonged to the second
+   account after CLI resume. Turn off only the mismatched bridge started by
+   this restoration. Verify its disconnect on that exact bridge, since the old
+   tab cannot confirm it. Hold retries until ownership is reconciled.
 
 ## Source process and viewer
 

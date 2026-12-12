@@ -16,11 +16,13 @@ Operate the selected installed surface. Application OAuth development is outside
 | A3 | Relog/switch: selected surface's native account picker or supported sign-out/sign-in flow. | Account control for the exact surface and requested existing account, plus current shared-credential impact evidence. | Changes authentication on that surface; verify its identity afterward. Recovery and other surfaces are separate results. |
 | A4 | Authenticate extension: named extension's own sign-in control in the selected browser profile. | Extension UI and authorized account selection; personal consent may require the user. | Changes extension authentication; read back its account inside the extension. Browser-profile login and bridge connectivity prove neither. |
 
-For disruptive relogging, use `groundskeeper-sessions` **Recovery checkpoint** and **Finish reconfiguration** as the canonical record and completion contract. Use **Restart/resume** only within existing authority. Preserve the same native session, history, workspace and meaningful title. Restore checkpointed Remote Control on within that authority independently of unverified viewer access; prior off/unknown gives no authority for new exposure. Bridge and Remote Control checks use `groundskeeper-connections`.
+For a relog that affects a conversation, use `groundskeeper-sessions` **Continue after a system, configuration or login change**. Complete the login and verify the affected surface, then return to the session procedure for exact recovery and any requested pending work. Preserve the same native session, history, workspace and meaningful title. Use `groundskeeper-connections` to verify ownership before restoring checkpointed Remote Control. Prior off/unknown gives no authority for new exposure.
 
 For Claude Code or Claude Desktop, read [Claude sign-in from another device](references/claude-sign-in.md) when the user is away from the target computer or browser control is unavailable. Check which device can complete sign-in before asking the user to operate the target computer.
 
 ## Before a change
+
+For recovery, reuse a verified login on the affected surface. A signed-out CLI over SSH, a disconnected viewer or a lost screen share alone gives no reason to log out of Desktop. If a required sign-in depends on the absent user, preserve the working login and checkpoint. Identify the exact device, app and prompt needing them, then pick up at that step when they return.
 
 Refresh action-critical identity/activity and inspect known sessions sharing the credential within the requested scope. State observed or unknown impact; preserve unrelated work. Ask only if the impact exceeds existing authorization. Never kill all provider processes or copy credentials.
 
