@@ -48,14 +48,32 @@ Desktop's session list can be scoped to the signed-in account. If a conversation
 disappears after an account change, check the current Desktop and CLI accounts,
 the relevant organization, and the original owner of the session.
 
-Match the CLI account and organization to the session's owner before resuming a
-session whose ownership must be preserved. An exact ID can open local history and
-change its recorded owner before a choice appears. In a disposable macOS canary,
-Claude Desktop 19.9903.1 hid an owner's Local session from a second account,
-while Claude Code 2.1.346 opened the same session under that second account and
-appended a local session-owner record for its organization without a prompt.
-If a canary opens the conversation directly, stop the owned CLI process without
-sending a message. Record the effect and hold the canary as failed.
+Before running an exact resume:
+
+1. Use the checkpoint or bounded native evidence to identify the original
+   owner, organization, session ID and workspace. Compare any later owner
+   recorded for the same session with the checkpoint. Missing required or
+   conflicting evidence blocks a resume that must preserve ownership.
+2. Check the CLI account and organization from the same login, profile and
+   credential context that would launch it. GUI Terminal and SSH can report
+   different saved logins for the same OS user. Recheck after any change.
+3. If the identities differ, use the original owner's native surface or a
+   supported sign-in route within existing authority, then recheck. For regular
+   work in both accounts, keep their local histories in separate OS users or
+   on separate computers. A git worktree alone does not separate those histories.
+   Use a native status view or bounded metadata for inspection. Exact resume
+   can open local history and write ownership before showing a prompt.
+
+In a disposable macOS canary, Claude Desktop 19.9903.1 hid a Local session from
+a second account. The transcript had bridge records for the original owner
+and no local `session-owner` record before Claude Code 2.1.346 opened it under
+the second account and appended a `session-owner` record for that organization.
+The prompt described in the [Claude Code 2.1.339 release notes](https://code.claude.com/docs/en/changelog#2-1-339)
+did not appear. The missing record is an observation, and the cause of the
+missing prompt is unverified. In a disposable canary, stop an unexpected resume
+without sending a message. Compare the exact session's owner against the
+checkpoint, report any mutation, and hold the canary as failed. Preserve the
+native records when ownership or recovery is unresolved.
 
 An operator observed three choices when resuming another account's session.
 Read the prompt on the installed version to confirm their scope.

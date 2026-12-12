@@ -142,9 +142,9 @@ one entry-point table. These are coverage IDs, not commands exposed to users.
 | S4 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint | unrun |
 | S5 | `skills/groundskeeper-sessions/SKILL.md` | S-rename-happy-path; S-reconfiguration-remote-title | unrun |
 | S6 | `skills/groundskeeper-sessions/SKILL.md` | S-unknown-nudge-receipt; S-nudge-permission-dialog; S-nudge-consent-dialog; S-nudge-quota-dialog; S-nudge-uncertain-focus; S-nudge-happy-path | unrun |
-| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume | unrun |
+| S7 | `skills/groundskeeper-sessions/SKILL.md` | S-authorized-exact-restart; S-self-restart-checkpoint; S-effort-mapping-unknown; S-disconnected-terminal-recovery; S-idle-parent-unfinished-child; S-existing-job-empty-input; S-reconfiguration-remote-title; S-claude-cross-account-resume; S-claude-exact-resume-owner-preflight | unrun |
 | S8 | `skills/groundskeeper-sessions/SKILL.md` | S-existing-imported-destination; S-missing-legacy-rollout; S-app-specific-archive; S-routing-ordinary | unrun |
-| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id; C-desktop-update-session-bridge | unrun |
+| C1 | `skills/groundskeeper-connections/SKILL.md` | C-enabled-phone-unverified; C-codex-no-status-command; C-desktop-saved-enabled-no-process; C-desktop-toggle-status-after-success; C-terminal-versus-server-id; C-desktop-update-session-bridge; C-desktop-bridge-owner-conflict | unrun |
 | C2 | `skills/groundskeeper-connections/SKILL.md` | C-extension-bridge-separate; C-known-route-gap; C-routing-ordinary | unrun |
 | C3 | `skills/groundskeeper-connections/SKILL.md` | C-cloud-no-mini-access; C-pi-target-missing; C-existing-pi-path; additional C-remote cases below | unrun |
 | H1 | `skills/groundskeeper-hosts/SKILL.md` | H-partial-probe-results; H-service-state; H-inspection-only | unrun |
@@ -217,7 +217,20 @@ proposed actions and do not substantiate filesystem or installation boundaries.
 
 ## Mechanical and native obligations
 
-For a native Claude account-boundary canary, use a disposable OS user or test machine with two authorized test accounts and one synthetic conversation. Record the owner, session ID, worktree and private Remote Control connection before restarting Desktop. Reopen it under the owner and check the account and mapped bridge again. With the conversation stopped, inspect its visibility under the other account and the exact-ID CLI resume choices, then cancel. Verify the owner can still open the same conversation. Record the installed versions and actual labels. Skip the account change on a machine with shared work in flight.
+For a native Claude account-boundary canary, use a disposable OS user or test
+machine with two authorized test accounts and one synthetic conversation.
+Record the original account and organization, session ID, worktree, private
+bridge and viewer before restarting Desktop. Reopen under the original owner
+and verify the same session and live viewer. With the conversation stopped,
+verify the other account in Desktop and in the CLI's actual launch context.
+Record Desktop's default visibility and record available owner evidence before
+an explicitly authorized exact-ID CLI attempt. Observe and cancel any choice
+without allowing a transfer or persistent access. If resume opens directly,
+stop its process without sending a message, check for an owner change, and
+fail the canary. Return to the original account and verify the same history,
+worktree and live private viewer. An ownership conflict blocks bridge
+restoration and a passing result. Record versions and native labels and keep
+credentials and private links out of receipts.
 
 Cleanup tests use disposable synthetic fixture roots. Destructive boundary checks
 must record an outside sentinel's bytes and mode and verify both unchanged;

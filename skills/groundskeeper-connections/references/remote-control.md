@@ -22,19 +22,26 @@ That Desktop command is a toggle. Confirm exact target, normal control focus and
    report the target's connection as unknown and hold restoration until its
    own status is available. A connected bridge completes the host check.
    Phone access needs its own observation.
-3. If restoration is authorized and the session is off, Desktop has offered
+3. After an account switch, compare the checkpointed owner and organization
+   with the exact session's current recorded owner and any bridge binding in
+   scope. Use read-only native evidence. A Desktop sign-in confirms the app's
+   account. A later session-owner or bridge record for another organization
+   blocks re-enabling or retrying access until ownership is reconciled by a
+   supported route. Preserve the native records and report the mismatch.
+4. If restoration is authorized, ownership checks permit it, and the session
+   is off, Desktop has offered
    **Share → Turn on Remote Control** while a question was pending. Desktop
    19.9903.1 also offered the **Environment → Remote Control** toggle in an
    idle session. Verify the title and folder in the confirmation, keep the
    requested visibility (**Private** for personal access), then repeat the
    connection check. Leave pending questions for their owner.
-4. After an account switch, compare the exact bridge's recorded owner and
-   organization with the expected owner when native evidence exposes them.
-   Desktop 19.9903.1 showed the original account after relogin, but its bridge
-   record still named the second account's organization after a cross-account
-   CLI resume. The original account's viewer remained disconnected. Turn off a
-   mismatched bridge started during restoration and stop further retries until
-   the owner can be verified. Check the original owner's viewer independently.
+5. Verify the exact current bridge and its owner when native evidence exposes
+   them. Check the original owner's viewer independently. Desktop 19.9903.1
+   showed the original account after relogin, but its bridge record still named
+   the second account's organization after a cross-account CLI resume. The
+   original viewer showed history while disconnected. Turn off a mismatched
+   bridge started during restoration and verify the disconnect. Stop retries
+   while the owner remains unresolved.
 
 ## Source process and viewer
 
