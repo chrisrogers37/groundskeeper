@@ -5,7 +5,7 @@
 Planned for v0.2.3.
 
 - Ask Groundskeeper to open an existing Claude Desktop Code conversation on macOS. It matches the project and title, then reads both back from the app. If two entries still match, it asks which one to open. It reports a missing conversation, an account or project mismatch, or unavailable computer control before selecting anything. [#23](https://github.com/chrisrogers37/groundskeeper/pull/23)
-- After a Desktop restart, Groundskeeper checks the signed-in account and the Remote Control connection for the requested session and worktree. The recovery guide explains how to restore private access while a question is pending and what each cross-account resume choice does. [#24](https://github.com/chrisrogers37/groundskeeper/pull/24)
+- When Groundskeeper finishes a Claude Desktop restart or you ask it to check the connection afterward, it verifies the signed-in account and the live Remote Control connection for the requested session and worktree. The recovery guide explains how to restore private access while a question is pending and what each cross-account resume choice does. [#24](https://github.com/chrisrogers37/groundskeeper/pull/24)
 
 ## [v0.2.2] — 2026-12-03
 
