@@ -1,6 +1,6 @@
 ---
 name: groundskeeper-sessions
-description: Use when a conversation must be found from a screenshot or project clue, an existing conversation needs opening in Claude Desktop Code, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, pending work must continue after a system, configuration or login change, a nudge is requested, or work is moving between agent applications.
+description: Use when a session batch needs a launch readiness or permission check, repeated approval prompts block work, a conversation must be found from a screenshot or project clue, an existing conversation needs opening in Claude Desktop Code, its activity or status is unclear, a terminal has disappeared, an exact session needs checkpointing, renaming or restarting, pending work must continue after a system, configuration or login change, a nudge is requested, or work is moving between agent applications.
 ---
 
 # Groundskeeper Sessions
@@ -12,7 +12,7 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 | ID | Procedure | Result |
 | --- | --- | --- |
 | S1 | Locate | Exact host, surface, native ID and workspace, or unresolved candidates. When requested, select the existing Claude Desktop Code conversation and verify it in the app. |
-| S2 | Inspect activity | Recorded conversation state, process state and responsiveness reported separately. |
+| S2 | Inspect activity | Recorded conversation state, process state and responsiveness reported separately. For proposed sessions, inspect [batch launch readiness](references/launch-readiness.md). |
 | S3 | Recover a terminal | Verified attachment to the existing process, or a stated limitation. |
 | S4 | Checkpoint | Minimal recovery information saved outside a session that will be disrupted. |
 | S5 | Rename | Supported native Rename control and displayed-title readback. |
@@ -21,6 +21,14 @@ Recover the native conversation and its workspace. Titles are clues; native iden
 | S8 | Handoff | Existing native destination/provenance checked before any import or continuation. |
 
 Use [native session procedures](references/native-sessions.md) for each route, capability and verification; use [handoff](references/handoff.md) when changing systems. Account changes use `groundskeeper-accounts`; requested Remote Control restoration uses `groundskeeper-connections`.
+
+## Before launching a batch (S2)
+
+Read the [launch readiness guide](references/launch-readiness.md). Report what
+can proceed and which operations must wait. Include the target, requested and
+effective permissions, unknowns, dated evidence and the specific owner action.
+Use `groundskeeper-hosts` H1 for permitted passive resource readings. Stop at
+the report. This check never launches a session or requests approval.
 
 ## Continue after a system, configuration or login change
 
