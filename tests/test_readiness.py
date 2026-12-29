@@ -10,10 +10,17 @@ from unittest.mock import Mock, patch
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/groundskeeper-sessions/scripts/readiness.py"
 report = runpy.run_path(str(SCRIPT))["report"]
 AT = "2026-12-25T18:00:00Z"
+FIRST = "00000000-0000-4000-8000-000000000001"
+SECOND = "00000000-0000-4000-8000-000000000002"
+THIRD = "00000000-0000-4000-8000-000000000003"
 
 
 def snapshot(**facts):
     return {"as_of": AT, "required": list(facts), "observed": facts}
+
+
+def session(**facts):
+    return {"required": list(facts), "observed": facts}
 
 
 class ReadinessTests(unittest.TestCase):
@@ -64,13 +71,18 @@ class ReadinessTests(unittest.TestCase):
     def test_private_snapshot_is_unchanged_and_raw_errors_never_echo(self):
         data = snapshot(git_metadata="policy:write-authorized", network="private diagnostic",
                         cache={"raw": "private diagnostic"}, approval_ui="history:stale")
+        batch = {"as_of": AT, "sessions": {FIRST: session(**data["observed"])}}
         before = copy.deepcopy(data)
+        original = copy.deepcopy(batch)
         with (patch("builtins.open", side_effect=AssertionError),
               patch("io.open", side_effect=AssertionError),
               patch("os.environ", Mock(spec=[])), patch("os.getenv", side_effect=AssertionError),
               patch("socket.socket", side_effect=AssertionError),
               patch("subprocess.Popen", side_effect=AssertionError)):
             result = report(data)
+            grouped = report(batch)
+        self.assertEqual(original, batch)
+        self.assertNotIn("private diagnostic", json.dumps(grouped))
         self.assertEqual(before, data)
         self.assertEqual(result["as_of"], AT)
         self.assertNotIn("private diagnostic", json.dumps(result))
@@ -103,3 +115,49 @@ class ReadinessTests(unittest.TestCase):
                      snapshot(network="policy:restricted") | {"required": ["checkout_read"]}):
             with self.assertRaises(ValueError):
                 report(data)
+
+    def test_group_shared_holds_without_lending_another_sessions_access(self):
+        batch = {"as_of": AT, "sessions": {
+            FIRST: session(git_metadata="policy:read-only", network="policy:restricted"),
+            SECOND: session(git_metadata="policy:read-only", network="receipt:dns-error"),
+            THIRD: session(git_metadata="policy:write-authorized"),
+        }}
+        result = report(batch)
+        self.assertEqual(result["checks_clear"], [THIRD])
+        self.assertEqual([(r["check"], r["status"], r["sessions"]) for r in result["holds"]], [
+            ("git_metadata", "permission-required", [FIRST, SECOND]),
+            ("network", "permission-required", [FIRST]),
+            ("network", "unknown", [SECOND]),
+        ])
+        self.assertIn("shared Git", result["holds"][0]["action"])
+
+    def test_card_visibility_never_clears_a_session(self):
+        result = report({"as_of": AT, "sessions": {
+            FIRST: session(approval_ui="ui:visible-now", checkout_read="receipt:read-ok"),
+            SECOND: session(approval_ui="history:stale"),
+            THIRD: session(approval_ui="ui:visible-now", listener="receipt:denied"),
+        }})
+        self.assertEqual(result["checks_clear"], [])
+        self.assertEqual(result["visible_cards"], [FIRST, THIRD])
+        self.assertEqual([(r["status"], r["sessions"]) for r in result["holds"]],
+                         [("unknown", [SECOND]), ("permission-required", [THIRD])])
+
+    def test_connector_advice_stays_with_its_own_session(self):
+        result = report({"as_of": AT, "sessions": {
+            FIRST: session(network="policy:restricted", github_read="receipt:connector-read"),
+            SECOND: session(network="policy:restricted"),
+        }})
+        first, second = result["holds"]
+        self.assertEqual(first["sessions"], [FIRST])
+        self.assertIn("connector", first["action"])
+        self.assertEqual(second["sessions"], [SECOND])
+        self.assertNotIn("connector", second["action"])
+
+    def test_batch_rejects_ambiguous_or_unredacted_targets(self):
+        entry = session(cache="receipt:cache-miss")
+        for sessions in ({}, {"private title": entry}, {FIRST: snapshot(cache="inventory:cache-hit")},
+                         {FIRST: entry, SECOND: session(typo="native:absent")}):
+            with self.assertRaises(ValueError):
+                report({"as_of": AT, "sessions": sessions})
+        with self.assertRaises(ValueError):
+            report(snapshot(cache="inventory:cache-hit") | {"sessions": {FIRST: entry}})

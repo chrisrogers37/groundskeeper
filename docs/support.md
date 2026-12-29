@@ -30,6 +30,13 @@ Cleanup apply requires separate non-deleting probe qualification through the
 actual runtime. Verify bundled file resolution by comparing the complete bytes
 or hash of a read from the installed copy with the exact source commit.
 
+## Batch readiness evidence
+
+The [offline checklist](../skills/groundskeeper-sessions/references/launch-readiness.md)
+has synthetic coverage for individual and grouped observations. It cannot
+verify a native launch, selected profile, served model or approval decision.
+Record each of those observations on its actual surface.
+
 ## Release candidate evidence
 
 ### Operation evidence index

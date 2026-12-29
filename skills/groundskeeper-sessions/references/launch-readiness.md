@@ -39,6 +39,31 @@ package, start a tool under test or change settings to establish readiness.
 | Resources | Compare free space on the right volume and available memory against task minimums. Total RAM alone leaves headroom unknown. A denied read leaves the amount unknown. Defer expensive work below the stated floor. |
 | Approval card | Only a current native card for the exact session and operation establishes visibility. An unread badge, escalation request, on-request policy or old screenshot proves neither a pending card nor a grant. Leave decisions to the owner in that session. |
 
+## Plan a staged launch
+
+1. **Define the limits.** For an opted-in batch, record the maximum concurrent
+   sessions, disk and memory floors and who can stop the work. Suggest one
+   representative at a time per repository, toolchain and permission profile.
+   Reuse verified dependencies and give each writer its own branch and
+   worktree. Keep shared Git metadata and locks under one identified owner.
+2. **Verify the first result.** In the existing task record, pair each native
+   ID with the target above, owner, operation, dated evidence and first useful
+   result. Compare requested, configured and effective permissions after
+   attachment. Record requested, configured and served model and effort
+   separately. A launch receipt alone cannot confirm these settings.
+3. **Pause on the first shared blocker.** Group affected IDs by operation,
+   scope, reason and next step. Hold dependent work on a missing, denied,
+   unknown or mismatched requirement. Independent work may continue within
+   limits. Stop additions on low or unknown host headroom. Recheck each
+   session and the host before recommending the next small group.
+4. **Keep the decision with the owner.** If a launch surface lacks a profile
+   selector, report that limit. Direct the owner to the exact session's
+   supported permissions control or current request for the specific action.
+   If neither is available, leave that action on hold. Never change global
+   settings or open another session to get around a restriction. Check the
+   original session for the decision and the action result before continuing.
+   Do not repeat a nudge or replay an uncertain operation.
+
 ## Optional offline check
 
 The [classifier](../scripts/readiness.py) formats the checks only. Keep the
@@ -70,3 +95,33 @@ Use `receipt:denied` only for explicit denial and `policy:restricted` only
 when the selected route is blocked. Mark stale facts `history:stale`. Reserve
 `ui:visible-now` for a matching card at the snapshot time. The helper cannot
 verify freshness or authorize any action.
+
+### Group repeated blockers
+
+For one scope at one review time, the same command also accepts a map keyed
+by canonical lowercase session UUID. Keep the exact IDs and results private.
+For other ID formats, use the checklist above by hand. Recheck freshness
+before grouping and keep each original observation time with its evidence.
+
+```json
+{
+  "as_of": "2026-12-25T18:00:00Z",
+  "sessions": {
+    "00000000-0000-4000-8000-000000000001": {
+      "required": ["git_metadata"], "observed": {"git_metadata": "policy:read-only"}
+    },
+    "00000000-0000-4000-8000-000000000002": {
+      "required": ["git_metadata"], "observed": {"git_metadata": "policy:read-only"}
+    },
+    "00000000-0000-4000-8000-000000000003": {
+      "required": ["checkout_read"], "observed": {"checkout_read": "receipt:read-ok"}
+    }
+  }
+}
+```
+
+The first two IDs share one Git entry in `holds`. Only the third appears in
+`checks_clear`, which covers the supplied checks alone. Include `approval_ui`
+when a decision is needed. Current cards appear in `visible_cards` and keep
+the session off the clear list. Stale or unobservable cards remain unknown.
+Always verify settings, ownership and host limits separately.

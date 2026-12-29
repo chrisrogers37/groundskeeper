@@ -15,6 +15,13 @@ changes, service control and executable copies each need authorization covering
 their effect. Keep credentials in their native stores and out of copies,
 transcripts, receipts and logs.
 
+## Batch readiness
+
+Keep the [launch checklist](../skills/groundskeeper-sessions/references/launch-readiness.md)
+private. Grouping the same blocker across sessions conveys no shared authority.
+Verify each affected session's policy and action receipt independently. Leave
+approval decisions in the native interface with the authorized owner.
+
 ## Cleanup
 
 The guarded helper checks exact authorized entries and preserves active work,
