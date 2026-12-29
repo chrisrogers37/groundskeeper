@@ -1,7 +1,8 @@
-"""Classify one sanitized observation set. No host access or launch decision."""
+"""Classify sanitized observations. No host access or launch decision."""
 from datetime import datetime
 import json
 import sys
+from uuid import UUID
 
 
 # Exact positive evidence, known absence, next step if unavailable.
@@ -53,18 +54,13 @@ def classify(name, fact):
     return "unknown", "unverified", action
 
 
-def report(snapshot):
-    if not isinstance(snapshot, dict):
-        raise ValueError
-    at = snapshot.get("as_of")
+def checks(snapshot):
     required = snapshot.get("required")
     observed = snapshot.get("observed")
-    if (not isinstance(at, str) or not isinstance(required, list) or not required
+    if (not isinstance(required, list) or not required
             or not all(isinstance(k, str) and k in CHECKS for k in required)
             or len(set(required)) != len(required)
             or not isinstance(observed, dict) or not observed.keys() <= set(required)):
-        raise ValueError
-    if not at.endswith("Z") or datetime.fromisoformat(at).isoformat() != at[:-1] + "+00:00":
         raise ValueError
     rows = {}
     for name in CHECKS:
@@ -78,7 +74,43 @@ def report(snapshot):
     if (rows["network"]["status"] in ("permission-required", "unknown")
             and rows["github_read"]["status"] == "ready"):
         rows["network"]["action"] += " Use the authorized connector only for the verified GitHub read."
-    return {"as_of": at, "checks": rows}
+    return rows
+
+
+def report(snapshot):
+    if not isinstance(snapshot, dict):
+        raise ValueError
+    at = snapshot.get("as_of")
+    if (not isinstance(at, str) or not at.endswith("Z")
+            or datetime.fromisoformat(at).isoformat() != at[:-1] + "+00:00"):
+        raise ValueError
+    if "sessions" not in snapshot:
+        return {"as_of": at, "checks": checks(snapshot)}
+
+    sessions = snapshot["sessions"]
+    if set(snapshot) != {"as_of", "sessions"} or not isinstance(sessions, dict) or not sessions:
+        raise ValueError
+    clear, visible, holds = [], [], {}
+    for session, entry in sessions.items():
+        if (not isinstance(session, str) or str(UUID(session)) != session
+                or not isinstance(entry, dict) or set(entry) != {"required", "observed"}):
+            raise ValueError
+        rows = checks(entry)
+        pending = rows["approval_ui"]["status"] == "ready"
+        if pending:
+            visible.append(session)
+        for name in entry["required"]:
+            row = rows[name]
+            if row["status"] == "ready":
+                continue
+            pending = True
+            # A connector fallback can change the action for an otherwise identical hold.
+            key = (name, row["status"], row["source"], row["evidence"], row["action"])
+            group = holds.setdefault(key, {"check": name, **row, "sessions": []})
+            group["sessions"].append(session)
+        if not pending:
+            clear.append(session)
+    return {"as_of": at, "checks_clear": clear, "visible_cards": visible, "holds": list(holds.values())}
 
 
 def unique_fields(pairs):
@@ -92,4 +124,4 @@ if __name__ == "__main__":
     try:
         print(json.dumps(report(json.load(sys.stdin, object_pairs_hook=unique_fields)), indent=2))
     except (ValueError, RecursionError):
-        sys.exit("Invalid readiness snapshot. Check the UTC time, required names and observed map.")
+        sys.exit("Invalid readiness snapshot. Check the UTC time, session IDs, required names and observed map.")

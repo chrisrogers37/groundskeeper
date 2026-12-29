@@ -27,8 +27,10 @@ Use [native session procedures](references/native-sessions.md) for each route, c
 Read the [launch readiness guide](references/launch-readiness.md). Report what
 can proceed and which operations must wait. Include the target, requested and
 effective permissions, unknowns, dated evidence and the specific owner action.
-Use `groundskeeper-hosts` H1 for permitted passive resource readings. Stop at
-the report. This check never launches a session or requests approval.
+Use `groundskeeper-hosts` H1 for permitted passive resource readings. For a
+staged plan, group repeated blockers by affected session and name the first
+representative and stop conditions. This check never launches a session or
+requests approval.
 
 ## Continue after a system, configuration or login change
 
